@@ -85,7 +85,10 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--acc);font:500 13px va
 .tile .s{font-size:12.5px;color:var(--mut);display:block;cursor:auto;grid-column:auto}
 .gauge{height:6px;border-radius:3px;background:linear-gradient(90deg,#f43f5e,#eab308,#22c55e);position:relative;margin:4px 0}
 .gauge i{position:absolute;top:-4px;width:3px;height:14px;background:var(--tx);border-radius:2px}
-#earnc{grid-column:span 6}#histc{grid-column:span 6}#learnc{grid-column:span 12}
+#earnc{grid-column:span 6}#lab{grid-column:span 12}
+.lb{display:grid;grid-template-columns:minmax(0,1fr) 90px 90px 70px;gap:8px 14px;align-items:center;font-size:13.5px;margin-top:10px}
+.lb .m{text-align:right}.lb .ok2{color:var(--bull);font-weight:600}.lb .no{color:var(--dim)}
+.lb .gh{grid-column:1/-1;font:600 12px var(--sf);color:var(--mut);margin-top:10px;text-transform:uppercase;letter-spacing:.08em}#histc{grid-column:span 6}#learnc{grid-column:span 12}
 table{width:100%;border-collapse:collapse;margin-top:8px}
 th,td{text-align:left;padding:10px 8px;border-top:1px solid var(--line);font-size:13.5px}
 th{font:500 12px var(--sf);color:var(--mut);border-top:none}
@@ -119,6 +122,7 @@ footer{margin-top:22px;color:var(--dim);font-size:12px;line-height:1.6}
     <div class="c" id="earnc"><div class="t">Wyniki spółek (Mag 7) — największe wagi w NQ</div><table><thead><tr><th>Spółka</th><th>Kiedy (PL)</th><th>Oczekiwany ruch</th><th>Wynik</th></tr></thead><tbody id="earn"></tbody></table></div>
     <div class="c" id="histc"><div class="row sp"><span class="t">Historia biasu</span><span class="t" id="histNote"></span></div><svg id="eq" viewBox="0 0 600 170" preserveAspectRatio="none"></svg>
       <table><thead><tr><th>Dzień</th><th>Azja</th><th>Londyn</th><th>NY AM</th><th>NY PM</th></tr></thead><tbody id="hist"></tbody></table></div>
+    <div class="c" id="lab"></div>
     <div class="c" id="learnc"><div class="lc"><div><div class="row sp"><span class="t">Wagi czynników</span><span class="t" id="learnNote" style="color:var(--dim)"></span></div><div id="weights" style="margin-top:10px"></div></div>
       <div><div class="t">Backtest</div><div class="btnote" id="btnote"></div><svg id="bteq" viewBox="0 0 600 170" preserveAspectRatio="none"></svg></div></div></div>
   </div>
@@ -135,7 +139,7 @@ const SIDS=["asia","lon","nyam","nypm"];
 const fmt=(ms,tz)=>new Intl.DateTimeFormat("pl-PL",{timeZone:tz,hour:"2-digit",minute:"2-digit"}).format(new Date(ms));
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pill=(b,sm)=>`<span class="pill ${b}${sm?" sm":""}"><i></i>${NAME[b]}</span>`;
-let FOC=null;
+let FOC=null, R2=null;
 const num=(x,d=2)=>Number(x).toLocaleString("pl-PL",{minimumFractionDigits:d,maximumFractionDigits:d});
 let D=null, H={};
 
@@ -205,11 +209,29 @@ function render(){
   document.getElementById("weights").innerHTML=Object.keys(G).map(k=>{const w=Mu[k]??1,pp=Math.min(100,Math.abs(w)/3*100);return `<div class="wbar"><span>${esc(G[k])}</span><div class="b"><span style="width:${pp}%;background:${w>=1?"var(--acc)":w>=0?"var(--neu)":"var(--bear)"}"></span></div><span class="m" style="text-align:right">×${num(w,2)}</span></div>`}).join("");
   const S=D.sentiment||{};
   document.getElementById("side").innerHTML=`<div class="t">Dzień</div><div style="margin:12px 0 4px">${pill(D.day.bias)}</div><div class="t">${Math.round(D.day.p_up*100)}% szans na wzrost dnia</div><ul class="dr">${(D.day.drivers||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+    ${D.day.har?`<div class="dk"><div class="t">Prognoza zasięgu dnia (9:30–16:00)</div><div class="k">~${D.day.har.pts} pkt</div><div class="t">${D.day.har.big?"większy":"mniejszy"} niż typowe ${D.day.har.typ_pts} pkt · model HAR+VIX, trafność ${Math.round((D.day.har.acc||0)*100)}%</div></div>`:""}
+    ${D.day.opex?`<div class="dk"><div class="t" style="color:#fb7185">Dzień wygaśnięcia opcji — historycznie słabszy dzień dla NQ</div></div>`:""}
     <div class="dk"><div class="t">VIX</div><div class="k">${M.VIX!=null?esc(M.VIX):"—"}</div></div><div class="dk"><div class="t">Fear &amp; Greed</div><div class="k">${S.fng?Math.round(S.fng.score):"—"}</div></div>`;
+  renderLab();
   renderSent(); renderEarn(); renderBT(); renderHistory();
   document.getElementById("upd").textContent="Ostatnia aktualizacja danych: "+new Date(D.generated_utc).toLocaleString("pl-PL",{timeZone:TZ_PL});
 }
 
+function renderLab(){
+  const el=document.getElementById("lab"); if(!el) return;
+  const RS=(R2&&R2.results)||[];
+  if(!RS.length){el.innerHTML='<div class="t">Laboratorium edge</div><div class="empty">Brak wyników badania</div>';return;}
+  const pass=RS.filter(r=>r.pass), tested=RS.filter(r=>r.z!=null);
+  const row=r=>{
+    if(r.r2!=null) return `<span>${esc(r.name)}</span><span class="m">R² ${r.r2}</span><span class="m">${Math.round(r.acc_big*100)}%</span><span class="m ${r.name.includes("VIX")?"ok2":"no"}">${r.name.includes("VIX")?"używam":"—"}</span>`;
+    if(r.hit==null) return "";
+    const st=r.pass?'<span class="m ok2">✓ używam</span>':r.stat?'<span class="m ok2">używam</span>':'<span class="m no">odrzucona</span>';
+    return `<span>${esc(r.name)}</span><span class="m">${Math.round(r.hit*100)}%${r.base!=null?` <span class="t">/ ${Math.round(r.base*100)}%</span>`:""}</span><span class="m t">${r.n} przyp.</span>${st}`;};
+  const groups=[...new Set(RS.map(r=>r.g))];
+  el.innerHTML=`<div class="row sp"><span class="t">Laboratorium edge — ${tested.length} hipotez z badań i od traderów przetestowanych na danych NQ/Nasdaq-100</span><span class="t">przeszło ${pass.length} + 2 modele (zasięg dnia, luki) · test: |z|≥3 i stabilnie w obu połowach historii</span></div>
+    <details><summary>Pokaż wszystkie wyniki</summary><div class="lb"><span class="t">hipoteza</span><span class="m t">trafność / baza</span><span class="m t">próbka</span><span class="m t">status</span>
+    ${groups.map(g=>`<span class="gh">${esc(g)}</span>`+RS.filter(r=>r.g===g).map(row).join("")).join("")}</div></details>`;
+}
 const FNGPL={"extreme fear":"skrajny strach","fear":"strach","neutral":"neutralnie","greed":"chciwość","extreme greed":"skrajna chciwość"};
 const pctf=(x,d=1)=>(x>0?"+":"")+Number(x).toFixed(d)+"%";
 function renderSent(){
@@ -302,6 +324,10 @@ function predList(s,status){
   };
   for(const [k,side] of [["brk_hi","high"],["brk_lo","low"]]){const it=P[k]; if(!it) continue;
     const H=hh(it); out.push({k,side,p:it.p,conf:it.p>=.5?it.p:1-it.p,hist:H?H.hit:null,n:H?H.n:0,done:it.done,live:!!it.live,dist:it.dist,min_left:it.min_left,txt:lvlTxt(it,"",side)});}
+  if(P.gap){const g=P.gap,p=g.p; out.push({k:"gap",p,conf:p>=.5?p:1-p,hist:g.hist?g.hist.hit:null,n:g.hist?g.hist.n:0,done:g.done,dist:g.dist,
+    txt:g.done?`Domknęła lukę do zamknięcia wczoraj (${g.lvl})`:`${p>=.5?"Domknie":"Nie domknie"} luki do zamknięcia wczoraj (${g.lvl})${g.pre?" — jeśli otwarcie będzie tu":""}`});}
+  if(P.vixr){const v=P.vixr,p=v.p; out.push({k:"vixr",p,conf:p>=.5?p:1-p,hist:v.hist?v.hist.hit:null,n:v.hist?v.hist.n:0,
+    txt:v.big?`Duży zasięg NY — VIX powyżej VIX3M (${v.ratio})`:`Spokojny NY — VIX/VIX3M nisko (${v.ratio})`});}
   if(P.exp){const p=P.exp.p, t=P.exp.typical, H=hh(P.exp); out.push({k:"exp",p,conf:p>=.5?p:1-p,hist:H?H.hit:null,n:H?H.n:0,txt:p>=.5?`Duży zasięg — więcej niż typowe ${t||""} pkt`:`Spokojna sesja — zasięg poniżej typowych ${t||""} pkt`});}
   out.forEach(o=>o.strong=!o.done&&o.conf>=0.6&&o.hist!=null&&o.hist>=0.65&&o.n>=30);
   return out.sort((a,b)=>(b.done?3:b.strong?1+b.conf:b.conf)-(a.done?3:a.strong?1+a.conf:a.conf));
@@ -362,6 +388,7 @@ async function load(){
   try{const r=await fetch("data.json?t="+Date.now(),{cache:"no-store"}); if(!r.ok) throw 0; D=await r.json();}
   catch(e){ if(!D) document.getElementById("daySum").textContent="Brak pliku data.json — uruchom silnik (GitHub Actions) albo otwórz stronę przez serwer."; return; }
   try{const r=await fetch("history.json?t="+Date.now(),{cache:"no-store"}); if(r.ok) H=await r.json();}catch(e){}
+  try{const r=await fetch("research2.json?t="+Date.now(),{cache:"no-store"}); if(r.ok) R2=await r.json();}catch(e){}
   render();
 }
 tick(); load();

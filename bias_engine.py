@@ -45,9 +45,11 @@ HIST_PATH = os.path.join(OUT_DIR, "history.json")
 NOTIFY_PATH = os.path.join(OUT_DIR, "notify_state.json")
 BT_PATH = os.path.join(OUT_DIR, "backtest.json")
 MODEL_PATH = os.path.join(OUT_DIR, "model.json")
+R2_PATH = os.path.join(OUT_DIR, "research2.json")
 ARCH_PATH = os.path.join(OUT_DIR, "data", "nq5m.csv")
 # grupy, które przy aktywnym modelu v4 są tylko kontekstem (model z badania zawiera ich informację lub nie dodają trafności)
-LIVE_GROUPS = ("model", "macro", "earn")
+LIVE_GROUPS = ("model", "macro", "earn", "cal")
+R2_PATH = None  # ustawiane niżej (research2.json)
 BT_VERSION = 3
 # Mag 7 (+AVGO) i przybliżona waga w Nasdaq-100
 MAG = {"NVDA": 0.09, "AAPL": 0.08, "MSFT": 0.08, "AMZN": 0.055, "AVGO": 0.05, "GOOGL": 0.05, "META": 0.04, "TSLA": 0.03}
@@ -144,6 +146,7 @@ def fetch_all() -> dict:
         "twoD":  dl("2YY=F", "2y", "1d"),
         "vixD":  dl("^VIX", "2y", "1d"),
         "vix3D": dl("^VIX3M", "2y", "1d"),
+        "ndxD":  dl("^NDX", "1y", "1d"),
         "zqD":   dl("ZQ=F", "2y", "1d"),
         "clD":   dl("CL=F", "2y", "1d"),
         "hygD":  dl("HYG", "2y", "1d"),
@@ -922,6 +925,102 @@ def run_backtest(bt: dict, data: dict) -> dict | None:
 
 
 # ═══════════════════════════ GŁÓWNY SILNIK ═══════════════════════════
+# ───────────── EDGE v2 (research2.py): tylko hipotezy, które przeszły test ─────────────
+R2_DEFAULT = {"opex": (0.455, 0.547, 435), "vix_bw": (0.778, 45), "vix_ct": (0.669, 121),
+              "gap": [(0.15, 0.874, 143), (0.4, 0.622, 135), (99, 0.341, 182)],
+              "har": {"coef": None, "acc": 0.777, "r2": 0.592}}
+
+
+def r2_params(R2: dict | None) -> dict:
+    P = json.loads(json.dumps(R2_DEFAULT))
+    for r in (R2 or {}).get("results", []):
+        nm = r.get("name", "")
+        try:
+            if nm.startswith("dzień wygaśnięcia opcji") and r.get("pass"):
+                P["opex"] = (r["hit"], r["base"], r["n"])
+            elif nm.startswith("VIX > VIX3M (strach)") and r.get("pass"):
+                P["vix_bw"] = (r["hit"], r["n"])
+            elif nm.startswith("VIX/VIX3M < 0.85") and r.get("pass"):
+                P["vix_ct"] = (r["hit"], r["n"])
+            elif nm == "prognoza zasięgu dnia: HAR + VIX" and r.get("coef"):
+                P["har"] = {"coef": r["coef"], "cols": r.get("cols"), "acc": r.get("acc_big"), "r2": r.get("r2")}
+            elif nm.startswith("luka") and "hit" in r:
+                k = 0 if "mała" in nm else 1 if "średnia" in nm else 2
+                P["gap"][k] = (P["gap"][k][0], r["hit"], r["n"])
+        except Exception:
+            pass
+    return P
+
+
+def is_opex(d: dt.date) -> bool:
+    return d.weekday() == 4 and 15 <= d.day <= 21
+
+
+def vix_term(data: dict, d: dt.date):
+    v, v3 = _upto(data["vixD"], d), _upto(data["vix3D"], d)
+    if v.empty or v3.empty:
+        return None
+    return float(v["Close"].iloc[-1]) / float(v3["Close"].iloc[-1])
+
+
+def har_forecast(data: dict, d: dt.date, P: dict, px):
+    """Prognoza zasięgu dnia RTH (Nasdaq-100) modelem HAR + VIX z research2.json."""
+    H = P.get("har") or {}
+    if not H.get("coef") or px is None:
+        return None
+    N = _upto(data.get("ndxD", pd.DataFrame()), d)
+    V = _upto(data["vixD"], d)
+    if len(N) < 30 or V.empty:
+        return None
+    lr = np.log(N["High"].astype(float) / N["Low"].astype(float))
+    x = {"d1": float(lr.iloc[-1]), "w": float(lr.iloc[-5:].mean()), "m": float(lr.iloc[-22:].mean()),
+         "vix": float(V["Close"].iloc[-1]) / 100 / math.sqrt(252)}
+    cols = H.get("cols") or ["d1", "w", "m", "vix"]
+    b = H["coef"]
+    y = b[0] + sum(bi * x[c] for bi, c in zip(b[1:], cols))
+    med = float(lr.iloc[-250:].median())
+    return {"pts": round(y * px), "pct": round(y * 100, 2), "typ_pts": round(med * px), "big": bool(y > med),
+            "acc": H.get("acc"), "r2": H.get("r2")}
+
+
+def gap_pred(nq5: pd.DataFrame, d: dt.date, now: dt.datetime, status: str, P: dict):
+    """Szansa domknięcia luki do wczorajszego zamknięcia 16:00 w trakcie NY (do 16:00)."""
+    if nq5.empty or status == "done":
+        return None
+    pd_ = prev_trading_day(d)
+    pc_x = seg(nq5, dt.datetime(pd_.year, pd_.month, pd_.day, 15, 0, tzinfo=NY), dt.datetime(pd_.year, pd_.month, pd_.day, 16, 0, tzinfo=NY))
+    if not len(pc_x):
+        return None
+    pc = float(pc_x["Close"].iloc[-1])
+    o_t = dt.datetime(d.year, d.month, d.day, 9, 30, tzinfo=NY)
+    if status == "live":
+        x = seg(nq5, o_t, o_t + dt.timedelta(minutes=5))
+        op = float(x["Open"].iloc[0]) if len(x) else float(nq5["Close"].iloc[-1])
+    else:
+        op = float(nq5["Close"].iloc[-1])
+    rngs = []
+    for k in range(1, 25):
+        dd = d - dt.timedelta(days=k)
+        if dd.weekday() >= 5:
+            continue
+        y = seg(nq5, dt.datetime(dd.year, dd.month, dd.day, 9, 0, tzinfo=NY), dt.datetime(dd.year, dd.month, dd.day, 16, 0, tzinfo=NY))
+        if len(y) > 20:
+            rngs.append(float(y["High"].max() - y["Low"].min()))
+        if len(rngs) == 14:
+            break
+    if len(rngs) < 8 or op == pc:
+        return None
+    atr = float(np.mean(rngs))
+    r = abs(op - pc) / atr
+    th, p, n = next(g for g in P["gap"] if r < g[0])
+    done = False
+    if status == "live":
+        z = seg(nq5, o_t, now + dt.timedelta(minutes=1))
+        done = bool(len(z) and ((op > pc and float(z["Low"].min()) <= pc) or (op < pc and float(z["High"].max()) >= pc)))
+    return {"p": round(p, 3), "hist": {"hit": round(max(p, 1 - p), 3), "n": n}, "lvl": round(pc * 4) / 4, "done": done,
+            "dist": round(abs(float(nq5["Close"].iloc[-1]) - pc)), "atr": round(r, 2), "pre": status == "next"}
+
+
 def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
     now = now_utc.astimezone(NY)
     d = target_date(now)
@@ -940,6 +1039,9 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
     nq_last = float(nq5["Close"].iloc[-1]) if not nq5.empty else None
     GX = gamma_levels(data.get("chain"), nq_last)
     XR = expected_ranges(RG, data["vixD"])
+    P2 = r2_params(data.get("r2"))
+    VTS = vix_term(data, d)
+    OPEX = is_opex(d)
 
     # krzywa rentowności: ostatnia dzienna zmiana 10Y i 2Y (pb)
     def _bp(D, scale10=False):
@@ -997,7 +1099,7 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
         status = "done" if now >= e else "live" if now >= s else "next"
         realized = seg_return(nq5, s, min(e, now + dt.timedelta(minutes=1))) if status != "next" else None
         rng_now = seg_range(nq5, s, min(e, now + dt.timedelta(minutes=1))) if status != "next" else None
-        why, f = [], {g: 0.0 for g in GROUPS}
+        why, f = [], {g: 0.0 for g in GROUPS + ["cal"]}
         wk = [0.5, 0.7, 1.0, 0.8][j]
 
         def add(sc, txt, sub, g, cls=None, pin=False):
@@ -1155,6 +1257,11 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
                     cond = "publikacja o dużej wadze — możliwy gwałtowny ruch"
                 add(0, f"Czeka na {label}", cond + " · nie otwieraj pozycji tuż przed publikacją", "macro", "w", pin=True)
 
+        # 6b) KALENDARZ (research2): dzień wygaśnięcia opcji — sprawdzone na Nasdaq-100 od 1990
+        if OPEX and sid in ("nyam", "nypm"):
+            hit, base, n = P2["opex"]
+            sh = (logit(hit) - logit(base)) * 0.55
+            add(sh, f"Dzień wygaśnięcia opcji (3. piątek)", f"od 1990 Nasdaq-100 rósł tylko w {hit:.0%} takich dni (zwykle {base:.0%}), {n} przypadków, stabilnie w obu połowach historii", "cal")
         # 7) MODEL v4 (z badania): zastępuje ręczne czynniki, które nie dodawały trafności poza próbką
         p_m, hist, first = None, None, None
         row = FROWS.get(sid)
@@ -1175,7 +1282,7 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
                 why.append({"sc": round(c, 3), "txt": f"{fn[0].upper() + fn[1:]}: {cat}", "plain": f"{fn}: {cat}",
                             "sub": "cecha z modelu statystycznego (2 lata danych, sprawdzony poza próbką)", "pin": False, "g": "model",
                             "cls": "p" if c > 0.02 else "n" if c < -0.02 else "w"})
-            score = f["model"] + sum(LW["mult"][g] * f[g] for g in ("macro", "earn"))
+            score = f["model"] + f.get("cal", 0.0) + sum(LW["mult"][g] * f[g] for g in ("macro", "earn"))
         else:
             score = sum(LW["mult"][g] * f[g] for g in GROUPS if g != "model")
         if row and MDL.get("first") and row.get("P") and row.get("p0") is not None and status != "done":
@@ -1248,6 +1355,21 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
                     q = it["p"]
                     hit = 0.978 if q <= 0.1 else 0.84 if q <= 0.25 else 0.77 if q <= 0.4 else 0.55 if q <= 0.6 else 0.57 if q <= 0.75 else 0.76
                     it["hist"] = {"hit": hit, "n": 965, "src": "5m"}
+        # 8c) EDGE v2: luka do wczorajszego zamknięcia (NY AM) i struktura VIX → zasięg NY
+        if sid == "nyam":
+            try:
+                gp = gap_pred(nq5, d, now, status, P2)
+                if gp:
+                    preds["gap"] = gp
+            except Exception as ex:
+                print(f"[warn] gap: {ex}", file=sys.stderr)
+        if sid in ("nyam", "nypm") and status != "done" and VTS is not None:
+            if VTS > 1.0:
+                hit, n = P2["vix_bw"]
+                preds["vixr"] = {"p": round(hit, 3), "hist": {"hit": hit, "n": n}, "ratio": round(VTS, 2), "big": True}
+            elif VTS < 0.85:
+                hit, n = P2["vix_ct"]
+                preds["vixr"] = {"p": round(1 - hit, 3), "hist": {"hit": hit, "n": n}, "ratio": round(VTS, 2), "big": False}
         p_up = sigm(score)
         edge = abs(p_up - 0.5)
         bias = ("bull" if p_up > 0.5 else "bear") if (p_m is not None and abs(p_up - 0.5) >= 0.015) else \
@@ -1294,6 +1416,10 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
             p_prev = p_up
 
     # dzień
+    try:
+        HAR = har_forecast(data, d, P2, nq_last)
+    except Exception as ex:
+        print(f"[warn] har: {ex}", file=sys.stderr); HAR = None
     wts = [0.15, 0.2, 0.4, 0.25]
     day_p = sigm(sum(w * logit(s["p_up"]) for w, s in zip(wts, sessions)) / sum(wts) * 1.3)
     drivers, seen = [], set()
@@ -1346,7 +1472,7 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
         "generated_utc": now_utc.isoformat(),
         "date": d.isoformat(),
         "sessions": sessions,
-        "day": {"bias": day_bias, "p_up": round(day_p, 3), "drivers": drivers},
+        "day": {"bias": day_bias, "p_up": round(day_p, 3), "drivers": drivers, "har": HAR, "opex": OPEX, "vix_ts": None if VTS is None else round(VTS, 3)},
         "market": market,
         "levels": lv,
         "gamma": None if not GX else {"positive": GX["positive"], "qqq": GX["qqq"]},
@@ -1476,6 +1602,7 @@ def main():
             print(f"[warn] backtest: {e}", file=sys.stderr)
     data["bt"] = bt if bt.get("samples") else None
     data["model"] = model if model.get("dir") else None
+    data["r2"] = load(R2_PATH)
     archive_5m(data["nq5"])
     out = build(data, now, history)
     if bt.get("samples"):
