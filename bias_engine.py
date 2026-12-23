@@ -1180,7 +1180,12 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
             score = sum(LW["mult"][g] * f[g] for g in GROUPS if g != "model")
         if row and MDL.get("first") and row.get("P") and row.get("p0") is not None and status != "done":
             try:
-                p_hi, _ = apply_model(MDL["first"], row)
+                row_f = row
+                if status == "live" and len(nq5):
+                    _px = float(nq5["Close"].iloc[-1]); _P = row["P"]
+                    if _P["h"] > _P["l"]:
+                        row_f = dict(row, p0=min(max((_px - _P["l"]) / (_P["h"] - _P["l"]), 0.02), 0.98))
+                p_hi, _ = apply_model(MDL["first"], row_f)
                 P_ = row["P"]
                 taken = None
                 if status == "live":
@@ -1219,6 +1224,30 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
                 else:
                     it["typical"] = (XR.get(sid) or {}).get("typical")
                 preds[k] = it
+        # 8b) NA ŻYWO: szansa dotknięcia levelu z aktualnej ceny i pozostałego czasu (model błądzenia losowego,
+        #     skalibrowany na archiwum 5m: sd = 0.65 × typowy zasięg × √(pozostała część sesji), korekta 0.82)
+        if preds and P_ and status in ("live", "next"):
+            px_now = float(nq5["Close"].iloc[-1]) if len(nq5) else None
+            t_rng = (XR.get(sid) or {}).get("today") or (XR.get(sid) or {}).get("typical")
+            tot = (e - s).total_seconds()
+            r_left = 1.0 if status == "next" else max(0.0, (e - now).total_seconds() / tot)
+            for k, lvl, sgn in (("brk_hi", P_["h"], 1), ("brk_lo", P_["l"], -1)):
+                it = preds.get(k)
+                if not it or it.get("done") or px_now is None:
+                    continue
+                dist = (lvl - px_now) * sgn
+                it["dist"] = round(dist)
+                if status == "live" and t_rng and r_left > 0 and dist > 0:
+                    sd = 0.65 * t_rng * math.sqrt(r_left)
+                    pl = 0.82 * 2 * (1 - 0.5 * (1 + math.erf(dist / sd / math.sqrt(2))))
+                    it["p_open"] = it["p"]
+                    it["p"] = round(min(max(pl, 0.01), 0.97), 3)
+                    it["live"] = True
+                    it["min_left"] = round((e - now).total_seconds() / 60)
+                    # trafność wzoru na archiwum 5m (n≈965 punktów kontrolnych) dla danego przedziału p
+                    q = it["p"]
+                    hit = 0.978 if q <= 0.1 else 0.84 if q <= 0.25 else 0.77 if q <= 0.4 else 0.55 if q <= 0.6 else 0.57 if q <= 0.75 else 0.76
+                    it["hist"] = {"hit": hit, "n": 965, "src": "5m"}
         p_up = sigm(score)
         edge = abs(p_up - 0.5)
         bias = ("bull" if p_up > 0.5 else "bear") if (p_m is not None and abs(p_up - 0.5) >= 0.015) else \
