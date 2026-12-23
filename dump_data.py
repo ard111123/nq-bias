@@ -22,3 +22,18 @@ for sym, per, iv, name in JOBS:
             print(name, "PUSTE")
     except Exception as e:
         print(name, "BŁĄD", e)
+
+# ── MAKRO z FRED (darmowe CSV, bez klucza) ──
+import pandas as pd
+FRED = ["DGS2", "DGS10", "T10Y2Y", "T10Y3M", "DFII10", "T10YIE", "DFF", "SOFR", "BAMLH0A0HYM2", "BAMLC0A0CM",
+        "NFCI", "STLFSI4", "WALCL", "WTREGEN", "RRPONTSYD", "M2SL", "CPIAUCSL", "CPILFESL", "PCEPILFE", "UNRATE",
+        "PAYEMS", "ICSA", "UMCSENT", "INDPRO", "RSAFS", "DTWEXBGS", "DCOILWTICO", "VIXCLS"]
+MD = os.path.join(OUT, "macro")
+os.makedirs(MD, exist_ok=True)
+for sid in FRED:
+    try:
+        d = pd.read_csv(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}")
+        d.to_csv(os.path.join(MD, sid + ".csv"), index=False)
+        print("FRED", sid, len(d), d.iloc[0, 0], d.iloc[-1, 0])
+    except Exception as e:
+        print("FRED", sid, "BŁĄD", e)
