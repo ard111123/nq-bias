@@ -16,6 +16,9 @@ Czynniki (sumowane w jednostkach logit → P(wzrost)):
   breadth  – szerokość rynku (RSP vs QQQ)
   vol      – reżim VIX/VIX3M
   macro    – kalendarz makro (niespodzianka vs prognoza)
+  sent     – sentyment i pozycjonowanie: COT (CFTC), Fear & Greed (CNN), put/call QQQ
+  earn     – wyniki Mag 7: oczekiwany ruch z opcji i reakcja po publikacji × waga w NQ
+Backtest: 2 lata danych 1h, wagi uczone tylko gdy poprawiają trafność poza próbką.
 Dodatkowo: oczekiwany zasięg sesji, kluczowe levele dnia, poziomy gamma z opcji QQQ,
 samouczące się wagi czynników (od 30 rozliczonych sesji), powiadomienia Discord.
 """
@@ -38,6 +41,10 @@ OUT_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_PATH = os.path.join(OUT_DIR, "data.json")
 HIST_PATH = os.path.join(OUT_DIR, "history.json")
 NOTIFY_PATH = os.path.join(OUT_DIR, "notify_state.json")
+BT_PATH = os.path.join(OUT_DIR, "backtest.json")
+BT_VERSION = 3
+# Mag 7 (+AVGO) i przybliżona waga w Nasdaq-100
+MAG = {"NVDA": 0.09, "AAPL": 0.08, "MSFT": 0.08, "AMZN": 0.055, "AVGO": 0.05, "GOOGL": 0.05, "META": 0.04, "TSLA": 0.03}
 
 SESS = [
     # id, nazwa, start (offset dni, h, m), koniec (offset dni, h, m) – czas NY
@@ -47,10 +54,11 @@ SESS = [
     ("nypm", "NY PM",  (0, 13, 30), (0, 16, 0)),
 ]
 SIDS = [s[0] for s in SESS]
-GROUPS = ["markov", "trend", "meanrev", "rates", "dollar", "curve", "fed", "oil", "credit", "breadth", "vol", "macro"]
+GROUPS = ["markov", "trend", "meanrev", "rates", "dollar", "curve", "fed", "oil", "credit", "breadth", "vol", "macro", "sent", "earn"]
 GROUP_PL = {"markov": "statystyka sesji", "trend": "momentum", "meanrev": "mean reversion", "rates": "obligacje 10Y",
             "dollar": "dolar", "curve": "krzywa rentowności", "fed": "oczekiwania Fed", "oil": "ropa",
-            "credit": "spready kredytowe", "breadth": "szerokość rynku", "vol": "zmienność", "macro": "dane makro"}
+            "credit": "spready kredytowe", "breadth": "szerokość rynku", "vol": "zmienność", "macro": "dane makro",
+            "sent": "sentyment i pozycje", "earn": "wyniki spółek"}
 
 # kalendarz: słowo kluczowe → (kierunek dla NQ gdy wynik > prognozy, skala niespodzianki, rodzaj, odwrócone znaczenie)
 EVENT_MAP = [
@@ -105,18 +113,18 @@ def _clean(df: pd.DataFrame, intraday: bool) -> pd.DataFrame:
     return df
 
 
+def dl(sym, period, interval):
+    try:
+        import yfinance as yf
+        d = yf.download(sym, period=period, interval=interval, auto_adjust=False,
+                        progress=False, prepost=True, threads=False)
+        return _clean(d, interval not in ("1d", "1wk"))
+    except Exception as e:  # pragma: no cover
+        print(f"[warn] {sym} {interval}: {e}", file=sys.stderr)
+        return pd.DataFrame()
+
+
 def fetch_all() -> dict:
-    import yfinance as yf
-
-    def dl(sym, period, interval):
-        try:
-            d = yf.download(sym, period=period, interval=interval, auto_adjust=False,
-                            progress=False, prepost=True, threads=False)
-            return _clean(d, interval not in ("1d", "1wk"))
-        except Exception as e:  # pragma: no cover
-            print(f"[warn] {sym} {interval}: {e}", file=sys.stderr)
-            return pd.DataFrame()
-
     return {
         "nq5":   dl("NQ=F", "59d", "5m"),
         "nqD":   dl("NQ=F", "2y", "1d"),
@@ -126,19 +134,174 @@ def fetch_all() -> dict:
         "dxD":   dl("DX=F", "2y", "1d"),
         "dxy5":  dl("DX-Y.NYB", "5d", "5m"),
         "dxyD":  dl("DX-Y.NYB", "2y", "1d"),
-        "tnxD":  dl("^TNX", "3mo", "1d"),
-        "twoD":  dl("2YY=F", "3mo", "1d"),
-        "vixD":  dl("^VIX", "1y", "1d"),
-        "vix3D": dl("^VIX3M", "1y", "1d"),
-        "zqD":   dl("ZQ=F", "1mo", "1d"),
-        "clD":   dl("CL=F", "1mo", "1d"),
-        "hygD":  dl("HYG", "3mo", "1d"),
-        "lqdD":  dl("LQD", "3mo", "1d"),
-        "qqqD":  dl("QQQ", "3mo", "1d"),
-        "rspD":  dl("RSP", "3mo", "1d"),
+        "tnxD":  dl("^TNX", "2y", "1d"),
+        "twoD":  dl("2YY=F", "2y", "1d"),
+        "vixD":  dl("^VIX", "2y", "1d"),
+        "vix3D": dl("^VIX3M", "2y", "1d"),
+        "zqD":   dl("ZQ=F", "2y", "1d"),
+        "clD":   dl("CL=F", "2y", "1d"),
+        "hygD":  dl("HYG", "2y", "1d"),
+        "lqdD":  dl("LQD", "2y", "1d"),
+        "qqqD":  dl("QQQ", "2y", "1d"),
+        "rspD":  dl("RSP", "2y", "1d"),
         "events": fetch_calendar(),
         "chain": fetch_chain(),
+        "cot": fetch_cot(),
+        "fng": fetch_fng(),
+        "earn": fetch_earnings(),
     }
+
+
+def fetch_bt() -> dict:
+    """Dane 1h (730 dni) do backtestu sesji."""
+    dx = dl("DX-Y.NYB", "730d", "1h")
+    if dx.empty:
+        dx = dl("DX=F", "730d", "1h")
+    return {"nq1h": dl("NQ=F", "730d", "1h"), "zn1h": dl("ZN=F", "730d", "1h"), "dx1h": dx}
+
+
+def fetch_cot():
+    """Raport COT (Traders in Financial Futures) dla E-mini Nasdaq-100 z publicznego API CFTC."""
+    try:
+        import requests
+        base = "https://publicreporting.cftc.gov/resource/gpe5-46if.json"
+        rows = []
+        for where in ("cftc_contract_market_code='209742'", "market_and_exchange_names like '%NASDAQ-100%MINI%'"):
+            r = requests.get(base, params={"$where": where, "$order": "report_date_as_yyyy_mm_dd DESC", "$limit": "170"},
+                             timeout=25, headers={"User-Agent": "Mozilla/5.0"})
+            r.raise_for_status()
+            rows = r.json()
+            if rows:
+                break
+
+        def g(row, key):
+            for k in (key, key + "_all"):
+                if row.get(k) not in (None, ""):
+                    try:
+                        return float(row[k])
+                    except Exception:
+                        pass
+            return None
+        out = []
+        for row in rows:
+            ll, ls = g(row, "lev_money_positions_long"), g(row, "lev_money_positions_short")
+            al, ash = g(row, "asset_mgr_positions_long"), g(row, "asset_mgr_positions_short")
+            oi = g(row, "open_interest")
+            if None in (ll, ls, al, ash) or not oi:
+                continue
+            out.append({"date": str(row.get("report_date_as_yyyy_mm_dd", ""))[:10],
+                        "lev": (ll - ls) / oi * 100, "am": (al - ash) / oi * 100})
+        print(f"[info] COT: {len(out)} raportów", file=sys.stderr)
+        return sorted(out, key=lambda x: x["date"]) or None
+    except Exception as e:
+        print(f"[warn] COT: {e}", file=sys.stderr)
+        return None
+
+
+def fetch_fng():
+    """CNN Fear & Greed Index (0–100)."""
+    try:
+        import requests
+        r = requests.get("https://production.dataviz.cnn.io/index/fearandgreed/graphdata", timeout=15,
+                         headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36",
+                                  "Referer": "https://edition.cnn.com/", "Origin": "https://edition.cnn.com"})
+        r.raise_for_status()
+        j = r.json()["fear_and_greed"]
+        pw = j.get("previous_1_week")
+        return {"score": round(float(j["score"]), 1), "rating": str(j.get("rating", "")),
+                "prev_week": None if pw in (None, "") else round(float(pw), 1)}
+    except Exception as e:
+        print(f"[warn] Fear&Greed: {e}", file=sys.stderr)
+        return None
+
+
+def _num(x):
+    try:
+        x = float(x)
+        return None if x != x else x
+    except Exception:
+        return None
+
+
+def _straddle(t, when: dt.datetime):
+    """Oczekiwany ruch z opcji (ATM straddle) na pierwsze wygaśnięcie po publikacji, w % ceny."""
+    exps = [e for e in t.options if dt.date.fromisoformat(e) >= when.date()]
+    if not exps:
+        return None
+    h = t.history(period="5d")
+    if h.empty:
+        return None
+    spot = float(h["Close"].iloc[-1])
+    oc = t.option_chain(exps[0])
+
+    def px(df):
+        if df.empty:
+            return None
+        r = df.iloc[(df["strike"] - spot).abs().argsort().iloc[0]]
+        b, a, l = _num(r.get("bid")), _num(r.get("ask")), _num(r.get("lastPrice"))
+        return (b + a) / 2 if b and a else l
+    c, p = px(oc.calls), px(oc.puts)
+    return round((c + p) / spot * 100, 2) if c and p else None
+
+
+def _reaction(t, when: dt.datetime, amc: bool):
+    """Ruch akcji po publikacji: ostatnia cena (z pre/after-market) vs zamknięcie sesji przed publikacją."""
+    h = t.history(period="5d", interval="5m", prepost=True)
+    if h.empty:
+        return None
+    idx = h.index.tz_convert(NY) if h.index.tz is not None else h.index.tz_localize("UTC").tz_convert(NY)
+    h.index = idx
+    if amc:
+        ref_end = when.replace(hour=16, minute=0)
+    else:
+        pdy = prev_trading_day(when.date())
+        ref_end = dt.datetime(pdy.year, pdy.month, pdy.day, 16, 0, tzinfo=NY)
+    before = h[h.index < ref_end]
+    after = h[h.index >= when]
+    if before.empty or after.empty:
+        return None
+    return round((float(h["Close"].iloc[-1]) / float(before["Close"].iloc[-1]) - 1) * 100, 2)
+
+
+def fetch_earnings() -> list:
+    """Kalendarz wyników Mag 7 (od 2,5 dnia wstecz do 14 dni naprzód) + oczekiwany ruch i reakcja."""
+    out = []
+    try:
+        import yfinance as yf
+    except Exception:
+        return out
+    now = dt.datetime.now(dt.timezone.utc).astimezone(NY)
+    for sym, w in MAG.items():
+        try:
+            t = yf.Ticker(sym)
+            ed = t.get_earnings_dates(limit=8)
+            if ed is None or ed.empty:
+                continue
+            for ts, row in ed.iterrows():
+                ts = pd.Timestamp(ts)
+                ts = ts.tz_localize(NY) if ts.tzinfo is None else ts.tz_convert(NY)
+                tny = ts.to_pydatetime()
+                days = (tny - now).total_seconds() / 86400
+                if not (-2.5 <= days <= 14):
+                    continue
+                amc = tny.hour >= 12 or (tny.hour == 0 and tny.minute == 0 and sym in ("NVDA", "AAPL", "MSFT", "AMZN", "GOOGL", "META", "TSLA", "AVGO"))
+                teff = tny.replace(hour=16, minute=5) if amc else tny.replace(hour=8, minute=0)
+                ev = {"sym": sym, "w": w, "t": teff.isoformat(), "when": "po sesji" if amc else "przed sesją",
+                      "eps_est": _num(row.get("EPS Estimate")), "eps": _num(row.get("Reported EPS")),
+                      "surprise": _num(row.get("Surprise(%)")), "exp_move": None, "move": None}
+                try:
+                    if teff > now - dt.timedelta(hours=12):
+                        ev["exp_move"] = _straddle(t, teff)
+                    if teff < now:
+                        ev["move"] = _reaction(t, teff, amc)
+                except Exception as e:
+                    print(f"[warn] {sym} opcje/reakcja: {e}", file=sys.stderr)
+                out.append(ev)
+        except Exception as e:
+            print(f"[warn] wyniki {sym}: {e}", file=sys.stderr)
+    out.sort(key=lambda x: x["t"])
+    print(f"[info] wyniki Mag7: {len(out)} w oknie", file=sys.stderr)
+    return out
 
 
 def fetch_calendar() -> list:
@@ -190,7 +353,9 @@ def fetch_chain():
         ks = [x[1] for x in rows]
         print(f"[info] opcje QQQ: spot {spot:.2f} (parytet {spot_p}, zamknięcie {spot_h}), strike {min(ks)}–{max(ks)}, "
               f"{len(rows)} pozycji, {n_fb} z zastępczą IV {iv_fb:.2f}", file=sys.stderr)
-        return {"spot": spot, "rows": rows}
+        oi_c = sum(x[3] for x in rows if x[0] == "C")
+        oi_p = sum(x[3] for x in rows if x[0] == "P")
+        return {"spot": spot, "rows": rows, "pc": round(oi_p / oi_c, 2) if oi_c else None}
     except Exception as e:
         print(f"[warn] opcje: {e}", file=sys.stderr)
         return None
@@ -383,6 +548,49 @@ def events_for(raw: list, d: dt.date) -> list:
     return sorted(out, key=lambda x: x["t"])
 
 
+# ═══════════════════════════ SENTYMENT I POZYCJE ═══════════════════════════
+def curve_info(y10_bp, y2_bp):
+    if y10_bp is None or y2_bp is None or (abs(y10_bp) < 1 and abs(y2_bp) < 1):
+        return None
+    sp = y10_bp - y2_bp
+    if y10_bp > 0 and y2_bp > 0:
+        return (-0.2, "Bear steepening (10Y rośnie szybciej niż 2Y)", "rynek żąda wyższej premii za długi termin (deficyt, podaż obligacji) — najgorszy układ dla NQ") if sp > 0 else \
+               (-0.15, "Bear flattening (2Y rośnie szybciej niż 10Y)", "rynek wycenia bardziej jastrzębi Fed — presja na aktywa ryzykowne")
+    if y10_bp < 0 and y2_bp < 0:
+        return (0.15, "Bull flattening (10Y spada szybciej niż 2Y)", "kapitał płynie do długich obligacji, spadek długich stóp wspiera wyceny tech") if sp < 0 else \
+               (0.1, "Bull steepening (2Y spada szybciej niż 10Y)", "rynek wycenia szybsze cięcia — zwykle byczo, chyba że powodem jest strach przed recesją")
+    return (0.0, "Krzywa mieszana (2Y i 10Y w różnych kierunkach)", "brak czystego sygnału z rynku obligacji")
+
+
+def cot_signal(cot, asof: dt.date | None = None):
+    """Leveraged funds (fundusze hedgingowe/CTA): skrajne pozycje = paliwo na ruch w drugą stronę.
+    Asset managers: zmiana pozycji netto w 4 tyg. = kierunek napływu dużego kapitału."""
+    if not cot:
+        return None
+    rows = [c for c in cot if asof is None or c["date"] and dt.date.fromisoformat(c["date"]) <= asof - dt.timedelta(days=3)]
+    if len(rows) < 30:
+        return None
+    lev = np.array([c["lev"] for c in rows[-156:]])
+    am = np.array([c["am"] for c in rows[-156:]])
+    zl = float((lev[-1] - lev.mean()) / (lev.std() or 1))
+    d4 = am[4:] - am[:-4]
+    zam = float(d4[-1] / (d4.std() or 1)) if len(d4) > 5 else 0.0
+    sc = (-0.07 * (abs(zl) - 1.5) * (1 if zl > 0 else -1) if abs(zl) > 1.5 else 0.0) + clip(0.05 * zam, -0.1, 0.1)
+    return {"date": rows[-1]["date"], "lev": round(float(lev[-1]), 2), "z_lev": round(zl, 2),
+            "am": round(float(am[-1]), 2), "am_4w": round(float(d4[-1]), 2) if len(d4) else 0.0,
+            "z_am": round(zam, 2), "sc": round(clip(sc, -0.2, 0.2), 3)}
+
+
+def fng_score(fng):
+    if not fng:
+        return 0.0
+    s = fng["score"]
+    return 0.12 if s <= 20 else 0.06 if s <= 30 else -0.12 if s >= 80 else -0.06 if s >= 70 else 0.0
+
+
+FNG_PL = {"extreme fear": "skrajny strach", "fear": "strach", "neutral": "neutralnie", "greed": "chciwość", "extreme greed": "skrajna chciwość"}
+
+
 # ═══════════════════════════ GAMMA (opcje QQQ) ═══════════════════════════
 def _bs_gamma(S, K, T, iv):
     if S <= 0 or K <= 0 or T <= 0 or iv <= 0:
@@ -501,30 +709,59 @@ def key_levels(nq5: pd.DataFrame, d: dt.date, now: dt.datetime) -> list:
 
 
 # ═══════════════════════════ UCZENIE WAG ═══════════════════════════
-def learn_weights(history: dict):
-    """Regresja logistyczna (L2) na rozliczonych sesjach: kierunek sesji ~ wkłady czynników."""
+def fit_logit(X, y, iters=1500, lam=0.05):
+    """Regresja logistyczna z karą L2 ściągającą wagi do 1 (= wagi ręczne)."""
+    n = len(y)
+    w, b = np.ones(X.shape[1]), 0.0
+    for _ in range(iters):
+        p = 1 / (1 + np.exp(-(X @ w + b)))
+        w -= 0.5 * (X.T @ (p - y) / n + lam * (w - 1))
+        b -= 0.5 * float(np.mean(p - y))
+    return np.clip(w, -1.0, 3.0), b
+
+
+def hit_rate(X, y, w, thr=0.2):
+    sc = X @ w
+    m = np.abs(sc) >= thr  # tylko sesje z biasem (P < 45% lub > 55%)
+    if m.sum() == 0:
+        return None, 0
+    return float(np.mean((sc[m] > 0) == (y[m] > 0.5))), int(m.sum())
+
+
+def learn_weights(history: dict, bt: dict | None = None):
+    """Wagi czynników: backtest 2 lata + sesje na żywo (×2). Uczone wagi są używane tylko,
+    jeśli na ostatnich 30% backtestu (poza próbką uczącą) dają lepszą trafność niż wagi ręczne."""
     X, y = [], []
+    for v in (bt or {}).get("samples", []):
+        X.append([v["f"].get(g, 0.0) for g in GROUPS]); y.append(1.0 if v["r"] > 0 else 0.0)
+    n_bt = len(y)
     for v in history.values():
         f, r = v.get("f"), v.get("realized")
         if f is None or r is None or r == 0:
             continue
-        X.append([f.get(g, 0.0) for g in GROUPS])
-        y.append(1.0 if r > 0 else 0.0)
+        for _ in range(2):
+            X.append([f.get(g, 0.0) for g in GROUPS]); y.append(1.0 if r > 0 else 0.0)
     n = len(y)
+    n_live = (n - n_bt) // 2
+    base = {"n": n_bt + n_live, "n_bt": n_bt, "n_live": n_live, "mult": {g: 1.0 for g in GROUPS}, "active": False}
     if n < 30:
-        return {"n": n, "active": False, "mult": {g: 1.0 for g in GROUPS}}
+        return base
     X, y = np.array(X), np.array(y)
-    w, b, lam = np.ones(len(GROUPS)), 0.0, 2.0
-    for _ in range(300):  # Newton/gradient na L2-logistycznej, start od wag ręcznych (=1)
-        p = 1 / (1 + np.exp(-(X @ w + b)))
-        gw = X.T @ (p - y) / n + lam * (w - 1) / n
-        gb = float(np.mean(p - y))
-        w -= 0.5 * gw
-        b -= 0.5 * gb
-    a = min(0.8, n / 150)  # im więcej danych, tym bardziej ufamy wagom wyuczonym
-    mult = {g: round(float((1 - a) * 1.0 + a * clip(w[i], -1.0, 3.0)), 3) for i, g in enumerate(GROUPS)}
-    acc = float(np.mean(((X @ w + b) > 0) == (y > 0.5)))
-    return {"n": n, "active": True, "mult": mult, "trust": round(a, 2), "in_sample_hit": round(acc, 3)}
+    ones = np.ones(len(GROUPS))
+    st = {}
+    trust = min(0.8, n / 150)
+    if n_bt >= 200:
+        k = int(n_bt * 0.7)
+        w_tr, _ = fit_logit(X[:k], y[:k])
+        Xt, yt = X[k:n_bt], y[k:n_bt]
+        hb, nb = hit_rate(Xt, yt, ones)
+        hl, nl = hit_rate(Xt, yt, (1 - trust) * ones + trust * w_tr)
+        st = {"test_from": (bt or {}).get("samples", [{}])[k].get("d"), "hit_manual": hb, "n_manual": nb, "hit_learned": hl, "n_learned": nl}
+        if hb is not None and (hl is None or hl <= hb):
+            trust = 0.0  # uczenie nie pomaga poza próbką → zostają wagi ręczne
+    w, b = fit_logit(X, y)
+    mult = {g: round(float((1 - trust) + trust * w[i]), 3) for i, g in enumerate(GROUPS)}
+    return {**base, "active": trust > 0, "mult": mult, "trust": round(trust, 2), "oos": st}
 
 
 # ═══════════════════════════ WALIDACJA ═══════════════════════════
@@ -551,6 +788,133 @@ def walk_forward(T: pd.DataFrame, nqD: pd.DataFrame) -> dict:
     return {k: {"hit": h / n if n else None, "n": n} for k, (h, n) in hits.items()}
 
 
+# ═══════════════════════════ BACKTEST (2 lata, 1h) ═══════════════════════════
+def _upto(D: pd.DataFrame, d: dt.date) -> pd.DataFrame:
+    return D[D.index < pd.Timestamp(d)] if not D.empty else D
+
+
+def _chg(D, n=1, bp=False, scale10=False):
+    if D.empty or len(D) < n + 1:
+        return None
+    c = D["Close"].astype(float)
+    if scale10 and c.iloc[-1] > 20:
+        c = c / 10
+    return (float(c.iloc[-1]) - float(c.iloc[-1 - n])) * 100 if bp else (float(c.iloc[-1]) / float(c.iloc[-1 - n]) - 1) * 100
+
+
+def run_backtest(bt: dict, data: dict) -> dict | None:
+    """Odtwarza czynniki (te same wzory co na żywo, bez danych makro/wyników/F&G — brak historii)
+    dla każdej sesji z ~2 lat, korzystając wyłącznie z danych sprzed startu sesji."""
+    nq1, zn1, dx1 = bt.get("nq1h", pd.DataFrame()), bt.get("zn1h", pd.DataFrame()), bt.get("dx1h", pd.DataFrame())
+    if nq1.empty or len(nq1) < 1000:
+        return None
+    nqD = data["nqD"]
+    ix = nq1.index
+
+    def sret(s, e):
+        i0, i1 = ix.searchsorted(s), ix.searchsorted(e)
+        if i1 <= i0:
+            return None
+        o, c = float(nq1["Open"].iloc[i0]), float(nq1["Close"].iloc[i1 - 1])
+        return (c / o - 1) * 100 if o else None
+
+    def chg_before(df, s):
+        if df.empty:
+            return None
+        k = df.index.searchsorted(s)
+        return last_vs_prev(df.iloc[max(0, k - 200):k], pd.DataFrame(), s.date()) if k > 5 else None
+
+    days = sorted({t.date() for t in ix if t.weekday() < 5})
+    R = {}
+    for d in days:
+        r = {sid: sret(s, e) for sid, _, s, e in windows(d)}
+        if any(v is not None for v in r.values()):
+            R[d] = r
+    T = pd.DataFrame.from_dict(R, orient="index")[SIDS].astype(float)
+    dates = list(T.index)
+    samples = []
+    now_ny = dt.datetime.now(dt.timezone.utc).astimezone(NY)
+    for i in range(40, len(dates)):
+        d = dates[i]
+        MK = markov_tables(T.iloc[:i])
+        TR = trend_z(nqD, d)
+        RM = rates_model(_upto(nqD, d), _upto(data["znD"], d), _upto(data["dxD"] if not data["dxD"].empty else data.get("dxyD", pd.DataFrame()), d))
+        CURVE = curve_info(_chg(_upto(data["tnxD"], d), bp=True, scale10=True), _chg(_upto(data["twoD"], d), bp=True))
+        zq = _upto(data["zqD"], d)
+        fed_bp = -_chg(zq, bp=True) if len(zq) >= 2 else None
+        oil = _chg(_upto(data["clD"], d))
+        hy, lq = _upto(data["hygD"], d), _upto(data["lqdD"], d)
+        credit = None
+        if len(hy) >= 2 and len(lq) >= 2:
+            rr = (hy["Close"] / lq["Close"]).dropna()
+            credit = (float(rr.iloc[-1]) / float(rr.iloc[-2]) - 1) * 100 if len(rr) >= 2 else None
+        q5, r5 = _chg(_upto(data["qqqD"], d), 5), _chg(_upto(data["rspD"], d), 5)
+        vx, v3 = _upto(data["vixD"], d), _upto(data["vix3D"], d)
+        ratio = float(vx["Close"].iloc[-1]) / float(v3["Close"].iloc[-1]) if len(vx) and len(v3) else None
+        COT = cot_signal(data.get("cot"), d)
+        W = windows(d)
+        for j, (sid, name, s, e) in enumerate(W):
+            real = T.iloc[i][sid]
+            if e > now_ny or pd.isna(real) or real == 0:  # tylko zakończone sesje
+                continue
+            f = {g: 0.0 for g in GROUPS}
+            wk = [0.5, 0.7, 1.0, 0.8][j]
+            pv = T.iloc[i - 1]["nypm"] if sid == "asia" else T.iloc[i][SIDS[j - 1]]
+            if not pd.isna(pv):
+                m = MK[sid]
+                p = m["p_up_after_up"] if pv > 0 else m["p_up_after_dn"]
+                f["markov"] = logit(p) * m["n"] / (m["n"] + 20)
+            if TR:
+                f["trend"] = [0.15, 0.12, 0.12, 0.10][j] * clip(TR["tz"], -3, 3)
+                if abs(TR["bz"]) > 2:
+                    f["meanrev"] = -0.12 * math.copysign(abs(TR["bz"]) - 1.5, TR["bz"])
+            if RM:
+                conf = 1.0 if max(abs(RM["t_zn"]), abs(RM["t_dx"])) >= 2 else 0.5
+                zn_now, dx_now = chg_before(zn1, s), chg_before(dx1, s)
+                if zn_now is not None:
+                    f["rates"] = clip(1.6 * RM["b_zn"] * zn_now / RM["sd"], -1.2, 1.2) * wk * conf
+                if dx_now is not None:
+                    f["dollar"] = clip(1.6 * RM["b_dx"] * dx_now / RM["sd"], -0.8, 0.8) * wk * conf
+            if CURVE:
+                f["curve"] = CURVE[0] * wk
+            if fed_bp is not None and 0.5 <= abs(fed_bp) <= 15:
+                f["fed"] = clip(-fed_bp * 0.05, -0.4, 0.4) * wk
+            if oil is not None and abs(oil) >= 1.0:
+                f["oil"] = clip(-oil * 0.05, -0.25, 0.25) * wk
+            if credit is not None and abs(credit) >= 0.1:
+                f["credit"] = clip(credit * 0.8, -0.3, 0.3) * wk
+            if q5 is not None and r5 is not None and abs(r5 - q5) >= 1.0:
+                f["breadth"] = 0.05 if r5 > q5 else -0.05
+            if ratio is not None and ratio > 1.0:
+                f["vol"] = -0.25
+            elif ratio is not None and ratio < 0.9 and j == 0:
+                f["vol"] = 0.06
+            if COT:
+                f["sent"] = COT["sc"] * wk
+            samples.append({"d": d.isoformat(), "s": sid, "r": round(float(real), 4),
+                            "f": {g: round(v, 4) for g, v in f.items() if v}})
+    if len(samples) < 100:
+        return None
+    # statystyki wag ręcznych + krzywa „co gdybym grał z biasem”
+    X = np.array([[x["f"].get(g, 0.0) for g in GROUPS] for x in samples])
+    y = np.array([1.0 if x["r"] > 0 else 0.0 for x in samples])
+    sc = X.sum(axis=1)
+    eq, pts, per = 0.0, [], {k: [0, 0] for k in SIDS}
+    for x, v in zip(samples, sc):
+        if abs(v) >= 0.2:
+            r = x["r"] if v > 0 else -x["r"]
+            eq += r
+            per[x["s"]][1] += 1
+            per[x["s"]][0] += int(r > 0)
+        pts.append(round(eq, 3))
+    step = max(1, len(pts) // 250)
+    hit, nn = hit_rate(X, y, np.ones(len(GROUPS)))
+    return {"version": BT_VERSION, "generated": dt.datetime.now(dt.timezone.utc).isoformat(), "n": len(samples),
+            "from": samples[0]["d"], "to": samples[-1]["d"], "hit_manual": hit, "n_signals": nn,
+            "per_session": {k: {"hit": (h / m if m else None), "n": m} for k, (h, m) in per.items()},
+            "equity": pts[::step] + ([pts[-1]] if (len(pts) - 1) % step else []), "samples": samples}
+
+
 # ═══════════════════════════ GŁÓWNY SILNIK ═══════════════════════════
 def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
     now = now_utc.astimezone(NY)
@@ -566,7 +930,7 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
     zn_now = last_vs_prev(data["zn5"], data["znD"], d)
     dx_now = last_vs_prev(data["dx5"], data["dxD"], d)
     EV = events_for(data.get("events"), d)
-    LW = learn_weights(history)
+    LW = learn_weights(history, data.get("bt"))
     nq_last = float(nq5["Close"].iloc[-1]) if not nq5.empty else None
     GX = gamma_levels(data.get("chain"), nq_last)
     XR = expected_ranges(RG, data["vixD"])
@@ -581,17 +945,7 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
         return float(c.iloc[-1]), (float(c.iloc[-1]) - float(c.iloc[-2])) * 100
     y10_lvl, y10_bp = _bp(data["tnxD"], True)
     y2_lvl, y2_bp = _bp(data["twoD"])
-    CURVE = None
-    if y10_bp is not None and y2_bp is not None and (abs(y10_bp) >= 1 or abs(y2_bp) >= 1):
-        sp = y10_bp - y2_bp
-        if y10_bp > 0 and y2_bp > 0:
-            CURVE = (-0.2, "Bear steepening (10Y rośnie szybciej niż 2Y)", "rynek żąda wyższej premii za długi termin (deficyt, podaż obligacji) — najgorszy układ dla NQ") if sp > 0 else \
-                    (-0.15, "Bear flattening (2Y rośnie szybciej niż 10Y)", "rynek wycenia bardziej jastrzębi Fed — presja na aktywa ryzykowne")
-        elif y10_bp < 0 and y2_bp < 0:
-            CURVE = (0.15, "Bull flattening (10Y spada szybciej niż 2Y)", "kapitał płynie do długich obligacji, spadek długich stóp wspiera wyceny tech") if sp < 0 else \
-                    (0.1, "Bull steepening (2Y spada szybciej niż 10Y)", "rynek wycenia szybsze cięcia — zwykle byczo, chyba że powodem jest strach przed recesją")
-        else:
-            CURVE = (0.0, "Krzywa mieszana (2Y i 10Y w różnych kierunkach)", "brak czystego sygnału z rynku obligacji")
+    CURVE = curve_info(y10_bp, y2_bp)
 
     # nowe dane: Fed (ZQ), ropa, kredyt, szerokość rynku
     fed_bp = None
@@ -613,6 +967,10 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
     if q5 is not None and r5 is not None:
         breadth = (r5 - q5, q5)
     WF = walk_forward(T, nqD) if len(T) >= 30 else {}
+    COT = cot_signal(data.get("cot"))
+    FNG = data.get("fng")
+    PC = (data.get("chain") or {}).get("pc")
+    EARN = data.get("earn") or []
 
     sessions = []
     p_prev = None
@@ -698,6 +1056,17 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
             if breadth is not None and abs(breadth[0]) >= 1.0:
                 add(0.05 if breadth[0] > 0 else -0.05, f"Szerokość rynku: RSP vs QQQ {breadth[0]:+.1f}% (5 dni)",
                     "rośnie szeroki rynek — zdrowy trend" if breadth[0] > 0 else "rosną głównie giganci, reszta zostaje w tyle — trend kruchy", "breadth")
+            # 4g) SENTYMENT: COT + Fear & Greed
+            if COT and abs(COT["sc"]) >= 0.01:
+                part = []
+                if abs(COT["z_lev"]) > 1.5:
+                    part.append(f"fundusze lewarowane {'mocno na longu' if COT['z_lev'] > 0 else 'mocno na shorcie'} ({COT['z_lev']:+.1f}σ) — paliwo na ruch w drugą stronę")
+                if abs(COT["z_am"]) > 0.3:
+                    part.append(f"asset managerowie {'dokładają longi' if COT['z_am'] > 0 else 'redukują longi'} ({COT['am_4w']:+.1f} pp OI w 4 tyg.)")
+                add(COT["sc"] * wk, f"COT (CFTC, {COT['date']}): pozycje dużych graczy na NQ", " · ".join(part) or "pozycje bez skrajności", "sent")
+            if FNG and fng_score(FNG):
+                add(fng_score(FNG) * wk, f"Fear & Greed {FNG['score']:.0f} ({FNG_PL.get(FNG['rating'].lower(), FNG['rating'])})",
+                    "skrajny strach często poprzedza odbicie (kontrarianie)" if fng_score(FNG) > 0 else "skrajna chciwość — rynek przegrzany, rośnie ryzyko korekty", "sent")
 
         # 5) REŻIM ZMIENNOŚCI + GAMMA
         vixD, v3D = data["vixD"], data["vix3D"]
@@ -719,6 +1088,30 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
             else:
                 add(0, "Gamma dealerów ujemna (opcje QQQ)", "dealerzy wzmacniają ruchy — częstsze kontynuacje i wybicia", "vol", "w")
                 vol_flag += 1
+
+        # 5b) WYNIKI MAG 7
+        for ev in EARN:
+            t = dt.datetime.fromisoformat(ev["t"])
+            if t < W[0][2] - dt.timedelta(hours=26) or t >= W[-1][3]:
+                continue
+            si = next((i for i, w in enumerate(W) if t < w[3]), None)
+            if si is None or j < si or status == "done":
+                continue
+            when_pl = t.astimezone(PL).strftime("%d.%m %H:%M")
+            if ev.get("move") is not None and now >= t:
+                impact = ev["move"] * ev["w"]
+                decay = 1.0 if j == si else 0.6 if j == si + 1 else 0.35
+                if abs(impact) >= 0.05:
+                    add(clip(impact * 1.2, -0.5, 0.5) * decay, f"Wyniki {ev['sym']}: akcje {pct(ev['move'], 1)} po publikacji",
+                        f"waga w NQ ~{ev['w'] * 100:.0f}% → wpływ na indeks ≈ {pct(impact)}" +
+                        (f" · oczekiwano ±{ev['exp_move']:.1f}%" if ev.get("exp_move") else "") +
+                        (" · efekt wygasa" if j > si else ""), "earn")
+            elif j == si:
+                vol_flag += 2 if ev["w"] >= 0.08 else 1
+                em = ev.get("exp_move")
+                add(0, f"Czeka na wyniki {ev['sym']} ({when_pl} PL, {ev['when']})",
+                    (f"opcje wyceniają ruch ±{em:.1f}% → dla NQ ≈ ±{em * ev['w']:.2f}%" if em else "publikacja dużej spółki z NQ") +
+                    " · możliwa luka i zmiana kierunku", "earn", "w", pin=True)
 
         # 6) KALENDARZ MAKRO
         for ev in EV:
@@ -839,6 +1232,7 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
     if dx_now is not None: market["DX od wczoraj"] = f"{dx_now:+.2f}%"
     if oil is not None: market["Ropa"] = f"{oil:+.1f}%"
     if credit is not None: market["HYG/LQD"] = f"{credit:+.2f}%"
+    if FNG: market["Fear&Greed"] = f"{FNG['score']:.0f}"
 
     return {
         "generated_utc": now_utc.isoformat(),
@@ -854,6 +1248,8 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
                             ("bull" if (e["spec"][1] > 0) == ((e["act"] < e["fc"]) if e["spec"][4] else (e["act"] > e["fc"])) else "bear"))}
                    for e in EV],
         "learning": {**LW, "groups": GROUP_PL},
+        "sentiment": {"fng": FNG, "cot": COT, "pc": PC},
+        "earnings": [{**e, "time_pl": dt.datetime.fromisoformat(e["t"]).astimezone(PL).strftime("%d.%m %H:%M")} for e in EARN],
         "validation": {"walk_forward": WF,
                        "live": {k: {"hit": (h / n if n else None), "n": n} for k, (h, n) in live.items()},
                        "rates_model": RM},
@@ -893,8 +1289,16 @@ def build_messages(out: dict, state: dict, now_utc: dt.datetime) -> list:
             dirtxt = {"bull": "byczo dla NQ 🟢", "bear": "niedźwiedzio dla NQ 🔴"}.get(e["dir"], "w linii z prognozą")
             msgs.append(f"📊 **{e['title']}**: {e['actual']} vs prognoza {e['forecast'] or '—'} → {dirtxt}")
             state.setdefault("post", {})[k] = 1
+    for e in out.get("earnings", []):
+        k = f"{e['sym']}|{e['t']}"
+        if e.get("move") is not None and not state.get("earn", {}).get(k):
+            imp = e["move"] * e["w"]
+            msgs.append(f"🏢 **Wyniki {e['sym']}**: akcje {e['move']:+.1f}% po publikacji"
+                        + (f" (opcje wyceniały ±{e['exp_move']:.1f}%)" if e.get("exp_move") else "")
+                        + f" → wpływ na NQ ≈ {imp:+.2f}% {'🟢' if imp > 0 else '🔴'}")
+            state.setdefault("earn", {})[k] = 1
     # sprzątanie starych wpisów
-    for part in ("bias", "pre", "post"):
+    for part in ("bias", "pre", "post", "earn"):
         if part in state and len(state[part]) > 300:
             state[part] = dict(sorted(state[part].items())[-200:])
     return msgs
@@ -919,9 +1323,24 @@ def main():
             return json.load(open(p)) if os.path.exists(p) else {}
         except Exception:
             return {}
-    history, state = load(HIST_PATH), load(NOTIFY_PATH)
+    history, state, bt = load(HIST_PATH), load(NOTIFY_PATH), load(BT_PATH)
     now = dt.datetime.now(dt.timezone.utc)
-    out = build(fetch_all(), now, history)
+    data = fetch_all()
+    fresh = bt.get("version") == BT_VERSION and bt.get("generated") and \
+        now - dt.datetime.fromisoformat(bt["generated"]) < dt.timedelta(hours=20)
+    if not fresh:
+        try:
+            nb = run_backtest(fetch_bt(), data)
+            if nb:
+                bt = nb
+                json.dump(bt, open(BT_PATH, "w"), separators=(",", ":"))
+                print(f"[info] backtest: {bt['n']} sesji {bt['from']}→{bt['to']}, trafność wag ręcznych {bt['hit_manual']}", file=sys.stderr)
+        except Exception as e:
+            print(f"[warn] backtest: {e}", file=sys.stderr)
+    data["bt"] = bt if bt.get("samples") else None
+    out = build(data, now, history)
+    if bt.get("samples"):
+        out["backtest"] = {k: v for k, v in bt.items() if k != "samples"}
     json.dump(out, open(DATA_PATH, "w"), ensure_ascii=False, indent=1, default=str)
     keys = sorted(history)[-600:]
     json.dump({k: history[k] for k in keys}, open(HIST_PATH, "w"), indent=1)
