@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-23T05:38:13.270737+00:00",
+ "generated_utc": "2026-12-23T05:43:42.970088+00:00",
  "date": "2026-12-23",
  "sessions": [
   {
@@ -54,9 +54,9 @@
    "status": "next",
    "start": "2026-12-23T02:00:00-05:00",
    "end": "2026-12-23T05:00:00-05:00",
-   "bias": "neu",
-   "p_up": 0.49,
-   "strength": 0,
+   "bias": "bull",
+   "p_up": 0.558,
+   "strength": 1,
    "vol": "normalna",
    "note": null,
    "realized": null,
@@ -67,14 +67,6 @@
     "scale": 0.85
    },
    "why": [
-    {
-     "sc": -0.28,
-     "txt": "Oczekiwana stopa Fed (ZQ) +28.3 pb → 4.35%",
-     "sub": "rynek wycenia mniej cięć stóp — presja na tech",
-     "pin": false,
-     "g": "fed",
-     "cls": "n"
-    },
     {
      "sc": 0.21,
      "txt": "Spready kredytowe (HYG/LQD) +0.38%",
@@ -92,8 +84,8 @@
      "cls": "p"
     },
     {
-     "sc": -0.07,
-     "txt": "Dolar (DX) +0.14% od wczoraj",
+     "sc": -0.076,
+     "txt": "Dolar (DX) +0.15% od wczoraj",
      "sub": "silny dolar zacieśnia warunki finansowe · model: NQ -0.76% na każdy 1% DX (t=-1.5)",
      "pin": false,
      "g": "dollar",
@@ -131,9 +123,9 @@
    "status": "next",
    "start": "2026-12-23T09:30:00-05:00",
    "end": "2026-12-23T12:00:00-05:00",
-   "bias": "neu",
-   "p_up": 0.455,
-   "strength": 0,
+   "bias": "bull",
+   "p_up": 0.555,
+   "strength": 1,
    "vol": "wysoka",
    "note": null,
    "realized": null,
@@ -169,14 +161,6 @@
      "cls": "w"
     },
     {
-     "sc": -0.4,
-     "txt": "Oczekiwana stopa Fed (ZQ) +28.3 pb → 4.35%",
-     "sub": "rynek wycenia mniej cięć stóp — presja na tech",
-     "pin": false,
-     "g": "fed",
-     "cls": "n"
-    },
-    {
      "sc": 0.3,
      "txt": "Spready kredytowe (HYG/LQD) +0.38%",
      "sub": "obligacje śmieciowe drożeją względem bezpiecznych — apetyt na ryzyko",
@@ -185,8 +169,8 @@
      "cls": "p"
     },
     {
-     "sc": -0.1,
-     "txt": "Dolar (DX) +0.14% od wczoraj",
+     "sc": -0.108,
+     "txt": "Dolar (DX) +0.15% od wczoraj",
      "sub": "silny dolar zacieśnia warunki finansowe · model: NQ -0.76% na każdy 1% DX (t=-1.5)",
      "pin": false,
      "g": "dollar",
@@ -207,6 +191,14 @@
      "pin": false,
      "g": "breadth",
      "cls": "n"
+    },
+    {
+     "sc": 0.029,
+     "txt": "Statystyka sesji: łańcuch z Londyn (P wzrostu poprzedniej 56%) → 51% dla NY AM",
+     "sub": "łańcuch Markowa na 47 dniach danych 5m · bazowo NY AM rośnie w 51% dni",
+     "pin": false,
+     "g": "markov",
+     "cls": "p"
     }
    ]
   },
@@ -216,9 +208,9 @@
    "status": "next",
    "start": "2026-12-23T13:30:00-05:00",
    "end": "2026-12-23T16:00:00-05:00",
-   "bias": "bear",
-   "p_up": 0.411,
-   "strength": 2,
+   "bias": "neu",
+   "p_up": 0.487,
+   "strength": 0,
    "vol": "podwyższona",
    "note": null,
    "realized": null,
@@ -230,14 +222,6 @@
    },
    "why": [
     {
-     "sc": -0.32,
-     "txt": "Oczekiwana stopa Fed (ZQ) +28.3 pb → 4.35%",
-     "sub": "rynek wycenia mniej cięć stóp — presja na tech",
-     "pin": false,
-     "g": "fed",
-     "cls": "n"
-    },
-    {
      "sc": 0.24,
      "txt": "Spready kredytowe (HYG/LQD) +0.38%",
      "sub": "obligacje śmieciowe drożeją względem bezpiecznych — apetyt na ryzyko",
@@ -246,16 +230,16 @@
      "cls": "p"
     },
     {
-     "sc": -0.191,
-     "txt": "Statystyka sesji: łańcuch z NY AM (P wzrostu poprzedniej 45%) → 43% dla NY PM",
+     "sc": -0.196,
+     "txt": "Statystyka sesji: łańcuch z NY AM (P wzrostu poprzedniej 56%) → 43% dla NY PM",
      "sub": "łańcuch Markowa na 47 dniach danych 5m · bazowo NY PM rośnie w 43% dni",
      "pin": false,
      "g": "markov",
      "cls": "n"
     },
     {
-     "sc": -0.08,
-     "txt": "Dolar (DX) +0.14% od wczoraj",
+     "sc": -0.086,
+     "txt": "Dolar (DX) +0.15% od wczoraj",
      "sub": "silny dolar zacieśnia warunki finansowe · model: NQ -0.76% na każdy 1% DX (t=-1.5)",
      "pin": false,
      "g": "dollar",
@@ -297,22 +281,22 @@
   }
  ],
  "day": {
-  "bias": "bear",
-  "p_up": 0.435,
+  "bias": "neu",
+  "p_up": 0.529,
   "drivers": [
-   "Oczekiwana stopa Fed (ZQ) +28.3 pb → 4.35%",
    "Statystyka sesji: gdy NY PM (wczoraj) rosła, Azja rosła w 7/19 dni (37%)",
-   "Spready kredytowe (HYG/LQD) +0.38%"
+   "Spready kredytowe (HYG/LQD) +0.38%",
+   "Statystyka sesji: łańcuch z NY AM (P wzrostu poprzedniej 56%) → 43% dla NY PM"
   ]
  },
  "market": {
-  "NQ": 27682.25,
+  "NQ": 27669.75,
   "US10Y": 5.011,
   "US2Y": 4.82,
   "VIX": 17.35,
   "Stopa Fed (ZQ)": "4.35%",
   "ZN od wczoraj": "+0.00%",
-  "DX od wczoraj": "+0.14%",
+  "DX od wczoraj": "+0.15%",
   "Ropa": "-0.7%",
   "HYG/LQD": "+0.38%"
  },
@@ -321,61 +305,61 @@
    "name": "Open tygodnia",
    "price": 28195.0,
    "kind": "ref",
-   "dist": 512.75,
+   "dist": 525.25,
    "side": "nad ceną",
-   "with_bias": false
+   "with_bias": true
   },
   {
    "name": "High nocy (ON)",
    "price": 27936.25,
    "kind": "liq",
-   "dist": 254.0,
+   "dist": 266.5,
    "side": "nad ceną",
-   "with_bias": false
+   "with_bias": true
   },
   {
    "name": "High Azja",
    "price": 27936.25,
    "kind": "liq",
-   "dist": 254.0,
+   "dist": 266.5,
    "side": "nad ceną",
-   "with_bias": false
+   "with_bias": true
   },
   {
    "name": "High wczoraj (RTH)",
    "price": 27861.5,
    "kind": "liq",
-   "dist": 179.25,
+   "dist": 191.75,
    "side": "nad ceną",
-   "with_bias": false
+   "with_bias": true
   },
   {
    "name": "Zamknięcie wczoraj 16:00",
    "price": 27822.75,
    "kind": "ref",
-   "dist": 140.5,
+   "dist": 153.0,
    "side": "nad ceną",
-   "with_bias": false
+   "with_bias": true
   },
   {
    "name": "POC wczoraj",
    "price": 27757.5,
    "kind": "vol",
-   "dist": 75.25,
+   "dist": 87.75,
    "side": "nad ceną",
-   "with_bias": false
+   "with_bias": true
   },
   {
    "name": "Call wall (gamma)",
-   "price": 27688.0,
+   "price": 27675.5,
    "kind": "gex",
    "dist": 5.75,
    "side": "nad ceną",
-   "with_bias": false
+   "with_bias": true
   },
   {
    "name": "Gamma flip",
-   "price": 27654.5,
+   "price": 27642.0,
    "kind": "gex",
    "dist": -27.75,
    "side": "pod ceną",
@@ -383,7 +367,7 @@
   },
   {
    "name": "Put wall (gamma)",
-   "price": 27605.5,
+   "price": 27593.0,
    "kind": "gex",
    "dist": -76.75,
    "side": "pod ceną",
@@ -393,7 +377,7 @@
    "name": "Low nocy (ON)",
    "price": 27585.0,
    "kind": "liq",
-   "dist": -97.25,
+   "dist": -84.75,
    "side": "pod ceną",
    "with_bias": false
   },
@@ -401,7 +385,7 @@
    "name": "Low Azja",
    "price": 27585.0,
    "kind": "liq",
-   "dist": -97.25,
+   "dist": -84.75,
    "side": "pod ceną",
    "with_bias": false
   },
@@ -409,7 +393,7 @@
    "name": "Low wczoraj (RTH)",
    "price": 27577.75,
    "kind": "liq",
-   "dist": -104.5,
+   "dist": -92.0,
    "side": "pod ceną",
    "with_bias": false
   }
@@ -522,12 +506,12 @@
    }
   },
   "rates_model": {
-   "b_zn": -1.6803047979114445,
-   "b_dx": -0.7625912352586978,
-   "t_zn": -3.2021912181602636,
-   "t_dx": -1.4746405379723762,
-   "r2": 0.08165618750379511,
-   "sd": 1.7487786323776313,
+   "b_zn": -1.6805245735546062,
+   "b_dx": -0.7633618926288086,
+   "t_zn": -3.2024741663242082,
+   "t_dx": -1.4761890264922042,
+   "r2": 0.08167804585573968,
+   "sd": 1.7488799459124502,
    "n": 120
   }
  }
