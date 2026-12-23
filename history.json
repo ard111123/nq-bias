@@ -1,38 +1,44 @@
 {
  "2026-12-23|lon": {
   "bias": "bull",
-  "p_up": 0.564,
+  "p_up": 0.581,
   "f": {
    "markov": 0.2005,
    "trend": 0.0505,
-   "dollar": -0.0926,
+   "rates": -0.0636,
+   "dollar": -0.0891,
    "credit": 0.21,
    "breadth": -0.05,
-   "sent": -0.0595
+   "sent": -0.0595,
+   "model": 0.3278
   }
  },
  "2026-12-23|nyam": {
   "bias": "neu",
-  "p_up": 0.528,
+  "p_up": 0.458,
   "f": {
-   "markov": 0.0273,
+   "markov": 0.0281,
    "trend": 0.0505,
-   "dollar": -0.1323,
+   "rates": -0.0908,
+   "dollar": -0.1272,
    "credit": 0.3,
    "breadth": -0.05,
-   "sent": -0.085
+   "sent": -0.085,
+   "model": -0.17
   }
  },
  "2026-12-23|nypm": {
-  "bias": "neu",
-  "p_up": 0.466,
+  "bias": "bull",
+  "p_up": 0.63,
   "f": {
-   "markov": -0.1947,
+   "markov": -0.1913,
    "trend": 0.0421,
-   "dollar": -0.1059,
+   "rates": -0.0727,
+   "dollar": -0.1018,
    "credit": 0.24,
    "breadth": -0.05,
-   "sent": -0.068
+   "sent": -0.068,
+   "model": 0.5301
   }
  }
 }
