@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-23T09:48:04.745145+00:00",
+ "generated_utc": "2026-12-23T09:50:23.286509+00:00",
  "date": "2026-12-23",
  "sessions": [
   {
@@ -48,7 +48,7 @@
    "range": {
     "typical": 311,
     "p75": 440,
-    "today": 264,
+    "today": 263,
     "scale": 0.85,
     "so_far": 351
    },
@@ -134,10 +134,10 @@
    "name": "Londyn",
    "status": "live",
    "live_bias": {
-    "p_state": 0.9851,
+    "p_state": 0.985,
     "p_rest": 0.4892,
     "n": 558,
-    "reason": "london 04:48: stan sesji byczy 99% (ruch +0.71 typ., pozycja 68% zakresu, nad open); dalszy ruch: brak przewagi, baza 49%"
+    "reason": "london 04:50: stan sesji byczy 99% (ruch +0.68 typ., pozycja 66% zakresu, nad open); dalszy ruch: brak przewagi, baza 49%"
    },
    "quant": {
     "sigma_pts": 106.5,
@@ -176,7 +176,7 @@
    "vol": "normalna",
    "note": "prognoza sprzed startu sesji",
    "strength": 2,
-   "realized": 0.452,
+   "realized": 0.436,
    "range": {
     "typical": 172,
     "p75": 241,
@@ -240,7 +240,7 @@
      "ctx": true
     },
     {
-     "sc": 0.107,
+     "sc": 0.106,
      "txt": "Ropa (CL) -3.0%",
      "sub": "tańsza ropa studzi inflację",
      "pin": false,
@@ -254,6 +254,15 @@
      "sub": "fundusze lewarowane mocno na longu (+1.8σ) — paliwo na ruch w drugą stronę · asset managerowie redukują longi (-5.4 pp OI w 4 tyg.)",
      "pin": false,
      "g": "sent",
+     "cls": "n",
+     "ctx": true
+    },
+    {
+     "sc": -0.052,
+     "txt": "Dolar (DX) +0.11% od wczoraj",
+     "sub": "silny dolar zacieśnia warunki finansowe · model: NQ -0.76% na każdy 1% DX (t=-1.5)",
+     "pin": false,
+     "g": "dollar",
      "cls": "n",
      "ctx": true
     },
@@ -272,15 +281,6 @@
      "sub": "rosną głównie giganci, reszta zostaje w tyle — trend kruchy",
      "pin": false,
      "g": "breadth",
-     "cls": "n",
-     "ctx": true
-    },
-    {
-     "sc": -0.046,
-     "txt": "Dolar (DX) +0.09% od wczoraj",
-     "sub": "silny dolar zacieśnia warunki finansowe · model: NQ -0.76% na każdy 1% DX (t=-1.5)",
-     "pin": false,
-     "g": "dollar",
      "cls": "n",
      "ctx": true
     },
@@ -307,7 +307,7 @@
     "prev": "Azja",
     "hi": 27936.25,
     "lo": 27585.0,
-    "p_hi": 0.561,
+    "p_hi": 0.546,
     "taken": null,
     "base": 0.8281,
     "partial": false
@@ -323,10 +323,10 @@
      "lvl": 27936.25,
      "done": false,
      "partial": false,
-     "dist": 121,
+     "dist": 125,
      "p_open": 0.059,
      "live": true,
-     "min_left": 12
+     "min_left": 10
     },
     "brk_lo": {
      "p": 0.01,
@@ -338,10 +338,10 @@
      "lvl": 27585.0,
      "done": false,
      "partial": false,
-     "dist": 230,
+     "dist": 226,
      "p_open": 0.58,
      "live": true,
-     "min_left": 12
+     "min_left": 10
     },
     "exp": {
      "p": 0.318,
@@ -367,7 +367,7 @@
    "start": "2026-12-23T09:30:00-05:00",
    "end": "2026-12-23T12:00:00-05:00",
    "bias": "bull",
-   "p_up": 0.521,
+   "p_up": 0.53,
    "vol": "wysoka",
    "note": null,
    "strength": 0,
@@ -375,7 +375,7 @@
    "range": {
     "typical": 452,
     "p75": 566,
-    "today": 440,
+    "today": 439,
     "scale": 0.85
    },
    "why": [
@@ -452,7 +452,7 @@
      "ctx": true
     },
     {
-     "sc": 0.152,
+     "sc": 0.151,
      "txt": "Ropa (CL) -3.0%",
      "sub": "tańsza ropa studzi inflację",
      "pin": false,
@@ -470,7 +470,7 @@
      "ctx": true
     },
     {
-     "sc": 0.081,
+     "sc": 0.08,
      "txt": "Statystyka sesji: łańcuch z Londyn (P wzrostu poprzedniej 88%) → 53% dla NY AM",
      "sub": "łańcuch Markowa na 47 dniach danych 5m · bazowo NY AM rośnie w 51% dni",
      "pin": false,
@@ -479,8 +479,8 @@
      "ctx": true
     },
     {
-     "sc": -0.066,
-     "txt": "Dolar (DX) +0.09% od wczoraj",
+     "sc": -0.074,
+     "txt": "Dolar (DX) +0.11% od wczoraj",
      "sub": "silny dolar zacieśnia warunki finansowe · model: NQ -0.76% na każdy 1% DX (t=-1.5)",
      "pin": false,
      "g": "dollar",
@@ -490,55 +490,48 @@
    ],
    "model": true,
    "hist": {
-    "hit": 0.5573,
-    "n": 253,
-    "lo": 0.496,
-    "hi": 0.617,
-    "base": 0.5099,
+    "hit": 0.5144,
+    "n": 243,
+    "lo": 0.452,
+    "hi": 0.577,
+    "base": 0.5144,
     "edge": false
    },
    "first": {
     "prev": "Londyn",
     "hi": 27875.25,
     "lo": 27687.5,
-    "p_hi": 0.695,
+    "p_hi": 0.579,
     "taken": null,
     "base": 0.8281,
     "partial": true
    },
    "pred": {
     "brk_hi": {
-     "p": 0.785,
+     "p": 0.567,
      "hist": {
-      "hit": 0.7222,
-      "n": 72,
-      "lo": 0.61,
-      "hi": 0.812,
-      "base": 0.6944,
+      "hit": 0.622,
+      "n": 82,
+      "lo": 0.514,
+      "hi": 0.719,
+      "base": 0.5488,
       "edge": false
      },
      "lvl": 27875.25,
      "done": false,
      "partial": true,
-     "dist": 60
+     "dist": 64
     },
     "brk_lo": {
-     "p": 0.387,
-     "hist": {
-      "hit": 0.6575,
-      "n": 73,
-      "lo": 0.543,
-      "hi": 0.756,
-      "base": 0.6164,
-      "edge": false
-     },
+     "p": 0.534,
+     "hist": null,
      "lvl": 27687.5,
      "done": false,
      "partial": true,
-     "dist": 128
+     "dist": 124
     },
     "exp": {
-     "p": 0.373,
+     "p": 0.375,
      "hist": {
       "hit": 0.6555,
       "n": 238,
@@ -558,8 +551,8 @@
      },
      "lvl": 27822.75,
      "done": false,
-     "dist": 7,
-     "atr": 0.01,
+     "dist": 12,
+     "atr": 0.02,
      "pre": true
     }
    }
@@ -631,8 +624,8 @@
      "ctx": true
     },
     {
-     "sc": -0.194,
-     "txt": "Statystyka sesji: łańcuch z NY AM (P wzrostu poprzedniej 52%) → 43% dla NY PM",
+     "sc": -0.195,
+     "txt": "Statystyka sesji: łańcuch z NY AM (P wzrostu poprzedniej 53%) → 43% dla NY PM",
      "sub": "łańcuch Markowa na 47 dniach danych 5m · bazowo NY PM rośnie w 43% dni",
      "pin": false,
      "g": "markov",
@@ -640,7 +633,7 @@
      "ctx": true
     },
     {
-     "sc": 0.122,
+     "sc": 0.121,
      "txt": "Ropa (CL) -3.0%",
      "sub": "tańsza ropa studzi inflację",
      "pin": false,
@@ -658,8 +651,8 @@
      "ctx": true
     },
     {
-     "sc": -0.052,
-     "txt": "Dolar (DX) +0.09% od wczoraj",
+     "sc": -0.059,
+     "txt": "Dolar (DX) +0.11% od wczoraj",
      "sub": "silny dolar zacieśnia warunki finansowe · model: NQ -0.76% na każdy 1% DX (t=-1.5)",
      "pin": false,
      "g": "dollar",
@@ -723,7 +716,7 @@
  ],
  "day": {
   "bias": "bull",
-  "p_up": 0.556,
+  "p_up": 0.561,
   "drivers": [
    "Trend 20 dni (σ): słaby wzrost",
    "Ostatnie 5 dni: mocno w górę",
@@ -758,13 +751,13 @@
   }
  },
  "market": {
-  "NQ": 27815.5,
+  "NQ": 27811.0,
   "US10Y": 5.01,
   "US2Y": 4.82,
-  "VIX": 17.29,
+  "VIX": 17.28,
   "Stopa Fed (ZQ)": "4.35%",
   "ZN od wczoraj": "+0.03%",
-  "DX od wczoraj": "+0.09%",
+  "DX od wczoraj": "+0.11%",
   "Ropa": "-3.0%",
   "HYG/LQD": "+0.38%",
   "Fear&Greed": "44"
@@ -774,7 +767,7 @@
    "name": "Open tygodnia",
    "price": 28195.0,
    "kind": "ref",
-   "dist": 379.5,
+   "dist": 384.0,
    "side": "nad ceną",
    "with_bias": true
   },
@@ -782,7 +775,7 @@
    "name": "High nocy (ON)",
    "price": 27936.25,
    "kind": "liq",
-   "dist": 120.75,
+   "dist": 125.25,
    "side": "nad ceną",
    "with_bias": true
   },
@@ -790,7 +783,7 @@
    "name": "High Azja",
    "price": 27936.25,
    "kind": "liq",
-   "dist": 120.75,
+   "dist": 125.25,
    "side": "nad ceną",
    "with_bias": true
   },
@@ -798,7 +791,7 @@
    "name": "High wczoraj (RTH)",
    "price": 27861.5,
    "kind": "liq",
-   "dist": 46.0,
+   "dist": 50.5,
    "side": "nad ceną",
    "with_bias": true
   },
@@ -806,13 +799,13 @@
    "name": "Zamknięcie wczoraj 16:00",
    "price": 27822.75,
    "kind": "ref",
-   "dist": 7.25,
+   "dist": 11.75,
    "side": "nad ceną",
    "with_bias": true
   },
   {
    "name": "Call wall (gamma)",
-   "price": 27821.25,
+   "price": 27816.75,
    "kind": "gex",
    "dist": 5.75,
    "side": "nad ceną",
@@ -820,7 +813,7 @@
   },
   {
    "name": "Gamma flip",
-   "price": 27786.0,
+   "price": 27781.5,
    "kind": "gex",
    "dist": -29.5,
    "side": "pod ceną",
@@ -830,13 +823,13 @@
    "name": "POC wczoraj",
    "price": 27757.5,
    "kind": "vol",
-   "dist": -58.0,
+   "dist": -53.5,
    "side": "pod ceną",
    "with_bias": false
   },
   {
    "name": "Put wall (gamma)",
-   "price": 27738.25,
+   "price": 27733.75,
    "kind": "gex",
    "dist": -77.25,
    "side": "pod ceną",
@@ -846,7 +839,7 @@
    "name": "Low nocy (ON)",
    "price": 27585.0,
    "kind": "liq",
-   "dist": -230.5,
+   "dist": -226.0,
    "side": "pod ceną",
    "with_bias": false
   },
@@ -854,7 +847,7 @@
    "name": "Low Azja",
    "price": 27585.0,
    "kind": "liq",
-   "dist": -230.5,
+   "dist": -226.0,
    "side": "pod ceną",
    "with_bias": false
   },
@@ -862,7 +855,7 @@
    "name": "Low wczoraj (RTH)",
    "price": 27577.75,
    "kind": "liq",
-   "dist": -237.75,
+   "dist": -233.25,
    "side": "pod ceną",
    "with_bias": false
   }
@@ -1123,12 +1116,12 @@
    }
   },
   "rates_model": {
-   "b_zn": -1.6799379388272997,
-   "b_dx": -0.7599276427537514,
-   "t_zn": -3.2023908913483083,
-   "t_dx": -1.4696511204430622,
-   "r2": 0.08163661600046213,
-   "sd": 1.7482966508250926,
+   "b_zn": -1.679927401274804,
+   "b_dx": -0.7598784083832955,
+   "t_zn": -3.2024020308752443,
+   "t_dx": -1.469610733399166,
+   "r2": 0.0816372572248254,
+   "sd": 1.7482950820646985,
    "n": 120
   }
  },
