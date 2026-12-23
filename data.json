@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-23T04:47:12.076673+00:00",
+ "generated_utc": "2026-12-23T04:54:14.854063+00:00",
  "date": "2026-12-23",
  "sessions": [
   {
@@ -13,7 +13,7 @@
    "strength": 1,
    "vol": "normalna",
    "note": "wyliczona w trakcie sesji",
-   "realized": -0.667,
+   "realized": -0.643,
    "why": [
     {
      "sc": -0.338,
@@ -35,6 +35,20 @@
      "sub": "brak wyraźnego trendu dziennego",
      "pin": false,
      "cls": "p"
+    },
+    {
+     "sc": -0.0,
+     "txt": "Obligacje 10Y (ZN) 0.00% od wczoraj ≈ rentowności -0.0 pb",
+     "sub": "niższe rentowności = tańszy kapitał = wsparcie dla tech · model: NQ -1.66% na każdy 1% ZN (t=-3.1, 120 dni)",
+     "pin": false,
+     "cls": "w"
+    },
+    {
+     "sc": -0.0,
+     "txt": "Dolar (DX) 0.00% od wczoraj",
+     "sub": "słabszy dolar luzuje warunki finansowe · model: NQ -0.76% na każdy 1% DX (t=-1.5)",
+     "pin": false,
+     "cls": "w"
     }
    ]
   },
@@ -52,7 +66,7 @@
    "realized": null,
    "why": [
     {
-     "sc": 0.079,
+     "sc": 0.08,
      "txt": "Statystyka sesji: łańcuch z Azja (P wzrostu poprzedniej 15%) → 53% dla Londyn",
      "sub": "łańcuch Markowa na 47 dniach danych 5m · bazowo Londyn rośnie w 55% dni",
      "pin": false,
@@ -64,6 +78,20 @@
      "sub": "brak wyraźnego trendu dziennego",
      "pin": false,
      "cls": "p"
+    },
+    {
+     "sc": -0.0,
+     "txt": "Obligacje 10Y (ZN) 0.00% od wczoraj ≈ rentowności -0.0 pb",
+     "sub": "niższe rentowności = tańszy kapitał = wsparcie dla tech · model: NQ -1.66% na każdy 1% ZN (t=-3.1, 120 dni)",
+     "pin": false,
+     "cls": "w"
+    },
+    {
+     "sc": -0.0,
+     "txt": "Dolar (DX) 0.00% od wczoraj",
+     "sub": "słabszy dolar luzuje warunki finansowe · model: NQ -0.76% na każdy 1% DX (t=-1.5)",
+     "pin": false,
+     "cls": "w"
     }
    ]
   },
@@ -74,7 +102,7 @@
    "start": "2026-12-23T09:30:00-05:00",
    "end": "2026-12-23T12:00:00-05:00",
    "bias": "neu",
-   "p_up": 0.51,
+   "p_up": 0.511,
    "strength": 0,
    "vol": "wysoka",
    "note": null,
@@ -97,7 +125,7 @@
     {
      "sc": 0,
      "txt": "Czeka na Final GDP Price Index q/q (14:30 PL)",
-     "sub": "prognoza 1.9%: wyżej → byczo, niżej → niedźwiedzio · nie otwieraj pozycji tuż przed publikacją",
+     "sub": "prognoza 1.9%: wyżej → niedźwiedzio, niżej → byczo · nie otwieraj pozycji tuż przed publikacją",
      "pin": true,
      "cls": "w"
     },
@@ -112,6 +140,20 @@
      "sc": -0.003,
      "txt": "Statystyka sesji: łańcuch z Londyn (P wzrostu poprzedniej 53%) → 50% dla NY AM",
      "sub": "łańcuch Markowa na 48 dniach danych 5m · bazowo NY AM rośnie w 50% dni",
+     "pin": false,
+     "cls": "w"
+    },
+    {
+     "sc": -0.0,
+     "txt": "Obligacje 10Y (ZN) 0.00% od wczoraj ≈ rentowności -0.0 pb",
+     "sub": "niższe rentowności = tańszy kapitał = wsparcie dla tech · model: NQ -1.66% na każdy 1% ZN (t=-3.1, 120 dni)",
+     "pin": false,
+     "cls": "w"
+    },
+    {
+     "sc": -0.0,
+     "txt": "Dolar (DX) 0.00% od wczoraj",
+     "sub": "słabszy dolar luzuje warunki finansowe · model: NQ -0.76% na każdy 1% DX (t=-1.5)",
      "pin": false,
      "cls": "w"
     }
@@ -143,13 +185,27 @@
      "sub": "brak wyraźnego trendu dziennego",
      "pin": false,
      "cls": "p"
+    },
+    {
+     "sc": -0.0,
+     "txt": "Obligacje 10Y (ZN) 0.00% od wczoraj ≈ rentowności -0.0 pb",
+     "sub": "niższe rentowności = tańszy kapitał = wsparcie dla tech · model: NQ -1.66% na każdy 1% ZN (t=-3.1, 120 dni)",
+     "pin": false,
+     "cls": "w"
+    },
+    {
+     "sc": -0.0,
+     "txt": "Dolar (DX) 0.00% od wczoraj",
+     "sub": "słabszy dolar luzuje warunki finansowe · model: NQ -0.76% na każdy 1% DX (t=-1.5)",
+     "pin": false,
+     "cls": "w"
     }
    ]
   }
  ],
  "day": {
   "bias": "neu",
-  "p_up": 0.492,
+  "p_up": 0.493,
   "drivers": [
    "Statystyka sesji: gdy NY PM (wczoraj) rosła, Azja rosła w 7/19 dni (37%)",
    "Statystyka sesji: łańcuch z NY AM (P wzrostu poprzedniej 51%) → 44% dla NY PM",
@@ -157,11 +213,12 @@
   ]
  },
  "market": {
-  "NQ": 27703.5,
+  "NQ": 27710.25,
   "US10Y": 5.011,
   "US2Y": 4.82,
   "VIX": 17.35,
-  "ZN od wczoraj": "+0.00%"
+  "ZN od wczoraj": "+0.00%",
+  "DX od wczoraj": "+0.00%"
  },
  "events": [
   {
@@ -223,6 +280,14 @@
     "n": 0
    }
   },
-  "rates_model": null
+  "rates_model": {
+   "b_zn": -1.6584747255201462,
+   "b_dx": -0.7641619676622673,
+   "t_zn": -3.148221880902518,
+   "t_dx": -1.4705883227302479,
+   "r2": 0.0792590217030994,
+   "sd": 1.7546417776561511,
+   "n": 120
+  }
  }
 }
