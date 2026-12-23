@@ -1523,7 +1523,7 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
         if frozen and status != "next":
             bias_show, p_show, note = frozen["bias"], frozen["p_up"], "prognoza sprzed startu sesji"
         else:
-            bias_show, p_show, note = bias, round(p_up, 3), None if status == "next" else "wyliczona w trakcie sesji"
+            bias_show, p_show, note = bias, round(p_up, 3), None if status == "next" else ("brak prognozy sprzed startu — przeliczone po fakcie, nie liczy się do trafności" if status == "done" else "wyliczona w trakcie sesji")
         if status == "done" and realized is not None and frozen:
             history[key]["realized"] = round(realized, 3)
 
