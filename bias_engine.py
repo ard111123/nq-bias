@@ -36,7 +36,7 @@ import numpy as np
 import pandas as pd
 
 from features import build_rows as feat_rows, apply_model, calib_lookup, to_research_bars
-import quant_live as QL
+import quant_live as QL; import live_io
 try:
     from live_rule import live_bias as LIVE_BIAS
 except Exception:  # pragma: no cover
@@ -1836,7 +1836,7 @@ def build_messages(out: dict, state: dict, now_utc: dt.datetime) -> list:
             continue
         k = f"{d}|{s['id']}"
         old = state.get("bias", {}).get(k)
-        if old != s["bias"]:
+        if live_io.should_notify(state, k, old, s["bias"], now_utc):
             why = "; ".join(w["txt"] for w in s["why"][:3])
             rng = f" · typowy zasięg ±{s['range']['today'] // 2} pkt" if s.get("range") else ""
             head = f"**{s['name']}** ({d}): bias {NAME_PL[s['bias']]} · P(wzrost) {round(s['p_up'] * 100)}%{rng}"
@@ -1919,7 +1919,7 @@ def main():
     history, state, bt = load(HIST_PATH), load(NOTIFY_PATH), load(BT_PATH)
     model = load(MODEL_PATH)
     now = dt.datetime.now(dt.timezone.utc)
-    data = fetch_all()
+    data = live_io.fetch_all(sys.modules[__name__])
     fresh = bt.get("version") == BT_VERSION and bt.get("generated") and \
         now - dt.datetime.fromisoformat(bt["generated"]) < dt.timedelta(hours=20)
     if not fresh:
