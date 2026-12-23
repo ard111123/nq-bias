@@ -37,3 +37,20 @@ for sid in FRED:
         print("FRED", sid, len(d), d.iloc[0, 0], d.iloc[-1, 0])
     except Exception as e:
         print("FRED", sid, "BŁĄD", e)
+
+# ── Mag 7 + AVGO: 1h z premarketem (730 dni) i dzienne; GEX/DIX (SqueezeMetrics, darmowe) ──
+for t in ["AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "META", "TSLA", "AVGO"]:
+    for per, iv in (("730d", "1h"), ("max", "1d")):
+        try:
+            d = dl(t, per, iv)
+            if d is not None and len(d):
+                d.to_csv(os.path.join(OUT, f"{t.lower()}_{iv}.csv"))
+                print(t, iv, len(d))
+        except Exception as e:
+            print(t, iv, "BŁĄD", e)
+try:
+    g = pd.read_csv("https://squeezemetrics.com/monitor/static/DIX.csv")
+    g.to_csv(os.path.join(OUT, "dix_gex.csv"), index=False)
+    print("DIX/GEX", len(g), g.iloc[0, 0], g.iloc[-1, 0])
+except Exception as e:
+    print("DIX/GEX BŁĄD", e)
