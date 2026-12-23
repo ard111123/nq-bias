@@ -14,33 +14,33 @@
   }
  },
  "2026-12-23|nyam": {
-  "bias": "bear",
-  "p_up": 0.405,
+  "bias": "bull",
+  "p_up": 0.53,
   "f": {
-   "markov": 0.0874,
+   "markov": 0.0772,
    "trend": 0.0505,
-   "rates": -0.0906,
-   "dollar": -0.1345,
-   "oil": 0.0877,
+   "rates": -0.0453,
+   "dollar": -0.1166,
+   "oil": 0.0949,
    "credit": 0.3,
    "breadth": -0.05,
    "sent": -0.085,
-   "model": -0.3831
+   "model": 0.1219
   }
  },
  "2026-12-23|nypm": {
   "bias": "bull",
-  "p_up": 0.681,
+  "p_up": 0.565,
   "f": {
-   "markov": -0.1887,
+   "markov": -0.1948,
    "trend": 0.0421,
-   "rates": -0.0725,
-   "dollar": -0.1076,
-   "oil": 0.0702,
+   "rates": -0.0363,
+   "dollar": -0.0933,
+   "oil": 0.0759,
    "credit": 0.24,
    "breadth": -0.05,
    "sent": -0.068,
-   "model": 0.7565
+   "model": 0.2601
   }
  }
 }
