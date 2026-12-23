@@ -36,6 +36,11 @@ import numpy as np
 import pandas as pd
 
 from features import build_rows as feat_rows, apply_model, calib_lookup, to_research_bars
+import quant_live as QL
+try:
+    from live_rule import live_bias as LIVE_BIAS
+except Exception:  # pragma: no cover
+    LIVE_BIAS = None
 
 NY = ZoneInfo("America/New_York")
 PL = ZoneInfo("Europe/Warsaw")
@@ -47,9 +52,10 @@ BT_PATH = os.path.join(OUT_DIR, "backtest.json")
 MODEL_PATH = os.path.join(OUT_DIR, "model.json")
 R2_PATH = os.path.join(OUT_DIR, "research2.json")
 R3_PATH = os.path.join(OUT_DIR, "research3.json")
+LP_PATH = os.path.join(OUT_DIR, "live_params.json")
 ARCH_PATH = os.path.join(OUT_DIR, "data", "nq5m.csv")
 # grupy, które przy aktywnym modelu v4 są tylko kontekstem (model z badania zawiera ich informację lub nie dodają trafności)
-LIVE_GROUPS = ("model", "macro", "earn", "cal")
+LIVE_GROUPS = ("model", "earn", "cal")  # makro → tylko kontekst (agent makro: odczyt vs prognoza nie przewiduje kierunku, z≈1)
 # R2_PATH (research2.json) ustawione wyżej
 BT_VERSION = 3
 # Mag 7 (+AVGO) i przybliżona waga w Nasdaq-100
@@ -1079,6 +1085,98 @@ def asia_narrow(nq5: pd.DataFrame, d: dt.date, P3: dict):
             "typical": round(float(np.median(pl)) * px), "asia_pts": round(ra[0] * px)}
 
 
+# ───────────── v8: bias na żywo, rozkład sesji (quant), setup luki [TEST] ─────────────
+LB_SID = {"asia": "asia", "lon": "london", "nyam": "ny_am", "nypm": "ny_pm"}
+LB_HRS = {"asia": [18, 19, 20, 21, 22, 23], "london": [2, 3, 4], "ny_am": [9, 10, 11], "ny_pm": [13, 14, 15],
+          "ny_day": [9, 10, 11, 12, 13, 14, 15]}
+
+
+def live_levels(nq5: pd.DataFrame, d: dt.date):
+    """Bary dnia handlowego d (od 18:00 dnia poprzedniego, czas NY bez strefy) + PDH/PDL/PDC + typowe zasięgi sesji."""
+    if nq5.empty:
+        return None, {}
+    h = QL.hourly(nq5)
+    pdd = prev_trading_day(d)
+    t0 = dt.datetime(pdd.year, pdd.month, pdd.day, 18, 0, tzinfo=NY)
+    bars = nq5[nq5.index >= t0][["Open", "High", "Low", "Close"]].copy()
+    bars.index = bars.index.tz_localize(None)
+    lv = {}
+    prv = h[h["tdate"] == pd.Timestamp(pdd)]
+    if len(prv):
+        lv["pdh"], lv["pdl"] = float(prv.High.max()), float(prv.Low.min())
+        c15 = prv[prv.hour == 15]
+        if len(c15):
+            lv["pdc"] = float(c15.Close.iloc[-1])
+    typ = {}
+    for k, hrs in LB_HRS.items():
+        x = h[(h.hour.isin(hrs)) & (h["tdate"] < pd.Timestamp(d))]
+        g = x.groupby("tdate").agg(hi=("High", "max"), lo=("Low", "min"), n=("hour", "nunique"))
+        g = g[g.n == len(hrs)]
+        if len(g) >= 10:
+            typ[k] = float((g.hi - g.lo).iloc[-20:].median())
+    lv["_typ"] = typ
+    return bars, lv
+
+
+def gap_test(nq5: pd.DataFrame, d: dt.date, now: dt.datetime):
+    """Setup [TEST] agenta strategii: o 9:00 ET luka do zamknięcia 16:00 wczoraj = 0.15–0.40 ATR14 (zasięg 9–16)
+    → gra w stronę zamknięcia, cel = zamknięcie, stop = wielkość luki, wyjście 10:00 ET. Statystycznie nieistotny (t=1.5)."""
+    if nq5.empty:
+        return None
+    t9 = dt.datetime(d.year, d.month, d.day, 9, 0, tzinfo=NY)
+    t10 = t9 + dt.timedelta(hours=1)
+    if now < t9 - dt.timedelta(hours=3) or now > dt.datetime(d.year, d.month, d.day, 16, 0, tzinfo=NY):
+        return None
+    pdd = prev_trading_day(d)
+    pc_x = seg(nq5, dt.datetime(pdd.year, pdd.month, pdd.day, 15, 55, tzinfo=NY), dt.datetime(pdd.year, pdd.month, pdd.day, 16, 0, tzinfo=NY))
+    if pc_x.empty:
+        return None
+    pc = float(pc_x["Close"].iloc[-1])
+    rngs, dd = [], pdd
+    for _ in range(25):
+        x = seg(nq5, dt.datetime(dd.year, dd.month, dd.day, 9, 0, tzinfo=NY), dt.datetime(dd.year, dd.month, dd.day, 16, 0, tzinfo=NY))
+        if len(x) > 50:
+            rngs.append(float(x["High"].max() - x["Low"].min()))
+        if len(rngs) >= 14:
+            break
+        dd = prev_trading_day(dd)
+    if len(rngs) < 8:
+        return None
+    atr = float(np.mean(rngs))
+    stats = {"win": 0.55, "avg_win": 77, "avg_loss": 71, "exp": 10, "pf": 1.3, "n": 160, "t": 1.5}
+    if now < t9:
+        px = float(nq5["Close"].iloc[-1])
+        r = abs(px - pc) / atr
+        return {"state": "pre", "gap": round(px - pc), "ratio": round(r, 2), "pc": round(pc * 4) / 4,
+                "ok_now": bool(0.15 <= r < 0.40), "stats": stats}
+    o_x = seg(nq5, t9, t9 + dt.timedelta(minutes=5))
+    if o_x.empty:
+        return None
+    op = float(o_x["Open"].iloc[0])
+    gap = op - pc
+    r = abs(gap) / atr
+    if not (0.15 <= r < 0.40):
+        return {"state": "none", "gap": round(gap), "ratio": round(r, 2), "stats": stats}
+    side = "long" if gap < 0 else "short"
+    stop = op - abs(gap) if side == "long" else op + abs(gap)
+    out = {"state": "active" if now < t10 else "done", "side": side, "entry": round(op * 4) / 4, "target": round(pc * 4) / 4,
+           "stop": round(stop * 4) / 4, "gap": round(gap), "ratio": round(r, 2), "stats": stats}
+    z = seg(nq5, t9, min(now, t10) + dt.timedelta(minutes=1))
+    res = None
+    for _, b in z.iterrows():
+        hit_t = b["High"] >= pc if side == "long" else b["Low"] <= pc
+        hit_s = b["Low"] <= stop if side == "long" else b["High"] >= stop
+        if hit_s:
+            res = "stop"; break
+        if hit_t:
+            res = "cel"; break
+    if res is None and now >= t10 and len(z):
+        last = float(z["Close"].iloc[-1])
+        res = f"wyjście 10:00 ({round((last - op) if side == 'long' else (op - last)):+d} pkt)"
+    out["result"] = res
+    return out
+
+
 def gap_pred(nq5: pd.DataFrame, d: dt.date, now: dt.datetime, status: str, P: dict):
     """Szansa domknięcia luki do wczorajszego zamknięcia 16:00 w trakcie NY (do 16:00)."""
     if nq5.empty or status == "done" or now >= dt.datetime(d.year, d.month, d.day, 16, 0, tzinfo=NY):
@@ -1148,6 +1246,21 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
     XR = expected_ranges(RG, data["vixD"])
     P2 = r2_params(data.get("r2"))
     P3 = r3_params(data.get("r3"))
+    LP = data.get("lp") or {}
+    try:
+        LBARS, LLV = live_levels(nq5, d)
+    except Exception as ex:
+        print(f"[warn] live levels: {ex}", file=sys.stderr); LBARS, LLV = None, {}
+    QF = {}
+    try:
+        _op = {}
+        for sid_, _n, s_, e_ in W:
+            qs = {"asia": s_, "lon": s_, "nyam": s_.replace(hour=9, minute=0), "nypm": s_.replace(hour=13, minute=0)}[sid_]
+            x_ = seg(nq5, qs, qs + dt.timedelta(minutes=5))
+            _op[sid_] = float(x_["Open"].iloc[0]) if len(x_) else nq_last
+        QF = QL.all_forecasts(nq5, d, data["vixD"], data.get("vix9D"), LP.get("quant") or {}, _op)
+    except Exception as ex:
+        print(f"[warn] quant: {ex}", file=sys.stderr)
     VTS = vix_term(data, d)
     OPEX = is_opex(d)
 
@@ -1399,7 +1512,7 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
                 why.append({"sc": round(c, 3), "txt": f"{fn[0].upper() + fn[1:]}: {cat}", "plain": f"{fn}: {cat}",
                             "sub": "cecha z modelu statystycznego (2 lata danych, sprawdzony poza próbką)", "pin": False, "g": "model",
                             "cls": "p" if c > 0.02 else "n" if c < -0.02 else "w"})
-            score = f["model"] + f.get("cal", 0.0) + sum(LW["mult"][g] * f[g] for g in ("macro", "earn"))
+            score = f["model"] + f.get("cal", 0.0) + LW["mult"]["earn"] * f["earn"]
         else:
             score = sum(LW["mult"][g] * f[g] for g in GROUPS if g != "model")
         if row and MDL.get("first") and row.get("P") and row.get("p0") is not None and status != "done":
@@ -1462,6 +1575,14 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
                     continue
                 dist = (lvl - px_now) * sgn
                 it["dist"] = round(dist)
+                pq = QL.p_touch(QF.get(sid), dist, sgn > 0, r_left) if dist > 0 else None
+                if pq is not None:  # v8: wzór agenta quant (σ z modelu HAR, Brier −5% vs stary; przy otwarciu stary zaniżał 44% vs 57%)
+                    it["p_open"] = it["p"]
+                    it["p"] = round(min(max(pq, 0.01), 0.97), 3)
+                    it["live"] = status == "live"
+                    it["min_left"] = round((e - now).total_seconds() / 60) if status == "live" else None
+                    it["hist"] = {"hit": round(max(it["p"], 1 - it["p"]), 3), "n": 3395, "src": "quant"}
+                    continue
                 if status == "live" and t_rng and r_left > 0 and dist > 0:
                     sd = 0.65 * t_rng * math.sqrt(r_left)
                     pl = 0.82 * 2 * (1 - 0.5 * (1 + math.erf(dist / sd / math.sqrt(2))))
@@ -1535,8 +1656,19 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
             if rng_now is not None:
                 xr["so_far"] = round(rng_now)
 
+        LBv = None
+        if LIVE_BIAS and status == "live" and LBARS is not None and LP.get("live"):
+            try:
+                lsid = LB_SID[sid]
+                lvv = {k_: v_ for k_, v_ in LLV.items() if not k_.startswith("_")}
+                lvv["typ_range"] = LLV.get("_typ", {}).get(lsid)
+                nn = now.astimezone(NY).replace(tzinfo=None)
+                LBv = LIVE_BIAS(lsid, nn, LBARS, lvv, LP["live"])
+                LBv.pop("features", None)
+            except Exception as ex:
+                print(f"[warn] live bias {sid}: {ex}", file=sys.stderr)
         sessions.append({
-            "id": sid, "name": name, "status": status,
+            "id": sid, "name": name, "status": status, "live_bias": LBv, "quant": QF.get(sid),
             "start": s.isoformat(), "end": e.isoformat(),
             "bias": bias_show, "p_up": p_show, "vol": vol, "note": note,
             "strength": (0 if abs(p_show - 0.5) < 0.05 else 1 if abs(p_show - 0.5) < 0.08 else 2 if abs(p_show - 0.5) < 0.12 else 3),
@@ -1559,8 +1691,30 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
         HAR = har_forecast(data, d, P2, nq_last)
         if HAR is not None:
             HAR["adj"] = r3_day_factors(data, d, EV, P3)
+            # v8 (agent makro): FOMC — zasięg sesji kasowej ×1.25 prognozy HAR (n=95, z=5.0); dzień po FOMC ×1.25 (z=5.1)
+            is_f = lambda E_: any(("FOMC" in e_["title"] or "Federal Funds Rate" in e_["title"]) for e_ in E_)
+            fm = "dzień FOMC" if is_f(EV) else "dzień po FOMC" if is_f(events_for(data.get("events"), prev_trading_day(d))) else None
+            if fm:
+                HAR["pts_base"] = HAR["pts"]
+                HAR["pts"] = round(HAR["pts"] * 1.2)
+                HAR["big"] = bool(HAR["pts"] > HAR["typ_pts"])
+                HAR["fomc"] = {"label": fm, "mult": 1.2, "n": 95}
     except Exception as ex:
         print(f"[warn] har: {ex}", file=sys.stderr); HAR = None
+    LB_DAY, GAPT = None, None
+    try:
+        t9, t16 = dt.datetime(d.year, d.month, d.day, 9, 0, tzinfo=NY), dt.datetime(d.year, d.month, d.day, 16, 0, tzinfo=NY)
+        if LIVE_BIAS and LBARS is not None and LP.get("live") and t9 <= now < t16:
+            lvv = {k_: v_ for k_, v_ in LLV.items() if not k_.startswith("_")}
+            lvv["typ_range"] = LLV.get("_typ", {}).get("ny_day")
+            LB_DAY = LIVE_BIAS("ny_day", now.replace(tzinfo=None), LBARS, lvv, LP["live"])
+            LB_DAY.pop("features", None)
+    except Exception as ex:
+        print(f"[warn] live bias dzień: {ex}", file=sys.stderr)
+    try:
+        GAPT = gap_test(nq5, d, now)
+    except Exception as ex:
+        print(f"[warn] gap test: {ex}", file=sys.stderr)
     wts = [0.15, 0.2, 0.4, 0.25]
     day_p = sigm(sum(w * logit(s["p_up"]) for w, s in zip(wts, sessions)) / sum(wts) * 1.3)
     drivers, seen = [], set()
@@ -1613,7 +1767,8 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
         "generated_utc": now_utc.isoformat(),
         "date": d.isoformat(),
         "sessions": sessions,
-        "day": {"bias": day_bias, "p_up": round(day_p, 3), "drivers": drivers, "har": HAR, "opex": OPEX, "vix_ts": None if VTS is None else round(VTS, 3)},
+        "day": {"bias": day_bias, "p_up": round(day_p, 3), "drivers": drivers, "har": HAR, "opex": OPEX, "vix_ts": None if VTS is None else round(VTS, 3),
+                "live_bias": LB_DAY, "gap_test": GAPT},
         "market": market,
         "levels": lv,
         "gamma": None if not GX else {"positive": GX["positive"], "qqq": GX["qqq"]},
@@ -1747,6 +1902,7 @@ def main():
     data["model"] = model if model.get("dir") else None
     data["r2"] = load(R2_PATH)
     data["r3"] = load(R3_PATH)
+    data["lp"] = load(LP_PATH)
     archive_5m(data["nq5"])
     out = build(data, now, history)
     if bt.get("samples"):
