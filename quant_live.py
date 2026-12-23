@@ -97,11 +97,11 @@ def p_touch(F: dict, dist: float, up: bool, r_left: float) -> float | None:
     return a * 2 * (1 - _phi(dist / (b * F["sigma_pts"] * math.sqrt(r_left))))
 
 
-def all_forecasts(nq5: pd.DataFrame, d, vixD: pd.DataFrame, vix9D: pd.DataFrame, params: dict, opens: dict) -> dict:
+def all_forecasts(nq5: pd.DataFrame, d, vixD: pd.DataFrame, vix9D: pd.DataFrame, params: dict, opens: dict, now=None) -> dict:
     """opens: sesja → cena otwarcia (albo bieżąca, jeśli sesja jeszcze nie ruszyła)."""
     if nq5 is None or len(nq5) == 0 or not params:
         return {}
-    h = hourly(nq5)
+    h = hourly(nq5 if now is None else nq5[nq5.index < pd.Timestamp(now).floor("h")])
     T = session_lrv(h)
     vix = vixD["Close"] if vixD is not None and len(vixD) else None
     vix9 = vix9D["Close"] if vix9D is not None and len(vix9D) else None
