@@ -410,15 +410,15 @@ function human(s,status,D){
   return t;
 }
 function tick(){document.getElementById("clock").innerHTML=`PL ${fmt(Date.now(),TZ_PL)} · NY ${fmt(Date.now(),TZ_NY)}`;}
-async function load(){
-  try{const r=await fetch("data.json?t="+Date.now(),{cache:"no-store"}); if(!r.ok) throw 0; D=await r.json();}
+const RAW="https://raw.githubusercontent.com/ard111123/nq-bias/dane/", API="https://api.github.com/repos/ard111123/nq-bias/contents/"; async function getJ(u,h){try{const r=await fetch(u,{cache:"no-store",headers:h||{}}); return r.ok?await r.json():null;}catch(e){return null;}} const newest=(...a)=>a.filter(x=>x&&x.generated_utc).sort((x,y)=>new Date(y.generated_utc)-new Date(x.generated_utc))[0]||null; async function live(){ const [a,b]=await Promise.all([getJ(RAW+"data.json?t="+Date.now()),getJ("data.json?t="+Date.now())]); let d=newest(a,b,D); if(!d||Date.now()-new Date(d.generated_utc)>6*60000) d=newest(d,await getJ(API+"data.json?ref=dane",{Accept:"application/vnd.github.raw+json"})); return d; } async function load(){
+  try{const d=await live(); if(!d) throw 0; D=d;}
   catch(e){ if(!D) document.getElementById("daySum").textContent="Brak pliku data.json — uruchom silnik (GitHub Actions) albo otwórz stronę przez serwer."; return; }
-  try{const r=await fetch("history.json?t="+Date.now(),{cache:"no-store"}); if(r.ok) H=await r.json();}catch(e){}
+  {const h=await getJ(RAW+"history.json?t="+Date.now())||await getJ("history.json?t="+Date.now()); if(h) H=h;}
   try{const r=await fetch("research2.json?t="+Date.now(),{cache:"no-store"}); if(r.ok) R2=await r.json();}catch(e){}
   render();
 }
 tick(); load();
-setInterval(tick,15000); setInterval(render,60000); setInterval(load,300000);
+setInterval(tick,15000); setInterval(render,60000); setInterval(load,120000);
 
 </script>
 </body>
