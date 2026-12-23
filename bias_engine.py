@@ -1258,7 +1258,7 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
             qs = {"asia": s_, "lon": s_, "nyam": s_.replace(hour=9, minute=0), "nypm": s_.replace(hour=13, minute=0)}[sid_]
             x_ = seg(nq5, qs, qs + dt.timedelta(minutes=5))
             _op[sid_] = float(x_["Open"].iloc[0]) if len(x_) else nq_last
-        QF = QL.all_forecasts(nq5, d, data["vixD"], data.get("vix9D"), LP.get("quant") or {}, _op)
+        QF = QL.all_forecasts(nq5, d, data["vixD"], data.get("vix9D"), LP.get("quant") or {}, _op, now)
     except Exception as ex:
         print(f"[warn] quant: {ex}", file=sys.stderr)
     VTS = vix_term(data, d)
