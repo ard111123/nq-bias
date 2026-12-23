@@ -56,10 +56,12 @@ def bucket(v, cuts, labels):
     return labels[-1]
 
 
-def build_rows(nq, D, vix, engine, windows, only=None, now=None):
+def build_rows(nq, D, vix, engine, windows, only=None, now=None, aux=None):
     """Zbiór sesji z cechami. only=data → tylko ten dzień; now=czas → tryb na żywo (nie patrzy dalej niż now)."""
+    aux = aux or {}
     if now is not None:
         nq = nq[nq.index < now]
+        aux = {k: v[v.index < now] for k, v in aux.items() if v is not None and len(v)}
     if nq.empty:
         return []
     days = sorted({t.date() for t in nq.index if t.weekday() < 5} | ({only} if only else set()))
@@ -145,6 +147,13 @@ def build_rows(nq, D, vix, engine, windows, only=None, now=None):
             if prth and prth["h"] > prth["l"]:
                 loc_rth = (X["o"] - prth["l"]) / (prth["h"] - prth["l"])
                 gap = (X["o"] - prth["c"]) / atr if atr else None
+            def ovn(df):  # zmiana % instrumentu od 18:00 NY do startu sesji
+                if df is None or len(df) < 3 or sid == "asia":
+                    return None
+                a = df[(df.index >= W[0][2]) & (df.index < s)]
+                return (float(a["Close"].iloc[-1]) / float(a["Open"].iloc[0]) - 1) * 100 if len(a) >= 2 else None
+            zn_on, dx_on = ovn(aux.get("zn")), ovn(aux.get("dx"))
+            p_rng = (P["h"] - P["l"]) / atr if P and atr else None
             on_move = (X["o"] / float(ctx["Open"].iloc[0]) - 1) * 100 / (atr / X["o"] * 100) if len(ctx) and sid != "asia" else None
             f = {
                 "sweep poprzedniej sesji": sweep,
@@ -162,11 +171,17 @@ def build_rows(nq, D, vix, engine, windows, only=None, now=None):
                 "VIX wczoraj": None if vix_chg is None else ("wzrósł" if vix_chg > 0 else "spadł"),
                 **cal,
                 "otwarcie w zakresie poprzedniej sesji": p0b,
+                "zakres poprzedniej sesji (ATR)": bucket(p_rng, [0.25, 0.5, 0.8], ["bardzo mały", "mały", "średni", "duży"]),
+                "obligacje 10Y od 18:00": bucket(zn_on, [-0.15, -0.05, 0.05, 0.15], ["mocno w dół", "w dół", "płasko", "w górę", "mocno w górę"]),
+                "dolar od 18:00": bucket(dx_on, [-0.2, -0.07, 0.07, 0.2], ["mocno w dół", "w dół", "płasko", "w górę", "mocno w górę"]),
             }
             row = {"d": d.isoformat(), "s": sid, "f": f, "num": {"eng": (engine or {}).get((d.isoformat(), sid))},
                    "p0": None if p0 is None else min(max(p0, 0.02), 0.98), "P": P}
             if now is None:
-                row.update({"up": X["c"] > X["o"], "ret": (X["c"] / X["o"] - 1) * 100,
+                inside = P["l"] < X["o"] < P["h"]
+                row.update({"up": X["c"] > X["o"], "ret": (X["c"] / X["o"] - 1) * 100, "pts": X["c"] - X["o"],
+                            "rng_atr": (X["h"] - X["l"]) / atr if atr else None,
+                            "brk_hi": (X["h"] > P["h"]) if inside else None, "brk_lo": (X["l"] < P["l"]) if inside else None,
                             "first": first_touch(bars(nq, s, e), P["h"], P["l"])})
             rows.append(row)
     return rows

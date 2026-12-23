@@ -21,18 +21,33 @@ from features import SIDS, build_rows, design_cols, design
 OUT = os.path.dirname(os.path.abspath(__file__))
 NAMES = {"asia": "Azja", "lon": "Londyn", "nyam": "NY AM", "nypm": "NY PM", "all": "wszystkie"}
 SPLIT = 0.7
+AUX = {}
+TARGETS = {  # cel: (etykieta, funkcja y lub None gdy brak)
+    "up": "kierunek sesji (zamknięcie > otwarcie)",
+    "first": "która strona poprzedniej sesji zebrana pierwsza",
+    "exp": "duży zasięg sesji (powyżej mediany tej sesji)",
+    "brk_hi": "sesja wybije high poprzedniej sesji",
+    "brk_lo": "sesja wybije low poprzedniej sesji",
+}
 
 
 # ─────────────────────────── dane ───────────────────────────
 def load():
     nq = dl("NQ=F", "730d", "1h")
+    AUX["zn"] = dl("ZN=F", "730d", "1h")
+    dx = dl("DX-Y.NYB", "730d", "1h")
+    AUX["dx"] = dx if not dx.empty else dl("DX=F", "730d", "1h")
     D = dl("NQ=F", "5y", "1d")
     vix = dl("^VIX", "5y", "1d")
     return nq, D, vix
 
 
 def build(nq, D, vix, engine):
-    return build_rows(nq, D, vix, engine, windows)
+    rows = build_rows(nq, D, vix, engine, windows, aux=AUX)
+    med = {s: float(np.median([r["rng_atr"] for r in rows if r["s"] == s and r.get("rng_atr") is not None])) for s in SIDS}
+    for r in rows:
+        r["exp"] = None if r.get("rng_atr") is None else r["rng_atr"] > med[r["s"]]
+    return rows
 
 
 # ─────────────────────────── analiza pojedynczych cech ───────────────────────────
@@ -105,8 +120,12 @@ def calib_table(preds, y, sess, ok):
 
 
 def prep(rows, target, fnames, use_eng):
-    rows = [r for r in rows if target == "up" or (r["first"] in ("hi", "lo") and r["p0"] is not None)]
-    y = np.array([float(r["up"]) if target == "up" else float(r["first"] == "hi") for r in rows])
+    if target == "first":
+        rows = [r for r in rows if r["first"] in ("hi", "lo") and r["p0"] is not None]
+        y = np.array([float(r["first"] == "hi") for r in rows])
+    else:
+        rows = [r for r in rows if r.get(target) is not None]
+        y = np.array([float(r[target]) for r in rows])
     sess = np.array([r["s"] for r in rows])
     cols = design_cols(rows, fnames)
     extra = []
@@ -152,6 +171,17 @@ def walk_forward(rows, target, fnames, use_eng, kind):
     res = {"n_oos": int(ok.sum()), "from": str(ud[start]), "by_threshold": [], "by_session": {}, "calib": calib_table(preds, y, sess, ok)}
     if target == "first":  # punkt odniesienia: zgadywanie bliższej strony
         res["baseline_hit"] = round(float(np.mean((p0[ok] > 0.5) == (y[ok] > 0.5))), 4)
+    else:  # punkt odniesienia: zawsze częstsza odpowiedź (z danych nauki)
+        res["baseline_hit"] = round(float(max(np.mean(y[ok]), 1 - np.mean(y[ok]))), 4)
+    if target == "up":
+        pts = np.array([r["pts"] for r in rows])
+        res["expectancy"] = []
+        for thr in (0.0, 0.05, 0.1, 0.15):
+            m = ok & (np.abs(preds - 0.5) >= thr)
+            if m.sum() >= 20:
+                g = np.where(preds[m] > 0.5, pts[m], -pts[m])
+                res["expectancy"].append({"thr": thr, "n": int(m.sum()), "avg_pts": round(float(g.mean()), 1),
+                                          "win_avg": round(float(g[g > 0].mean()), 1), "loss_avg": round(float(g[g <= 0].mean()), 1)})
     for thr in (0.0, 0.03, 0.05, 0.08, 0.1, 0.15):
         m = ok & (np.abs(preds - 0.5) >= thr)
         if m.sum() < 20:
@@ -160,6 +190,8 @@ def walk_forward(rows, target, fnames, use_eng, kind):
         row = {"thr": thr, "n": int(m.sum()), "share": round(float(m.sum() / ok.sum()), 3), "hit": round(hit, 4)}
         if target == "first":
             row["base"] = round(float(np.mean((p0[m] > 0.5) == (y[m] > 0.5))), 4)
+        else:
+            row["base"] = round(float(max(np.mean(y[m]), 1 - np.mean(y[m]))), 4)
         res["by_threshold"].append(row)
     for s in SIDS:
         m = ok & (sess == s) & (np.abs(preds - 0.5) >= 0.05)
@@ -212,10 +244,10 @@ def main():
     up, cut = scan(rows, "up")
     first, _ = scan(rows, "first")
     models = {}
-    for target in ("up", "first"):
+    for target in TARGETS:
         for kind in ("logit", "gbm"):
             for use_eng in (False, True):
-                if target == "first" and use_eng:
+                if target != "up" and use_eng:
                     continue
                 k = f"{target}|{kind}|{'z silnikiem' if use_eng else 'same cechy'}"
                 try:
@@ -224,9 +256,9 @@ def main():
                     models[k] = {"error": str(e)}
     model = {"version": 1, "generated": dt.datetime.now(dt.timezone.utc).isoformat(), "from": rows[0]["d"], "to": rows[-1]["d"]}
     try:
-        for target in ("up", "first"):
+        for target in TARGETS:
             wf = models.get(f"{target}|logit|same cechy") or {}
-            model["dir" if target == "up" else "first"] = {**fit_final(rows, target, fnames), "calib": wf.get("calib"),
+            model[{"up": "dir"}.get(target, target)] = {**fit_final(rows, target, fnames), "calib": wf.get("calib"),
                                                             "oos": wf.get("by_threshold"), "baseline_hit": wf.get("baseline_hit")}
         json.dump(model, open(os.path.join(OUT, "model.json"), "w"), ensure_ascii=False)
     except Exception as e:
@@ -257,7 +289,10 @@ def main():
     L += ["", "## Modele walk-forward (trafność poza próbką)", ""]
     for k, v in models.items():
         if v and "by_threshold" in v:
-            L.append(f"- **{k}**" + (f" (punkt odniesienia — bliższa strona: {v['baseline_hit']:.1%})" if v.get("baseline_hit") else "") + ": " + ", ".join(f"pewność ≥{t['thr']:.2f}: {t['hit']:.1%}" + (f" vs {t['base']:.1%}" if "base" in t else "") + f" (n={t['n']})" for t in v["by_threshold"]))
+            L.append(f"- **{k}** — {TARGETS[k.split('|')[0]]}" + (f" (punkt odniesienia: {v['baseline_hit']:.1%})" if v.get("baseline_hit") else "") + ": " + ", ".join(f"pewność ≥{t['thr']:.2f}: {t['hit']:.1%}" + (f" vs {t['base']:.1%}" if "base" in t else "") + f" (n={t['n']})" for t in v["by_threshold"]))
+    ex = (models.get("up|logit|same cechy") or {}).get("expectancy")
+    if ex:
+        L.append("- **średni wynik grania z biasem (punkty NQ na sesję, bez kosztów)**: " + ", ".join(f"pewność ≥{e['thr']:.2f}: {e['avg_pts']:+} pkt (wygrana śr. {e['win_avg']}, strata śr. {e['loss_avg']}, n={e['n']})" for e in ex))
     if rep["engine_only"]:
         L.append("- **obecny silnik**: " + ", ".join(f"pewność ≥{t['thr']:.2f}: {t['hit']:.1%} (n={t['n']})" for t in rep["engine_only"]))
     open(os.path.join(OUT, "research.md"), "w").write("\n".join(L) + "\n")

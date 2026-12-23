@@ -981,7 +981,7 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
     FROWS = {}
     if MDL.get("dir"):
         try:
-            FROWS = {r["s"]: r for r in feat_rows(nq5, nqD, data["vixD"], None, windows, only=d, now=now)}
+            FROWS = {r["s"]: r for r in feat_rows(nq5, nqD, data["vixD"], None, windows, only=d, now=now, aux={"zn": data["zn5"], "dx": data["dx5"]})}
         except Exception as e:
             print(f"[warn] cechy modelu: {e}", file=sys.stderr)
 
