@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-23T05:50:57.292775+00:00",
+ "generated_utc": "2026-12-23T06:15:05.262776+00:00",
  "date": "2026-12-23",
  "sessions": [
   {
@@ -13,12 +13,12 @@
    "strength": 1,
    "vol": "normalna",
    "note": "wyliczona w trakcie sesji",
-   "realized": -0.821,
+   "realized": -0.544,
    "range": {
     "typical": 311,
     "p75": 440,
-    "today": 265,
-    "scale": 0.85,
+    "today": 259,
+    "scale": 0.83,
     "so_far": 351
    },
    "why": [
@@ -40,7 +40,7 @@
     },
     {
      "sc": 0.06,
-     "txt": "VIX 17.4, contango (0.87)",
+     "txt": "VIX 17.0, contango (0.85)",
      "sub": "spokojny reżim zmienności — lekki dryf w górę typowy dla risk-on",
      "pin": false,
      "g": "vol",
@@ -55,16 +55,16 @@
    "start": "2026-12-23T02:00:00-05:00",
    "end": "2026-12-23T05:00:00-05:00",
    "bias": "bull",
-   "p_up": 0.555,
+   "p_up": 0.564,
    "strength": 1,
    "vol": "normalna",
    "note": null,
    "realized": null,
    "range": {
-    "typical": 172,
+    "typical": 171,
     "p75": 260,
-    "today": 146,
-    "scale": 0.85
+    "today": 143,
+    "scale": 0.83
    },
    "why": [
     {
@@ -76,19 +76,27 @@
      "cls": "p"
     },
     {
-     "sc": 0.1,
-     "txt": "Statystyka sesji: gdy Azja spadała, Londyn rosła w 14/26 dni (54%)",
-     "sub": "łańcuch Markowa na 46 dniach danych 5m · bazowo Londyn rośnie w 57% dni",
+     "sc": 0.201,
+     "txt": "Statystyka sesji: gdy Azja spadała, Londyn rosła w 15/26 dni (58%)",
+     "sub": "łańcuch Markowa na 46 dniach danych 5m · bazowo Londyn rośnie w 59% dni",
      "pin": false,
      "g": "markov",
      "cls": "p"
     },
     {
-     "sc": -0.073,
-     "txt": "Dolar (DX) +0.15% od wczoraj",
+     "sc": -0.093,
+     "txt": "Dolar (DX) +0.19% od wczoraj",
      "sub": "silny dolar zacieśnia warunki finansowe · model: NQ -0.76% na każdy 1% DX (t=-1.5)",
      "pin": false,
      "g": "dollar",
+     "cls": "n"
+    },
+    {
+     "sc": -0.059,
+     "txt": "COT (CFTC, 2026-12-16): pozycje dużych graczy na NQ",
+     "sub": "fundusze lewarowane mocno na longu (+1.8σ) — paliwo na ruch w drugą stronę · asset managerowie redukują longi (-5.4 pp OI w 4 tyg.)",
+     "pin": false,
+     "g": "sent",
      "cls": "n"
     },
     {
@@ -108,8 +116,8 @@
      "cls": "n"
     },
     {
-     "sc": -0.016,
-     "txt": "Obligacje 10Y (ZN) +0.01% od wczoraj ≈ rentowności -0.2 pb",
+     "sc": -0.0,
+     "txt": "Obligacje 10Y (ZN) 0.00% od wczoraj ≈ rentowności -0.0 pb",
      "sub": "uwaga: ostatnio NQ rośnie razem z rentownościami (rynek gra wzrost gospodarczy, nie stopy), więc ten ruch obciąża NQ · model: NQ -1.68% na każdy 1% ZN (t=-3.2, 120 dni)",
      "pin": false,
      "g": "rates",
@@ -123,17 +131,17 @@
    "status": "next",
    "start": "2026-12-23T09:30:00-05:00",
    "end": "2026-12-23T12:00:00-05:00",
-   "bias": "bull",
-   "p_up": 0.55,
-   "strength": 1,
+   "bias": "neu",
+   "p_up": 0.528,
+   "strength": 0,
    "vol": "wysoka",
    "note": null,
    "realized": null,
    "range": {
-    "typical": 452,
+    "typical": 450,
     "p75": 566,
-    "today": 442,
-    "scale": 0.85
+    "today": 431,
+    "scale": 0.83
    },
    "why": [
     {
@@ -169,11 +177,19 @@
      "cls": "p"
     },
     {
-     "sc": -0.104,
-     "txt": "Dolar (DX) +0.15% od wczoraj",
+     "sc": -0.132,
+     "txt": "Dolar (DX) +0.19% od wczoraj",
      "sub": "silny dolar zacieśnia warunki finansowe · model: NQ -0.76% na każdy 1% DX (t=-1.5)",
      "pin": false,
      "g": "dollar",
+     "cls": "n"
+    },
+    {
+     "sc": -0.085,
+     "txt": "COT (CFTC, 2026-12-16): pozycje dużych graczy na NQ",
+     "sub": "fundusze lewarowane mocno na longu (+1.8σ) — paliwo na ruch w drugą stronę · asset managerowie redukują longi (-5.4 pp OI w 4 tyg.)",
+     "pin": false,
+     "g": "sent",
      "cls": "n"
     },
     {
@@ -191,14 +207,6 @@
      "pin": false,
      "g": "breadth",
      "cls": "n"
-    },
-    {
-     "sc": 0.029,
-     "txt": "Statystyka sesji: łańcuch z Londyn (P wzrostu poprzedniej 56%) → 51% dla NY AM",
-     "sub": "łańcuch Markowa na 47 dniach danych 5m · bazowo NY AM rośnie w 51% dni",
-     "pin": false,
-     "g": "markov",
-     "cls": "p"
     }
    ]
   },
@@ -209,7 +217,7 @@
    "start": "2026-12-23T13:30:00-05:00",
    "end": "2026-12-23T16:00:00-05:00",
    "bias": "neu",
-   "p_up": 0.484,
+   "p_up": 0.466,
    "strength": 0,
    "vol": "podwyższona",
    "note": null,
@@ -217,8 +225,8 @@
    "range": {
     "typical": 217,
     "p75": 271,
-    "today": 184,
-    "scale": 0.85
+    "today": 181,
+    "scale": 0.83
    },
    "why": [
     {
@@ -230,19 +238,27 @@
      "cls": "p"
     },
     {
-     "sc": -0.196,
-     "txt": "Statystyka sesji: łańcuch z NY AM (P wzrostu poprzedniej 55%) → 43% dla NY PM",
+     "sc": -0.195,
+     "txt": "Statystyka sesji: łańcuch z NY AM (P wzrostu poprzedniej 53%) → 43% dla NY PM",
      "sub": "łańcuch Markowa na 47 dniach danych 5m · bazowo NY PM rośnie w 43% dni",
      "pin": false,
      "g": "markov",
      "cls": "n"
     },
     {
-     "sc": -0.083,
-     "txt": "Dolar (DX) +0.15% od wczoraj",
+     "sc": -0.106,
+     "txt": "Dolar (DX) +0.19% od wczoraj",
      "sub": "silny dolar zacieśnia warunki finansowe · model: NQ -0.76% na każdy 1% DX (t=-1.5)",
      "pin": false,
      "g": "dollar",
+     "cls": "n"
+    },
+    {
+     "sc": -0.068,
+     "txt": "COT (CFTC, 2026-12-16): pozycje dużych graczy na NQ",
+     "sub": "fundusze lewarowane mocno na longu (+1.8σ) — paliwo na ruch w drugą stronę · asset managerowie redukują longi (-5.4 pp OI w 4 tyg.)",
+     "pin": false,
+     "g": "sent",
      "cls": "n"
     },
     {
@@ -262,8 +278,8 @@
      "cls": "p"
     },
     {
-     "sc": -0.018,
-     "txt": "Obligacje 10Y (ZN) +0.01% od wczoraj ≈ rentowności -0.2 pb",
+     "sc": -0.0,
+     "txt": "Obligacje 10Y (ZN) 0.00% od wczoraj ≈ rentowności -0.0 pb",
      "sub": "uwaga: ostatnio NQ rośnie razem z rentownościami (rynek gra wzrost gospodarczy, nie stopy), więc ten ruch obciąża NQ · model: NQ -1.68% na każdy 1% ZN (t=-3.2, 120 dni)",
      "pin": false,
      "g": "rates",
@@ -282,30 +298,31 @@
  ],
  "day": {
   "bias": "neu",
-  "p_up": 0.525,
+  "p_up": 0.51,
   "drivers": [
    "Statystyka sesji: gdy NY PM (wczoraj) rosła, Azja rosła w 7/19 dni (37%)",
    "Spready kredytowe (HYG/LQD) +0.38%",
-   "Statystyka sesji: łańcuch z NY AM (P wzrostu poprzedniej 55%) → 43% dla NY PM"
+   "Statystyka sesji: gdy Azja spadała, Londyn rosła w 15/26 dni (58%)"
   ]
  },
  "market": {
-  "NQ": 27659.5,
-  "US10Y": 5.011,
+  "NQ": 27693.75,
+  "US10Y": 5.01,
   "US2Y": 4.82,
-  "VIX": 17.35,
+  "VIX": 17.0,
   "Stopa Fed (ZQ)": "4.35%",
-  "ZN od wczoraj": "+0.01%",
-  "DX od wczoraj": "+0.15%",
+  "ZN od wczoraj": "+0.00%",
+  "DX od wczoraj": "+0.19%",
   "Ropa": "-0.7%",
-  "HYG/LQD": "+0.38%"
+  "HYG/LQD": "+0.38%",
+  "Fear&Greed": "44"
  },
  "levels": [
   {
    "name": "Open tygodnia",
    "price": 28195.0,
    "kind": "ref",
-   "dist": 535.5,
+   "dist": 501.25,
    "side": "nad ceną",
    "with_bias": true
   },
@@ -313,7 +330,7 @@
    "name": "High nocy (ON)",
    "price": 27936.25,
    "kind": "liq",
-   "dist": 276.75,
+   "dist": 242.5,
    "side": "nad ceną",
    "with_bias": true
   },
@@ -321,7 +338,7 @@
    "name": "High Azja",
    "price": 27936.25,
    "kind": "liq",
-   "dist": 276.75,
+   "dist": 242.5,
    "side": "nad ceną",
    "with_bias": true
   },
@@ -329,7 +346,7 @@
    "name": "High wczoraj (RTH)",
    "price": 27861.5,
    "kind": "liq",
-   "dist": 202.0,
+   "dist": 167.75,
    "side": "nad ceną",
    "with_bias": true
   },
@@ -337,7 +354,7 @@
    "name": "Zamknięcie wczoraj 16:00",
    "price": 27822.75,
    "kind": "ref",
-   "dist": 163.25,
+   "dist": 129.0,
    "side": "nad ceną",
    "with_bias": true
   },
@@ -345,13 +362,13 @@
    "name": "POC wczoraj",
    "price": 27757.5,
    "kind": "vol",
-   "dist": 98.0,
+   "dist": 63.75,
    "side": "nad ceną",
    "with_bias": true
   },
   {
    "name": "Call wall (gamma)",
-   "price": 27665.25,
+   "price": 27699.5,
    "kind": "gex",
    "dist": 5.75,
    "side": "nad ceną",
@@ -359,9 +376,17 @@
   },
   {
    "name": "Gamma flip",
-   "price": 27631.75,
+   "price": 27665.75,
    "kind": "gex",
-   "dist": -27.75,
+   "dist": -28.0,
+   "side": "pod ceną",
+   "with_bias": false
+  },
+  {
+   "name": "Put wall (gamma)",
+   "price": 27616.75,
+   "kind": "gex",
+   "dist": -77.0,
    "side": "pod ceną",
    "with_bias": false
   },
@@ -369,7 +394,7 @@
    "name": "Low nocy (ON)",
    "price": 27585.0,
    "kind": "liq",
-   "dist": -74.5,
+   "dist": -108.75,
    "side": "pod ceną",
    "with_bias": false
   },
@@ -377,15 +402,7 @@
    "name": "Low Azja",
    "price": 27585.0,
    "kind": "liq",
-   "dist": -74.5,
-   "side": "pod ceną",
-   "with_bias": false
-  },
-  {
-   "name": "Put wall (gamma)",
-   "price": 27582.75,
-   "kind": "gex",
-   "dist": -76.75,
+   "dist": -108.75,
    "side": "pod ceną",
    "with_bias": false
   },
@@ -393,7 +410,7 @@
    "name": "Low wczoraj (RTH)",
    "price": 27577.75,
    "kind": "liq",
-   "dist": -81.75,
+   "dist": -116.0,
    "side": "pod ceną",
    "with_bias": false
   }
@@ -404,7 +421,7 @@
    "spot": 669.86,
    "call_wall": 670.0,
    "put_wall": 668.0,
-   "flip": 669.19
+   "flip": 669.18
   }
  },
  "events": [
@@ -437,8 +454,9 @@
   }
  ],
  "learning": {
-  "n": 0,
-  "active": false,
+  "n": 2198,
+  "n_bt": 2198,
+  "n_live": 0,
   "mult": {
    "markov": 1.0,
    "trend": 1.0,
@@ -451,7 +469,18 @@
    "credit": 1.0,
    "breadth": 1.0,
    "vol": 1.0,
-   "macro": 1.0
+   "macro": 1.0,
+   "sent": 1.0,
+   "earn": 1.0
+  },
+  "active": false,
+  "trust": 0.0,
+  "oos": {
+   "test_from": "2026-04-23",
+   "hit_manual": 0.5670588235294117,
+   "n_manual": 425,
+   "hit_learned": 0.5591939546599496,
+   "n_learned": 397
   },
   "groups": {
    "markov": "statystyka sesji",
@@ -465,9 +494,29 @@
    "credit": "spready kredytowe",
    "breadth": "szerokość rynku",
    "vol": "zmienność",
-   "macro": "dane makro"
+   "macro": "dane makro",
+   "sent": "sentyment i pozycje",
+   "earn": "wyniki spółek"
   }
  },
+ "sentiment": {
+  "fng": {
+   "score": 44.0,
+   "rating": "fear",
+   "prev_week": 28.2
+  },
+  "cot": {
+   "date": "2026-12-16",
+   "lev": 2.0,
+   "z_lev": 1.81,
+   "am": 21.92,
+   "am_4w": -5.37,
+   "z_am": -1.27,
+   "sc": -0.085
+  },
+  "pc": 1.45
+ },
+ "earnings": [],
  "validation": {
   "walk_forward": {
    "asia": {
@@ -475,12 +524,12 @@
     "n": 27
    },
    "lon": {
-    "hit": 0.35,
-    "n": 20
+    "hit": 0.43478260869565216,
+    "n": 23
    },
    "nyam": {
-    "hit": 0.2631578947368421,
-    "n": 19
+    "hit": 0.2777777777777778,
+    "n": 18
    },
    "nypm": {
     "hit": 0.5185185185185185,
@@ -506,13 +555,318 @@
    }
   },
   "rates_model": {
-   "b_zn": -1.6811140114244048,
-   "b_dx": -0.7634212008785238,
-   "t_zn": -3.203585299680442,
-   "t_dx": -1.4762539872728033,
-   "r2": 0.08172895369082811,
-   "sd": 1.7489701993847109,
+   "b_zn": -1.6807900240900966,
+   "b_dx": -0.7636445972348616,
+   "t_zn": -3.2034667526505807,
+   "t_dx": -1.4773542008341072,
+   "r2": 0.081729581858078,
+   "sd": 1.748693919204391,
    "n": 120
   }
+ },
+ "backtest": {
+  "version": 3,
+  "generated": "2026-12-23T06:15:18.775245+00:00",
+  "n": 2198,
+  "from": "2024-09-30",
+  "to": "2026-12-23",
+  "hit_manual": 0.5271013354281225,
+  "n_signals": 1273,
+  "per_session": {
+   "asia": {
+    "hit": 0.5166666666666667,
+    "n": 300
+   },
+   "lon": {
+    "hit": 0.5204081632653061,
+    "n": 294
+   },
+   "nyam": {
+    "hit": 0.5402597402597402,
+    "n": 385
+   },
+   "nypm": {
+    "hit": 0.5272108843537415,
+    "n": 294
+   }
+  },
+  "equity": [
+   0.108,
+   0.147,
+   -0.413,
+   -0.63,
+   -0.373,
+   0.333,
+   -0.716,
+   -0.342,
+   -0.177,
+   -0.891,
+   -0.302,
+   -0.977,
+   -2.032,
+   -1.819,
+   -1.662,
+   -1.074,
+   -1.451,
+   -1.336,
+   -1.613,
+   -0.502,
+   -0.373,
+   -0.743,
+   -1.077,
+   -1.064,
+   -0.908,
+   -1.575,
+   -1.588,
+   -1.403,
+   -1.285,
+   -2.256,
+   -2.193,
+   -2.568,
+   -1.808,
+   -2.007,
+   -2.333,
+   -2.177,
+   -2.279,
+   -1.693,
+   -1.998,
+   -1.922,
+   -2.491,
+   -2.733,
+   -3.035,
+   -2.593,
+   -2.82,
+   -2.827,
+   -1.713,
+   -1.135,
+   -1.135,
+   -2.061,
+   -2.295,
+   -1.093,
+   -2.054,
+   -2.33,
+   -3.106,
+   -3.454,
+   -5.749,
+   -5.584,
+   -6.536,
+   -6.89,
+   -7.329,
+   -7.131,
+   -9.39,
+   -4.376,
+   -10.184,
+   -2.137,
+   0.34,
+   -2.254,
+   -0.307,
+   1.16,
+   -0.338,
+   -1.407,
+   -0.437,
+   -1.252,
+   -1.345,
+   -0.833,
+   0.822,
+   1.394,
+   0.796,
+   1.142,
+   0.556,
+   0.179,
+   0.887,
+   1.18,
+   0.39,
+   0.283,
+   0.562,
+   1.305,
+   1.136,
+   0.899,
+   1.305,
+   1.528,
+   2.135,
+   2.137,
+   2.712,
+   2.963,
+   2.077,
+   2.955,
+   2.795,
+   2.87,
+   3.417,
+   3.879,
+   3.736,
+   3.514,
+   1.725,
+   1.19,
+   1.808,
+   2.407,
+   2.585,
+   2.667,
+   2.903,
+   4.6,
+   4.025,
+   4.342,
+   2.551,
+   2.966,
+   3.0,
+   2.93,
+   2.965,
+   1.914,
+   2.279,
+   2.392,
+   2.149,
+   3.027,
+   3.288,
+   4.54,
+   5.317,
+   5.029,
+   2.191,
+   3.096,
+   3.711,
+   3.789,
+   3.512,
+   4.11,
+   4.281,
+   4.179,
+   4.394,
+   4.934,
+   4.354,
+   3.062,
+   1.872,
+   2.331,
+   3.352,
+   2.986,
+   3.176,
+   2.453,
+   2.729,
+   3.074,
+   2.983,
+   2.816,
+   0.108,
+   0.331,
+   0.601,
+   0.694,
+   0.379,
+   -0.737,
+   -1.113,
+   -1.285,
+   -0.311,
+   -0.129,
+   -0.261,
+   -1.159,
+   -0.783,
+   -0.312,
+   -0.207,
+   -0.49,
+   -0.877,
+   -0.833,
+   0.153,
+   0.474,
+   -0.853,
+   -0.205,
+   -0.571,
+   0.175,
+   0.066,
+   -0.811,
+   -0.381,
+   -2.263,
+   -2.72,
+   -2.074,
+   -2.474,
+   -1.791,
+   -2.561,
+   -2.942,
+   -3.733,
+   -3.477,
+   -5.351,
+   -7.219,
+   -7.098,
+   -6.168,
+   -4.97,
+   -4.792,
+   -3.831,
+   -3.45,
+   -3.554,
+   -1.555,
+   -2.45,
+   -0.335,
+   1.277,
+   2.696,
+   4.527,
+   4.193,
+   5.726,
+   6.612,
+   5.966,
+   7.013,
+   6.088,
+   4.984,
+   6.688,
+   3.489,
+   4.983,
+   5.979,
+   7.101,
+   6.051,
+   7.291,
+   9.278,
+   8.763,
+   5.541,
+   3.563,
+   3.337,
+   4.29,
+   5.3,
+   5.583,
+   5.73,
+   4.932,
+   5.056,
+   6.49,
+   4.981,
+   5.75,
+   5.415,
+   4.751,
+   4.468,
+   5.357,
+   6.515,
+   6.824,
+   7.102,
+   7.64,
+   8.892,
+   9.244,
+   8.725,
+   7.497,
+   7.897,
+   8.522,
+   9.944,
+   9.62,
+   9.546,
+   10.705,
+   9.744,
+   9.437,
+   9.392,
+   8.391,
+   8.388,
+   9.487,
+   9.972,
+   8.339,
+   8.487,
+   8.522,
+   8.883,
+   8.883,
+   5.413,
+   4.66,
+   5.624,
+   5.286,
+   6.424,
+   9.785,
+   7.729,
+   10.045,
+   10.9,
+   8.737,
+   7.357,
+   6.342,
+   7.144,
+   7.172,
+   9.928,
+   9.482,
+   8.599
+  ]
  }
 }
