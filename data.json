@@ -1,54 +1,40 @@
 {
- "generated_utc": "2026-12-23T04:54:14.854063+00:00",
+ "generated_utc": "2026-12-23T05:00:33.033127+00:00",
  "date": "2026-12-23",
  "sessions": [
   {
    "id": "asia",
    "name": "Azja",
-   "status": "live",
+   "status": "done",
    "start": "2026-12-22T18:00:00-05:00",
    "end": "2026-12-23T00:00:00-05:00",
-   "bias": "bear",
-   "p_up": 0.445,
-   "strength": 1,
+   "bias": "neu",
+   "p_up": 0.461,
+   "strength": 0,
    "vol": "normalna",
    "note": "wyliczona w trakcie sesji",
-   "realized": -0.643,
+   "realized": -0.549,
    "why": [
     {
-     "sc": -0.338,
-     "txt": "Statystyka sesji: gdy NY PM (wczoraj) rosła, Azja rosła w 7/19 dni (37%)",
-     "sub": "łańcuch Markowa na 46 dniach danych 5m · bazowo Azja rośnie w 41% dni",
+     "sc": -0.281,
+     "txt": "Statystyka sesji: gdy NY PM (wczoraj) rosła, Azja rosła w 7/18 dni (39%)",
+     "sub": "łańcuch Markowa na 45 dniach danych 5m · bazowo Azja rośnie w 42% dni",
      "pin": false,
      "cls": "n"
     },
     {
-     "sc": 0.06,
-     "txt": "VIX 17.4, contango (0.86)",
-     "sub": "spokojny reżim zmienności — lekki dryf w górę typowy dla risk-on",
-     "pin": false,
-     "cls": "p"
-    },
-    {
-     "sc": 0.056,
-     "txt": "Momentum 20 dni: +3.3% (+0.37σ), cena nad EMA50",
+     "sc": 0.063,
+     "txt": "Momentum 20 dni: +3.7% (+0.42σ), cena nad EMA50",
      "sub": "brak wyraźnego trendu dziennego",
      "pin": false,
      "cls": "p"
     },
     {
-     "sc": -0.0,
-     "txt": "Obligacje 10Y (ZN) 0.00% od wczoraj ≈ rentowności -0.0 pb",
-     "sub": "niższe rentowności = tańszy kapitał = wsparcie dla tech · model: NQ -1.66% na każdy 1% ZN (t=-3.1, 120 dni)",
+     "sc": 0.06,
+     "txt": "VIX 17.4, contango (0.87)",
+     "sub": "spokojny reżim zmienności — lekki dryf w górę typowy dla risk-on",
      "pin": false,
-     "cls": "w"
-    },
-    {
-     "sc": -0.0,
-     "txt": "Dolar (DX) 0.00% od wczoraj",
-     "sub": "słabszy dolar luzuje warunki finansowe · model: NQ -0.76% na każdy 1% DX (t=-1.5)",
-     "pin": false,
-     "cls": "w"
+     "cls": "p"
     }
    ]
   },
@@ -58,40 +44,40 @@
    "status": "next",
    "start": "2026-12-23T02:00:00-05:00",
    "end": "2026-12-23T05:00:00-05:00",
-   "bias": "neu",
-   "p_up": 0.531,
-   "strength": 0,
+   "bias": "bull",
+   "p_up": 0.553,
+   "strength": 1,
    "vol": "normalna",
    "note": null,
    "realized": null,
    "why": [
     {
-     "sc": 0.08,
-     "txt": "Statystyka sesji: łańcuch z Azja (P wzrostu poprzedniej 15%) → 53% dla Londyn",
-     "sub": "łańcuch Markowa na 47 dniach danych 5m · bazowo Londyn rośnie w 55% dni",
+     "sc": 0.201,
+     "txt": "Statystyka sesji: gdy Azja spadała, Londyn rosła w 15/26 dni (58%)",
+     "sub": "łańcuch Markowa na 46 dniach danych 5m · bazowo Londyn rośnie w 59% dni",
      "pin": false,
      "cls": "p"
     },
     {
-     "sc": 0.045,
-     "txt": "Momentum 20 dni: +3.3% (+0.37σ), cena nad EMA50",
+     "sc": -0.068,
+     "txt": "Dolar (DX) +0.16% od wczoraj",
+     "sub": "silny dolar zacieśnia warunki finansowe · model: NQ -0.65% na każdy 1% DX (t=-1.3)",
+     "pin": false,
+     "cls": "n"
+    },
+    {
+     "sc": 0.05,
+     "txt": "Momentum 20 dni: +3.7% (+0.42σ), cena nad EMA50",
      "sub": "brak wyraźnego trendu dziennego",
      "pin": false,
      "cls": "p"
     },
     {
-     "sc": -0.0,
-     "txt": "Obligacje 10Y (ZN) 0.00% od wczoraj ≈ rentowności -0.0 pb",
-     "sub": "niższe rentowności = tańszy kapitał = wsparcie dla tech · model: NQ -1.66% na każdy 1% ZN (t=-3.1, 120 dni)",
+     "sc": 0.031,
+     "txt": "Obligacje 10Y (ZN) -0.03% od wczoraj ≈ rentowności +0.5 pb",
+     "sub": "wyższe rentowności = droższy kapitał = presja na wyceny tech · model: NQ -1.65% na każdy 1% ZN (t=-3.1, 120 dni)",
      "pin": false,
-     "cls": "w"
-    },
-    {
-     "sc": -0.0,
-     "txt": "Dolar (DX) 0.00% od wczoraj",
-     "sub": "słabszy dolar luzuje warunki finansowe · model: NQ -0.76% na każdy 1% DX (t=-1.5)",
-     "pin": false,
-     "cls": "w"
+     "cls": "p"
     }
    ]
   },
@@ -102,7 +88,7 @@
    "start": "2026-12-23T09:30:00-05:00",
    "end": "2026-12-23T12:00:00-05:00",
    "bias": "neu",
-   "p_up": 0.511,
+   "p_up": 0.506,
    "strength": 0,
    "vol": "wysoka",
    "note": null,
@@ -130,32 +116,32 @@
      "cls": "w"
     },
     {
-     "sc": 0.045,
-     "txt": "Momentum 20 dni: +3.3% (+0.37σ), cena nad EMA50",
+     "sc": -0.097,
+     "txt": "Dolar (DX) +0.16% od wczoraj",
+     "sub": "silny dolar zacieśnia warunki finansowe · model: NQ -0.65% na każdy 1% DX (t=-1.3)",
+     "pin": false,
+     "cls": "n"
+    },
+    {
+     "sc": 0.05,
+     "txt": "Momentum 20 dni: +3.7% (+0.42σ), cena nad EMA50",
      "sub": "brak wyraźnego trendu dziennego",
      "pin": false,
      "cls": "p"
     },
     {
-     "sc": -0.003,
-     "txt": "Statystyka sesji: łańcuch z Londyn (P wzrostu poprzedniej 53%) → 50% dla NY AM",
-     "sub": "łańcuch Markowa na 48 dniach danych 5m · bazowo NY AM rośnie w 50% dni",
+     "sc": 0.044,
+     "txt": "Obligacje 10Y (ZN) -0.03% od wczoraj ≈ rentowności +0.5 pb",
+     "sub": "wyższe rentowności = droższy kapitał = presja na wyceny tech · model: NQ -1.65% na każdy 1% ZN (t=-3.1, 120 dni)",
      "pin": false,
-     "cls": "w"
+     "cls": "p"
     },
     {
-     "sc": -0.0,
-     "txt": "Obligacje 10Y (ZN) 0.00% od wczoraj ≈ rentowności -0.0 pb",
-     "sub": "niższe rentowności = tańszy kapitał = wsparcie dla tech · model: NQ -1.66% na każdy 1% ZN (t=-3.1, 120 dni)",
+     "sc": 0.027,
+     "txt": "Statystyka sesji: łańcuch z Londyn (P wzrostu poprzedniej 55%) → 51% dla NY AM",
+     "sub": "łańcuch Markowa na 47 dniach danych 5m · bazowo NY AM rośnie w 51% dni",
      "pin": false,
-     "cls": "w"
-    },
-    {
-     "sc": -0.0,
-     "txt": "Dolar (DX) 0.00% od wczoraj",
-     "sub": "słabszy dolar luzuje warunki finansowe · model: NQ -0.76% na każdy 1% DX (t=-1.5)",
-     "pin": false,
-     "cls": "w"
+     "cls": "p"
     }
    ]
   },
@@ -166,59 +152,59 @@
    "start": "2026-12-23T13:30:00-05:00",
    "end": "2026-12-23T16:00:00-05:00",
    "bias": "neu",
-   "p_up": 0.468,
+   "p_up": 0.452,
    "strength": 0,
    "vol": "normalna",
    "note": null,
    "realized": null,
    "why": [
     {
-     "sc": -0.165,
-     "txt": "Statystyka sesji: łańcuch z NY AM (P wzrostu poprzedniej 51%) → 44% dla NY PM",
-     "sub": "łańcuch Markowa na 48 dniach danych 5m · bazowo NY PM rośnie w 44% dni",
+     "sc": -0.194,
+     "txt": "Statystyka sesji: łańcuch z NY AM (P wzrostu poprzedniej 51%) → 43% dla NY PM",
+     "sub": "łańcuch Markowa na 47 dniach danych 5m · bazowo NY PM rośnie w 43% dni",
      "pin": false,
      "cls": "n"
     },
     {
-     "sc": 0.037,
-     "txt": "Momentum 20 dni: +3.3% (+0.37σ), cena nad EMA50",
+     "sc": -0.078,
+     "txt": "Dolar (DX) +0.16% od wczoraj",
+     "sub": "silny dolar zacieśnia warunki finansowe · model: NQ -0.65% na każdy 1% DX (t=-1.3)",
+     "pin": false,
+     "cls": "n"
+    },
+    {
+     "sc": 0.042,
+     "txt": "Momentum 20 dni: +3.7% (+0.42σ), cena nad EMA50",
      "sub": "brak wyraźnego trendu dziennego",
      "pin": false,
      "cls": "p"
     },
     {
-     "sc": -0.0,
-     "txt": "Obligacje 10Y (ZN) 0.00% od wczoraj ≈ rentowności -0.0 pb",
-     "sub": "niższe rentowności = tańszy kapitał = wsparcie dla tech · model: NQ -1.66% na każdy 1% ZN (t=-3.1, 120 dni)",
+     "sc": 0.035,
+     "txt": "Obligacje 10Y (ZN) -0.03% od wczoraj ≈ rentowności +0.5 pb",
+     "sub": "wyższe rentowności = droższy kapitał = presja na wyceny tech · model: NQ -1.65% na każdy 1% ZN (t=-3.1, 120 dni)",
      "pin": false,
-     "cls": "w"
-    },
-    {
-     "sc": -0.0,
-     "txt": "Dolar (DX) 0.00% od wczoraj",
-     "sub": "słabszy dolar luzuje warunki finansowe · model: NQ -0.76% na każdy 1% DX (t=-1.5)",
-     "pin": false,
-     "cls": "w"
+     "cls": "p"
     }
    ]
   }
  ],
  "day": {
   "bias": "neu",
-  "p_up": 0.493,
+  "p_up": 0.494,
   "drivers": [
-   "Statystyka sesji: gdy NY PM (wczoraj) rosła, Azja rosła w 7/19 dni (37%)",
-   "Statystyka sesji: łańcuch z NY AM (P wzrostu poprzedniej 51%) → 44% dla NY PM",
-   "Statystyka sesji: łańcuch z Azja (P wzrostu poprzedniej 15%) → 53% dla Londyn"
+   "Statystyka sesji: gdy NY PM (wczoraj) rosła, Azja rosła w 7/18 dni (39%)",
+   "Statystyka sesji: gdy Azja spadała, Londyn rosła w 15/26 dni (58%)",
+   "Statystyka sesji: łańcuch z NY AM (P wzrostu poprzedniej 51%) → 43% dla NY PM"
   ]
  },
  "market": {
-  "NQ": 27710.25,
+  "NQ": 27730.25,
   "US10Y": 5.011,
   "US2Y": 4.82,
   "VIX": 17.35,
-  "ZN od wczoraj": "+0.00%",
-  "DX od wczoraj": "+0.00%"
+  "ZN od wczoraj": "-0.03%",
+  "DX od wczoraj": "+0.16%"
  },
  "events": [
   {
@@ -246,20 +232,20 @@
  "validation": {
   "walk_forward": {
    "asia": {
-    "hit": 0.5555555555555556,
-    "n": 27
+    "hit": 0.5384615384615384,
+    "n": 26
    },
    "lon": {
-    "hit": 0.4,
-    "n": 20
+    "hit": 0.43478260869565216,
+    "n": 23
    },
    "nyam": {
-    "hit": 0.3157894736842105,
-    "n": 19
+    "hit": 0.2777777777777778,
+    "n": 18
    },
    "nypm": {
-    "hit": 0.52,
-    "n": 25
+    "hit": 0.5185185185185185,
+    "n": 27
    }
   },
   "live": {
@@ -281,12 +267,12 @@
    }
   },
   "rates_model": {
-   "b_zn": -1.6584747255201462,
-   "b_dx": -0.7641619676622673,
-   "t_zn": -3.148221880902518,
-   "t_dx": -1.4705883227302479,
-   "r2": 0.0792590217030994,
-   "sd": 1.7546417776561511,
+   "b_zn": -1.6466326575890526,
+   "b_dx": -0.6520122248799546,
+   "t_zn": -3.122214132737107,
+   "t_dx": -1.2705099249845573,
+   "r2": 0.07722775446090979,
+   "sd": 1.7556926665738775,
    "n": 120
   }
  }
