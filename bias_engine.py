@@ -599,6 +599,9 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
         z = data["zqD"]["Close"].astype(float)
         fed_bp = ((100 - float(z.iloc[-1])) - (100 - float(z.iloc[-2]))) * 100
         fed_lvl = 100 - float(z.iloc[-1])
+        if abs(fed_bp) > 15:  # skok > 15 pb w 1 dzień = zmiana kontraktu / błąd danych, nie sygnał
+            print(f"[warn] ZQ: pominięto skok {fed_bp:+.1f} pb", file=sys.stderr)
+            fed_bp = None
     oil = daily_chg(data["clD"])
     credit = None
     if not data["hygD"].empty and not data["lqdD"].empty:
@@ -831,7 +834,7 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
         market["US10Y"] = round(tnx, 3)
     if not data["twoD"].empty: market["US2Y"] = round(float(data["twoD"]["Close"].iloc[-1]), 3)
     if not data["vixD"].empty: market["VIX"] = round(float(data["vixD"]["Close"].iloc[-1]), 2)
-    if fed_bp is not None: market["Stopa Fed (ZQ)"] = f"{fed_lvl:.2f}%"
+    if not data["zqD"].empty: market["Stopa Fed (ZQ)"] = f"{100 - float(data['zqD']['Close'].iloc[-1]):.2f}%"
     if zn_now is not None: market["ZN od wczoraj"] = f"{zn_now:+.2f}%"
     if dx_now is not None: market["DX od wczoraj"] = f"{dx_now:+.2f}%"
     if oil is not None: market["Ropa"] = f"{oil:+.1f}%"
