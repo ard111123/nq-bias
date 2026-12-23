@@ -58,6 +58,12 @@ h1 span{color:var(--mut);font-weight:400}
 .why li small{display:block;color:var(--mut);font-size:12px}
 .why li.ctx{opacity:.55}.why li.ctx:before{background:var(--dim)!important}
 .ctxh{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-top:4px}
+.preds{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid var(--line2);border-radius:8px;background:rgba(143,180,255,.04)}
+.preds .ph{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+.preds .pr{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;color:#dfe3ea}
+.preds .pr b{font-family:"JetBrains Mono",monospace;color:var(--tx);white-space:nowrap}
+.preds .pr.weak{opacity:.55}.preds .pr.hit{color:var(--bull)}
+.preds small{display:block;color:var(--dim);font-size:11.5px}
 .first{font-size:13px;color:var(--mut);padding:8px 10px;border:1px dashed var(--line2);border-radius:8px}
 .first b{color:var(--tx)}
 .sec{margin-top:26px}
@@ -199,8 +205,9 @@ function render(){
     const main=(s.why||[]).filter(w=>!w.ctx), ctx=(s.why||[]).filter(w=>w.ctx).slice(0,5);
     const why=(main.map(li).join("")||`<li class="w">Brak sygnałów<small>model nie widzi przewagi</small></li>`)+
       (ctx.length?`<li class="ctxh" style="padding:0">kontekst rynkowy (nie zmienia P — badanie pokazało, że nie poprawia trafności)</li>`+ctx.map(li).join(""):"");
-    let fst="";
-    if(s.first&&status!=="done"){
+    const PR=predList(s,status);
+    let fst=PR.length?`<div class="preds"><span class="ph">Najmocniejsze prognozy</span>${PR.map(p=>`<div class="pr${p.done?" hit":p.conf<0.6?" weak":""}"><span>${p.txt}${p.hist?`<small>trafność historyczna ~${Math.round(p.hist*100)}%</small>`:""}</span><b>${p.done?"✓ już":Math.min(95,Math.round(p.conf*100))+"%"}</b></div>`).join("")}</div>`:"";
+    if(false){
       const F=s.first, ph=F.p_hi;
       if(F.taken) fst=`<div class="first">Zakres ${esc(F.prev)}: ${F.taken==="oba"?"obie strony już zebrane":`<b>${F.taken==="hi"?"high":"low"}</b> (${F.taken==="hi"?F.hi:F.lo}) już zebrany`}.</div>`;
       else if(ph!=null){
@@ -214,7 +221,7 @@ function render(){
       <div class="prow">${pill(s.bias)}<span class="pup">P(wzrost) <b>${Math.round(s.p_up*100)}%</b></span></div>
       <div class="str">${[1,2,3].map(n=>`<b style="${n<=s.strength?`background:${col}`:""}"></b>`).join("")}</div>
       <div class="tm" style="margin-top:-4px">siła: ${STR[s.strength]} · zmienność: ${s.vol}${s.note?` · ${s.note}`:""}</div>
-      ${s.hist&&s.bias!=="neu"?`<div class="tm" style="margin-top:-6px">przy takiej pewności model trafiał w <b style="color:var(--tx)">${Math.round(s.hist.hit*100)}%</b> (${s.hist.n} sesji poza próbką)</div>`:""}
+
       <div class="human" style="--c:${col}">${human(s,status,D)}</div>
       ${fst}${rng}${res}
       <ul class="why">${why}</ul></div>`;
@@ -337,6 +344,16 @@ const PLAIN={markov:["po takim ruchu poprzedniej sesji ta sesja statystycznie cz
  macro:["dane makro wypadły dobrze dla NQ","dane makro wypadły źle dla NQ"],
  sent:["sentyment i pozycje dużych graczy sprzyjają wzrostom","sentyment i pozycje dużych graczy każą uważać"],
  earn:["wyniki dużych spółek ciągną indeks w górę","wyniki dużych spółek ciążą indeksowi"]};
+function predList(s,status){
+  if(status==="done") return [];
+  const out=[], P=s.pred||{}, F=s.first, prev=F?F.prev:"poprzedniej sesji";
+  const hh=x=>x&&x.hist?x.hist.hit:null;
+  if(P.brk_hi){const p=P.brk_hi.p; out.push({conf:p>=.5?p:1-p,hist:hh(P.brk_hi),done:P.brk_hi.done,txt:P.brk_hi.done?`Wybiła high ${esc(prev)} (${P.brk_hi.lvl})`:p>=.5?`Wybije high ${esc(prev)} (${P.brk_hi.lvl})`:`Nie wybije high ${esc(prev)} (${P.brk_hi.lvl})`});}
+  if(P.brk_lo){const p=P.brk_lo.p; out.push({conf:p>=.5?p:1-p,hist:hh(P.brk_lo),done:P.brk_lo.done,txt:P.brk_lo.done?`Wybiła low ${esc(prev)} (${P.brk_lo.lvl})`:p>=.5?`Wybije low ${esc(prev)} (${P.brk_lo.lvl})`:`Nie wybije low ${esc(prev)} (${P.brk_lo.lvl})`});}
+  if(F&&!F.taken&&F.p_hi!=null){const hi=F.p_hi>=.5; out.push({conf:hi?F.p_hi:1-F.p_hi,hist:F.base,txt:`Najpierw zbierze ${hi?"high":"low"} ${esc(prev)} (${hi?F.hi:F.lo})`});}
+  if(P.exp){const p=P.exp.p, t=P.exp.typical; out.push({conf:p>=.5?p:1-p,hist:hh(P.exp),txt:p>=.5?`Duży zasięg — więcej niż typowe ${t||""} pkt`:`Spokojna sesja — zasięg poniżej typowych ${t||""} pkt`});}
+  return out.sort((a,b)=>(b.done?2:b.conf)-(a.done?2:a.conf));
+}
 function joinPL(a){return a.length<2?(a[0]||""):a.slice(0,-1).join(", ")+" i "+a[a.length-1];}
 function human(s,status,D){
   const W=s.why||[], pos=[], neg=[], seen=new Set();
@@ -354,11 +371,11 @@ function human(s,status,D){
   }
   let t;
   if(s.bias==="neu"){
-    t=`<b>Brak wyraźnej przewagi</b> (${p}% szans na wzrost). `+
-      (pos.length&&neg.length?`Za wzrostem: ${joinPL(pos.slice(0,2))}; za spadkiem: ${joinPL(neg.slice(0,2))} — siły się równoważą. `:"Model nie widzi mocnych sygnałów. ")+
-      "Lepiej poczekać, aż wykres sam pokaże kierunek.";
+    const top=predList(s,status).filter(p=>!p.done&&p.conf>=0.6).slice(0,2);
+    t=`<b>Kierunek na remis</b> (${p}% na wzrost) — tu przewagę dają poziomy: `+
+      (top.length?top.map(p=>`${p.txt.charAt(0).toLowerCase()+p.txt.slice(1)} (${Math.min(95,Math.round(p.conf*100))}%)`).join("; ")+".":"graj reakcje na levelach z tabeli poniżej.");
   } else {
-    const bull=s.bias==="bull", lead=st>=2?(bull?"Przewaga byków":"Przewaga niedźwiedzi"):(bull?"Lekka przewaga byków":"Lekka przewaga niedźwiedzi");
+    const bull=s.bias==="bull", lead=st>=2?(bull?"Bias w górę":"Bias w dół"):(bull?"Bias w górę (słabszy)":"Bias w dół (słabszy)");
     const za=bull?pos:neg, przeciw=bull?neg:pos;
     t=`<b>${lead}</b> — model daje ${bull?p:100-p}% szans na ${bull?"wzrost":"spadek"}. `;
     if(za.length) t+=s.model?`Za tym przemawia: ${joinPL(za.slice(0,3))}. `:`Głównie dlatego, że ${joinPL(za.slice(0,3))}. `;
@@ -366,8 +383,8 @@ function human(s,status,D){
     const L=(D.levels||[]).filter(l=>l.dist!=null&&(bull?l.dist<0:l.dist>0)).sort((a,b)=>Math.abs(a.dist)-Math.abs(b.dist))[0];
     t+=bull?`Pomysł: szukać longów od wsparć`:`Pomysł: szukać shortów od oporów`;
     t+=L?`; scenariusz psuje mocne wyjście ${bull?"pod":"nad"} ${esc(L.name)} (${L.price}).`:".";
-    if(s.hist) t+=s.hist.hit<0.52?` <b>Uwaga:</b> przy takiej pewności model historycznie nie miał przewagi (${Math.round(s.hist.hit*100)}%) — traktuj to jako brak sygnału.`:` W podobnych sytuacjach model miał rację w ${Math.round(s.hist.hit*100)}% przypadków.`;
-    if(st<=1) t+=" Sygnał jest słaby — traktuj go tylko jako tło.";
+    const top=predList(s,status).filter(p=>!p.done&&p.conf>=0.6).slice(0,2);
+    if(top.length) t+=` <b>Najmocniejsze:</b> ${top.map(p=>`${p.txt.charAt(0).toLowerCase()+p.txt.slice(1)} (${Math.min(95,Math.round(p.conf*100))}%)`).join("; ")}.`;
   }
   const pins=W.filter(w=>w.pin).map(w=>esc(w.txt.replace(/^Czeka na /,"")));
   if(pins.length) t+=` <b>Uwaga:</b> ${pins.join("; ")} — przed publikacją bias może się zmienić, nie wchodź tuż przed nią.`;

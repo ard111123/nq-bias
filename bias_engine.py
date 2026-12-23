@@ -1193,9 +1193,36 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
                          "base": (MDL["first"].get("baseline_hit")), "partial": status == "next" and (j > 0 and now < W[j - 1][3])}
             except Exception as e:
                 print(f"[warn] first {sid}: {e}", file=sys.stderr)
+        # 8) PROGNOZY POZIOMÓW (z badania: wybicie high/low poprzedniej sesji, duży zasięg)
+        preds = {}
+        if row and status != "done":
+            P_ = row.get("P")
+            xs = seg(nq5, s, now + dt.timedelta(minutes=1)) if status == "live" else nq5.iloc[0:0]
+            for k in ("brk_hi", "brk_lo", "exp"):
+                m_ = MDL.get(k)
+                if not m_ or (k != "exp" and not (P_ and row.get("inside"))):
+                    continue
+                try:
+                    pk, _ = apply_model(m_, row)
+                except Exception as e:
+                    print(f"[warn] {k} {sid}: {e}", file=sys.stderr)
+                    continue
+                if pk is None:
+                    continue
+                it = {"p": round(pk, 3), "hist": calib_lookup(m_.get("calib"), sid, pk)}
+                if k == "brk_hi":
+                    it["lvl"] = round(P_["h"] * 4) / 4
+                    it["done"] = bool(len(xs) and float(xs["High"].max()) > P_["h"])
+                elif k == "brk_lo":
+                    it["lvl"] = round(P_["l"] * 4) / 4
+                    it["done"] = bool(len(xs) and float(xs["Low"].min()) < P_["l"])
+                else:
+                    it["typical"] = (XR.get(sid) or {}).get("typical")
+                preds[k] = it
         p_up = sigm(score)
         edge = abs(p_up - 0.5)
-        bias = "bull" if p_up > 0.55 else "bear" if p_up < 0.45 else "neu"
+        bias = ("bull" if p_up > 0.5 else "bear") if (p_m is not None and abs(p_up - 0.5) >= 0.015) else \
+            ("neu" if p_m is not None else ("bull" if p_up > 0.55 else "bear" if p_up < 0.45 else "neu"))
         strength = 0 if edge < 0.05 else 1 if edge < 0.08 else 2 if edge < 0.12 else 3
         vol = "wysoka" if vol_flag >= 3 else "podwyższona" if vol_flag >= 1 else "normalna"
         why.sort(key=lambda w: (not w["pin"], bool(w.get("ctx")), -abs(w["sc"])))
@@ -1226,7 +1253,7 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
             "realized": None if realized is None else round(realized, 3),
             "range": xr, "why": why[:12], "model": p_m is not None,
             "hist": calib_lookup((MDL.get("dir") or {}).get("calib"), sid, p_show) if p_m is not None else None,
-            "first": first,
+            "first": first, "pred": preds,
         })
 
         if status == "done" and realized is not None:

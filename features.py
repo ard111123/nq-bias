@@ -176,6 +176,7 @@ def build_rows(nq, D, vix, engine, windows, only=None, now=None, aux=None):
                 "dolar od 18:00": bucket(dx_on, [-0.2, -0.07, 0.07, 0.2], ["mocno w dół", "w dół", "płasko", "w górę", "mocno w górę"]),
             }
             row = {"d": d.isoformat(), "s": sid, "f": f, "num": {"eng": (engine or {}).get((d.isoformat(), sid))},
+                   "inside": bool(P and P["l"] < X["o"] < P["h"]),
                    "p0": None if p0 is None else min(max(p0, 0.02), 0.98), "P": P}
             if now is None:
                 inside = P["l"] < X["o"] < P["h"]
