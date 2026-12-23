@@ -2,7 +2,7 @@ name: Aktualizacja biasu NQ
 
 on:
   schedule:
-    # co 30 min (czas UTC), niedziela–piątek; GitHub może opóźnić start o kilka–kilkanaście minut
+    # zapas: co 30 min (UTC), niedziela–piątek. Główne wywołania co 5 min daje zewnętrzny budzik (workflow_dispatch).
     - cron: "7,37 * * * 0-5"
   workflow_dispatch: {}
 
@@ -10,32 +10,58 @@ permissions:
   contents: write
 
 concurrency:
-  group: bias-update
+  group: bias-live
   cancel-in-progress: false
+
+env:
+  PLIKI: data.json history.json notify_state.json backtest.json data/nq5m.csv
 
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
+      - name: Wczytaj ostatni stan z gałęzi dane
+        run: |
+          if git fetch -q --depth=1 origin dane; then
+            nowy=$(git show FETCH_HEAD:data.json | jq -r .generated_utc)
+            stary=$(jq -r .generated_utc data.json || echo "")
+            if [[ "$nowy" > "$stary" ]]; then
+              for f in $PLIKI; do git show "FETCH_HEAD:$f" > /tmp/x 2>/dev/null && cp /tmp/x "$f" || true; done
+              echo "stan z gałęzi dane: $nowy"
+            fi
+          fi
+      - uses: actions/cache@v4
+        with:
+          path: .cache_bias
+          key: bias-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: bias-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r requirements.txt
+      - run: pip install -q -r requirements.txt
       - run: python bias_engine.py
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
           SITE_URL: https://ard111123.github.io/nq-bias/
-      - name: Zapisz data.json i history.json
+      - name: Opublikuj na gałęzi dane (bez przebudowy strony)
         run: |
           git config user.name  "bias-bot"
           git config user.email "bias-bot@users.noreply.github.com"
-          git add data.json history.json notify_state.json
-          [ -f backtest.json ] && git add backtest.json || true
-          [ -d data ] && git add data || true
+          export GIT_INDEX_FILE=/tmp/dane.index
+          for f in $PLIKI; do [ -f "$f" ] && git add -f "$f"; done
+          c=$(git commit-tree "$(git write-tree)" -m "dane: $(date -u +'%Y-%m-%d %H:%M') UTC")
+          git push -f origin "$c:refs/heads/dane"
+      - name: Co ok. godzinę kopia na main
+        run: |
+          ost=$(git show HEAD:data.json | jq -r .generated_utc || echo "")
+          wiek=$(( $(date +%s) - $(date -d "${ost:-1970-01-01}" +%s) ))
+          if [ "$wiek" -lt 3300 ]; then echo "kopia na main ma $((wiek/60)) min, pomijam"; exit 0; fi
+          for f in $PLIKI; do [ -f "$f" ] && git add "$f"; done
           git diff --cached --quiet || git commit -m "bias: $(date -u +'%Y-%m-%d %H:%M') UTC"
           git pull --rebase --autostash || true
           git push
