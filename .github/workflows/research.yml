@@ -1,0 +1,33 @@
+name: Badanie edge
+
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: "23 7 * * 6"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bias-update
+  cancel-in-progress: false
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt scikit-learn
+      - run: python research.py
+      - name: Zapisz wyniki badania
+        run: |
+          git config user.name  "bias-bot"
+          git config user.email "bias-bot@users.noreply.github.com"
+          git add research.json research.md
+          git diff --cached --quiet || git commit -m "badanie edge: $(date -u +'%Y-%m-%d %H:%M') UTC"
+          git pull --rebase --autostash || true
+          git push
