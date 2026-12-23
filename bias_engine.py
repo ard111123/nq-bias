@@ -154,30 +154,43 @@ def fetch_calendar() -> list:
 
 
 def fetch_chain():
-    """Łańcuch opcji QQQ (2 najbliższe wygaśnięcia): spot + lista (typ, strike, iv, oi, T)."""
+    """Łańcuch opcji QQQ (2 najbliższe wygaśnięcia): spot + lista (typ, strike, iv, oi, T).
+    Spot liczony z parytetu put-call (zawsze spójny ze strike'ami), zapas: ostatnie zamknięcie."""
     try:
         import yfinance as yf
         t = yf.Ticker("QQQ")
-        h = t.history(period="2mo")
-        spot = float(h["Close"].iloc[-1])
-        lr = np.log(h["Close"].astype(float)).diff().dropna()
-        iv_fb = max(float(lr.iloc[-20:].std()) * math.sqrt(252) * 1.1, 0.12) if len(lr) > 5 else 0.2
-        rows, n_fb = [], 0
+        h = t.history(period="5d")
+        spot_h = float(h["Close"].iloc[-1]) if len(h) else None
         now = dt.datetime.now(dt.timezone.utc)
-        for e in list(t.options)[:2]:
+        raw, spot_p = [], None
+        for i, e in enumerate(list(t.options)[:2]):
             ed = dt.datetime.strptime(e, "%Y-%m-%d").replace(hour=21, tzinfo=dt.timezone.utc)
             T = max((ed - now).total_seconds() / (365 * 86400), 1 / 365)
             oc = t.option_chain(e)
+            if i == 0 and "lastPrice" in oc.calls and "lastPrice" in oc.puts:
+                m = oc.calls[["strike", "lastPrice"]].merge(oc.puts[["strike", "lastPrice"]], on="strike", suffixes=("_c", "_p"))
+                m = m[(m["lastPrice_c"] > 0) & (m["lastPrice_p"] > 0)]
+                if len(m):
+                    r = m.loc[(m["lastPrice_c"] - m["lastPrice_p"]).abs().idxmin()]
+                    spot_p = float(r["strike"] + r["lastPrice_c"] - r["lastPrice_p"])
             for typ, df in (("C", oc.calls), ("P", oc.puts)):
                 for _, r in df.iterrows():
                     iv, oi = float(r.get("impliedVolatility") or 0), float(r.get("openInterest") or 0)
-                    if iv != iv or oi != oi or oi <= 0:  # NaN / brak OI
+                    if iv != iv or oi != oi or oi <= 0:
                         continue
-                    if iv < 0.03 or iv > 3:  # poza sesją Yahoo zeruje IV → zmienność zrealizowana QQQ
-                        iv, n_fb = iv_fb, n_fb + 1
-                    rows.append((typ, float(r["strike"]), iv, oi, T))
-        print(f"[info] opcje QQQ: {len(rows)} strike'ów, {n_fb} z zastępczą IV {iv_fb:.2f}", file=sys.stderr)
-        return {"spot": spot, "rows": rows} if rows else None
+                    raw.append((typ, float(r["strike"]), iv, oi, T))
+        spot = spot_p or spot_h
+        if not raw or not spot:
+            print(f"[warn] opcje: brak danych (spot={spot})", file=sys.stderr)
+            return None
+        good = [x[2] for x in raw if 0.03 <= x[2] <= 3 and 0.9 * spot <= x[1] <= 1.1 * spot]
+        iv_fb = float(np.median(good)) if len(good) >= 5 else 0.2
+        rows = [(a, k, iv if 0.03 <= iv <= 3 else iv_fb, oi, T) for a, k, iv, oi, T in raw]
+        n_fb = sum(1 for x in raw if not 0.03 <= x[2] <= 3)
+        ks = [x[1] for x in rows]
+        print(f"[info] opcje QQQ: spot {spot:.2f} (parytet {spot_p}, zamknięcie {spot_h}), strike {min(ks)}–{max(ks)}, "
+              f"{len(rows)} pozycji, {n_fb} z zastępczą IV {iv_fb:.2f}", file=sys.stderr)
+        return {"spot": spot, "rows": rows}
     except Exception as e:
         print(f"[warn] opcje: {e}", file=sys.stderr)
         return None
@@ -385,6 +398,7 @@ def gamma_levels(chain, nq_last):
     S, rows = chain["spot"], chain["rows"]
     rows = [r for r in rows if 0.85 * S <= r[1] <= 1.15 * S]
     if not rows:
+        print(f"[warn] gamma: brak strike'ów w ±15% od {S:.2f}", file=sys.stderr)
         return None
 
     def net_gex(spot):
