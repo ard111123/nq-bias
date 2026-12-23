@@ -252,8 +252,21 @@ def rates_model(nqD, znD, dxD):
 
 
 def last_vs_prev(i5: pd.DataFrame, D: pd.DataFrame, d: dt.date):
-    pc = prev_close(D, d)
-    if pc is None or i5.empty:
+    """Zmiana % od ostatniego rozliczenia (17:00 NY) do ostatniej świecy 5m."""
+    if i5.empty:
+        return None
+    last = i5.index[-1]
+    b = last.replace(hour=17, minute=0, second=0, microsecond=0)
+    if last < b:
+        b -= dt.timedelta(days=1)
+    while b.weekday() >= 5:
+        b -= dt.timedelta(days=1)
+    before = i5[i5.index < b]
+    if len(before):
+        pc = float(before["Close"].iloc[-1])
+    else:
+        pc = prev_close(D, d)
+    if not pc:
         return None
     return (float(i5["Close"].iloc[-1]) / pc - 1) * 100
 
