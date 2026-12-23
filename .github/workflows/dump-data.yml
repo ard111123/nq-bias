@@ -1,0 +1,33 @@
+name: Zrzut danych
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bias-update
+  cancel-in-progress: false
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python dump_data.py
+      - name: Zapisz dane
+        run: |
+          git config user.name  "bias-bot"
+          git config user.email "bias-bot@users.noreply.github.com"
+          git add data/raw
+          git diff --cached --quiet || git commit -m "zrzut danych: $(date -u +'%Y-%m-%d %H:%M') UTC"
+          git pull --rebase --autostash || true
+          git push
