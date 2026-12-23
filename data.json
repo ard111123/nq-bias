@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-23T05:31:41.837940+00:00",
+ "generated_utc": "2026-12-23T05:38:13.270737+00:00",
  "date": "2026-12-23",
  "sessions": [
   {
@@ -55,7 +55,7 @@
    "start": "2026-12-23T02:00:00-05:00",
    "end": "2026-12-23T05:00:00-05:00",
    "bias": "neu",
-   "p_up": 0.493,
+   "p_up": 0.49,
    "strength": 0,
    "vol": "normalna",
    "note": null,
@@ -92,8 +92,8 @@
      "cls": "p"
     },
     {
-     "sc": -0.072,
-     "txt": "Dolar (DX) +0.15% od wczoraj",
+     "sc": -0.07,
+     "txt": "Dolar (DX) +0.14% od wczoraj",
      "sub": "silny dolar zacieśnia warunki finansowe · model: NQ -0.76% na każdy 1% DX (t=-1.5)",
      "pin": false,
      "g": "dollar",
@@ -116,9 +116,9 @@
      "cls": "n"
     },
     {
-     "sc": 0.016,
-     "txt": "Obligacje 10Y (ZN) -0.01% od wczoraj ≈ rentowności +0.2 pb",
-     "sub": "uwaga: ostatnio NQ rośnie razem z rentownościami (rynek gra wzrost gospodarczy, nie stopy), więc ten ruch wspiera NQ · model: NQ -1.68% na każdy 1% ZN (t=-3.2, 120 dni)",
+     "sc": -0.0,
+     "txt": "Obligacje 10Y (ZN) 0.00% od wczoraj ≈ rentowności -0.0 pb",
+     "sub": "uwaga: ostatnio NQ rośnie razem z rentownościami (rynek gra wzrost gospodarczy, nie stopy), więc ten ruch obciąża NQ · model: NQ -1.68% na każdy 1% ZN (t=-3.2, 120 dni)",
      "pin": false,
      "g": "rates",
      "cls": "w"
@@ -132,7 +132,7 @@
    "start": "2026-12-23T09:30:00-05:00",
    "end": "2026-12-23T12:00:00-05:00",
    "bias": "neu",
-   "p_up": 0.46,
+   "p_up": 0.455,
    "strength": 0,
    "vol": "wysoka",
    "note": null,
@@ -185,8 +185,8 @@
      "cls": "p"
     },
     {
-     "sc": -0.103,
-     "txt": "Dolar (DX) +0.15% od wczoraj",
+     "sc": -0.1,
+     "txt": "Dolar (DX) +0.14% od wczoraj",
      "sub": "silny dolar zacieśnia warunki finansowe · model: NQ -0.76% na każdy 1% DX (t=-1.5)",
      "pin": false,
      "g": "dollar",
@@ -217,9 +217,9 @@
    "start": "2026-12-23T13:30:00-05:00",
    "end": "2026-12-23T16:00:00-05:00",
    "bias": "bear",
-   "p_up": 0.415,
+   "p_up": 0.411,
    "strength": 2,
-   "vol": "normalna",
+   "vol": "podwyższona",
    "note": null,
    "realized": null,
    "range": {
@@ -247,15 +247,15 @@
     },
     {
      "sc": -0.191,
-     "txt": "Statystyka sesji: łańcuch z NY AM (P wzrostu poprzedniej 46%) → 43% dla NY PM",
+     "txt": "Statystyka sesji: łańcuch z NY AM (P wzrostu poprzedniej 45%) → 43% dla NY PM",
      "sub": "łańcuch Markowa na 47 dniach danych 5m · bazowo NY PM rośnie w 43% dni",
      "pin": false,
      "g": "markov",
      "cls": "n"
     },
     {
-     "sc": -0.083,
-     "txt": "Dolar (DX) +0.15% od wczoraj",
+     "sc": -0.08,
+     "txt": "Dolar (DX) +0.14% od wczoraj",
      "sub": "silny dolar zacieśnia warunki finansowe · model: NQ -0.76% na każdy 1% DX (t=-1.5)",
      "pin": false,
      "g": "dollar",
@@ -278,11 +278,19 @@
      "cls": "p"
     },
     {
-     "sc": 0.018,
-     "txt": "Obligacje 10Y (ZN) -0.01% od wczoraj ≈ rentowności +0.2 pb",
-     "sub": "uwaga: ostatnio NQ rośnie razem z rentownościami (rynek gra wzrost gospodarczy, nie stopy), więc ten ruch wspiera NQ · model: NQ -1.68% na każdy 1% ZN (t=-3.2, 120 dni)",
+     "sc": -0.0,
+     "txt": "Obligacje 10Y (ZN) 0.00% od wczoraj ≈ rentowności -0.0 pb",
+     "sub": "uwaga: ostatnio NQ rośnie razem z rentownościami (rynek gra wzrost gospodarczy, nie stopy), więc ten ruch obciąża NQ · model: NQ -1.68% na każdy 1% ZN (t=-3.2, 120 dni)",
      "pin": false,
      "g": "rates",
+     "cls": "w"
+    },
+    {
+     "sc": 0,
+     "txt": "Gamma dealerów ujemna (opcje QQQ)",
+     "sub": "dealerzy wzmacniają ruchy — częstsze kontynuacje i wybicia",
+     "pin": false,
+     "g": "vol",
      "cls": "w"
     }
    ]
@@ -290,7 +298,7 @@
  ],
  "day": {
   "bias": "bear",
-  "p_up": 0.439,
+  "p_up": 0.435,
   "drivers": [
    "Oczekiwana stopa Fed (ZQ) +28.3 pb → 4.35%",
    "Statystyka sesji: gdy NY PM (wczoraj) rosła, Azja rosła w 7/19 dni (37%)",
@@ -298,14 +306,14 @@
   ]
  },
  "market": {
-  "NQ": 27689.75,
+  "NQ": 27682.25,
   "US10Y": 5.011,
   "US2Y": 4.82,
   "VIX": 17.35,
   "Stopa Fed (ZQ)": "4.35%",
-  "ZN od wczoraj": "-0.01%",
-  "DX od wczoraj": "+0.15%",
-  "Ropa": "-0.8%",
+  "ZN od wczoraj": "+0.00%",
+  "DX od wczoraj": "+0.14%",
+  "Ropa": "-0.7%",
   "HYG/LQD": "+0.38%"
  },
  "levels": [
@@ -313,7 +321,7 @@
    "name": "Open tygodnia",
    "price": 28195.0,
    "kind": "ref",
-   "dist": 505.25,
+   "dist": 512.75,
    "side": "nad ceną",
    "with_bias": false
   },
@@ -321,7 +329,7 @@
    "name": "High nocy (ON)",
    "price": 27936.25,
    "kind": "liq",
-   "dist": 246.5,
+   "dist": 254.0,
    "side": "nad ceną",
    "with_bias": false
   },
@@ -329,7 +337,7 @@
    "name": "High Azja",
    "price": 27936.25,
    "kind": "liq",
-   "dist": 246.5,
+   "dist": 254.0,
    "side": "nad ceną",
    "with_bias": false
   },
@@ -337,7 +345,7 @@
    "name": "High wczoraj (RTH)",
    "price": 27861.5,
    "kind": "liq",
-   "dist": 171.75,
+   "dist": 179.25,
    "side": "nad ceną",
    "with_bias": false
   },
@@ -345,7 +353,7 @@
    "name": "Zamknięcie wczoraj 16:00",
    "price": 27822.75,
    "kind": "ref",
-   "dist": 133.0,
+   "dist": 140.5,
    "side": "nad ceną",
    "with_bias": false
   },
@@ -353,15 +361,39 @@
    "name": "POC wczoraj",
    "price": 27757.5,
    "kind": "vol",
-   "dist": 67.75,
+   "dist": 75.25,
    "side": "nad ceną",
+   "with_bias": false
+  },
+  {
+   "name": "Call wall (gamma)",
+   "price": 27688.0,
+   "kind": "gex",
+   "dist": 5.75,
+   "side": "nad ceną",
+   "with_bias": false
+  },
+  {
+   "name": "Gamma flip",
+   "price": 27654.5,
+   "kind": "gex",
+   "dist": -27.75,
+   "side": "pod ceną",
+   "with_bias": false
+  },
+  {
+   "name": "Put wall (gamma)",
+   "price": 27605.5,
+   "kind": "gex",
+   "dist": -76.75,
+   "side": "pod ceną",
    "with_bias": false
   },
   {
    "name": "Low nocy (ON)",
    "price": 27585.0,
    "kind": "liq",
-   "dist": -104.75,
+   "dist": -97.25,
    "side": "pod ceną",
    "with_bias": false
   },
@@ -369,7 +401,7 @@
    "name": "Low Azja",
    "price": 27585.0,
    "kind": "liq",
-   "dist": -104.75,
+   "dist": -97.25,
    "side": "pod ceną",
    "with_bias": false
   },
@@ -377,12 +409,20 @@
    "name": "Low wczoraj (RTH)",
    "price": 27577.75,
    "kind": "liq",
-   "dist": -112.0,
+   "dist": -104.5,
    "side": "pod ceną",
    "with_bias": false
   }
  ],
- "gamma": null,
+ "gamma": {
+  "positive": false,
+  "qqq": {
+   "spot": 669.86,
+   "call_wall": 670.0,
+   "put_wall": 668.0,
+   "flip": 669.19
+  }
+ },
  "events": [
   {
    "title": "Core PCE Price Index m/m",
@@ -482,12 +522,12 @@
    }
   },
   "rates_model": {
-   "b_zn": -1.6797992060247904,
-   "b_dx": -0.7626034217255804,
-   "t_zn": -3.2012573642706723,
-   "t_dx": -1.4746897603938662,
-   "r2": 0.08161388109030909,
-   "sd": 1.7487224611756074,
+   "b_zn": -1.6803047979114445,
+   "b_dx": -0.7625912352586978,
+   "t_zn": -3.2021912181602636,
+   "t_dx": -1.4746405379723762,
+   "r2": 0.08165618750379511,
+   "sd": 1.7487786323776313,
    "n": 120
   }
  }
