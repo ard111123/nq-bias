@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-23T05:47:19.902588+00:00",
+ "generated_utc": "2026-12-23T05:50:57.292775+00:00",
  "date": "2026-12-23",
  "sessions": [
   {
@@ -84,7 +84,7 @@
      "cls": "p"
     },
     {
-     "sc": -0.075,
+     "sc": -0.073,
      "txt": "Dolar (DX) +0.15% od wczoraj",
      "sub": "silny dolar zacieśnia warunki finansowe · model: NQ -0.76% na każdy 1% DX (t=-1.5)",
      "pin": false,
@@ -123,9 +123,9 @@
    "status": "next",
    "start": "2026-12-23T09:30:00-05:00",
    "end": "2026-12-23T12:00:00-05:00",
-   "bias": "neu",
+   "bias": "bull",
    "p_up": 0.55,
-   "strength": 0,
+   "strength": 1,
    "vol": "wysoka",
    "note": null,
    "realized": null,
@@ -169,7 +169,7 @@
      "cls": "p"
     },
     {
-     "sc": -0.107,
+     "sc": -0.104,
      "txt": "Dolar (DX) +0.15% od wczoraj",
      "sub": "silny dolar zacieśnia warunki finansowe · model: NQ -0.76% na każdy 1% DX (t=-1.5)",
      "pin": false,
@@ -193,8 +193,8 @@
      "cls": "n"
     },
     {
-     "sc": 0.028,
-     "txt": "Statystyka sesji: łańcuch z Londyn (P wzrostu poprzedniej 55%) → 51% dla NY AM",
+     "sc": 0.029,
+     "txt": "Statystyka sesji: łańcuch z Londyn (P wzrostu poprzedniej 56%) → 51% dla NY AM",
      "sub": "łańcuch Markowa na 47 dniach danych 5m · bazowo NY AM rośnie w 51% dni",
      "pin": false,
      "g": "markov",
@@ -209,7 +209,7 @@
    "start": "2026-12-23T13:30:00-05:00",
    "end": "2026-12-23T16:00:00-05:00",
    "bias": "neu",
-   "p_up": 0.483,
+   "p_up": 0.484,
    "strength": 0,
    "vol": "podwyższona",
    "note": null,
@@ -238,7 +238,7 @@
      "cls": "n"
     },
     {
-     "sc": -0.085,
+     "sc": -0.083,
      "txt": "Dolar (DX) +0.15% od wczoraj",
      "sub": "silny dolar zacieśnia warunki finansowe · model: NQ -0.76% na każdy 1% DX (t=-1.5)",
      "pin": false,
@@ -282,7 +282,7 @@
  ],
  "day": {
   "bias": "neu",
-  "p_up": 0.524,
+  "p_up": 0.525,
   "drivers": [
    "Statystyka sesji: gdy NY PM (wczoraj) rosła, Azja rosła w 7/19 dni (37%)",
    "Spready kredytowe (HYG/LQD) +0.38%",
@@ -290,7 +290,7 @@
   ]
  },
  "market": {
-  "NQ": 27671.75,
+  "NQ": 27659.5,
   "US10Y": 5.011,
   "US2Y": 4.82,
   "VIX": 17.35,
@@ -305,7 +305,7 @@
    "name": "Open tygodnia",
    "price": 28195.0,
    "kind": "ref",
-   "dist": 523.25,
+   "dist": 535.5,
    "side": "nad ceną",
    "with_bias": true
   },
@@ -313,7 +313,7 @@
    "name": "High nocy (ON)",
    "price": 27936.25,
    "kind": "liq",
-   "dist": 264.5,
+   "dist": 276.75,
    "side": "nad ceną",
    "with_bias": true
   },
@@ -321,7 +321,7 @@
    "name": "High Azja",
    "price": 27936.25,
    "kind": "liq",
-   "dist": 264.5,
+   "dist": 276.75,
    "side": "nad ceną",
    "with_bias": true
   },
@@ -329,7 +329,7 @@
    "name": "High wczoraj (RTH)",
    "price": 27861.5,
    "kind": "liq",
-   "dist": 189.75,
+   "dist": 202.0,
    "side": "nad ceną",
    "with_bias": true
   },
@@ -337,7 +337,7 @@
    "name": "Zamknięcie wczoraj 16:00",
    "price": 27822.75,
    "kind": "ref",
-   "dist": 151.0,
+   "dist": 163.25,
    "side": "nad ceną",
    "with_bias": true
   },
@@ -345,13 +345,13 @@
    "name": "POC wczoraj",
    "price": 27757.5,
    "kind": "vol",
-   "dist": 85.75,
+   "dist": 98.0,
    "side": "nad ceną",
    "with_bias": true
   },
   {
    "name": "Call wall (gamma)",
-   "price": 27677.5,
+   "price": 27665.25,
    "kind": "gex",
    "dist": 5.75,
    "side": "nad ceną",
@@ -359,17 +359,9 @@
   },
   {
    "name": "Gamma flip",
-   "price": 27644.0,
+   "price": 27631.75,
    "kind": "gex",
    "dist": -27.75,
-   "side": "pod ceną",
-   "with_bias": false
-  },
-  {
-   "name": "Put wall (gamma)",
-   "price": 27595.0,
-   "kind": "gex",
-   "dist": -76.75,
    "side": "pod ceną",
    "with_bias": false
   },
@@ -377,7 +369,7 @@
    "name": "Low nocy (ON)",
    "price": 27585.0,
    "kind": "liq",
-   "dist": -86.75,
+   "dist": -74.5,
    "side": "pod ceną",
    "with_bias": false
   },
@@ -385,7 +377,15 @@
    "name": "Low Azja",
    "price": 27585.0,
    "kind": "liq",
-   "dist": -86.75,
+   "dist": -74.5,
+   "side": "pod ceną",
+   "with_bias": false
+  },
+  {
+   "name": "Put wall (gamma)",
+   "price": 27582.75,
+   "kind": "gex",
+   "dist": -76.75,
    "side": "pod ceną",
    "with_bias": false
   },
@@ -393,7 +393,7 @@
    "name": "Low wczoraj (RTH)",
    "price": 27577.75,
    "kind": "liq",
-   "dist": -94.0,
+   "dist": -81.75,
    "side": "pod ceną",
    "with_bias": false
   }
@@ -506,12 +506,12 @@
    }
   },
   "rates_model": {
-   "b_zn": -1.6810637683701122,
-   "b_dx": -0.7632455856635668,
-   "t_zn": -3.203702204400289,
-   "t_dx": -1.4760477376028165,
-   "r2": 0.08173301597924532,
-   "sd": 1.7488630894311856,
+   "b_zn": -1.6811140114244048,
+   "b_dx": -0.7634212008785238,
+   "t_zn": -3.203585299680442,
+   "t_dx": -1.4762539872728033,
+   "r2": 0.08172895369082811,
+   "sd": 1.7489701993847109,
    "n": 120
   }
  }
