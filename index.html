@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indicators Are The Future — NQ Session Bias</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07080a;--panel:#0e1014;--panel2:#13161b;--line:#1f232b;--line2:#2a2f39;--tx:#e9ecf1;--mut:#8a92a0;--dim:#5b6270;
+--bull:#2fd18b;--bullbg:rgba(47,209,139,.10);--bear:#ff5469;--bearbg:rgba(255,84,105,.10);--neu:#c9b26b;--neubg:rgba(201,178,107,.10);--acc:#8fb4ff}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "Space Grotesk",system-ui,sans-serif}
+.wrap{max-width:1280px;margin:0 auto;padding:28px 22px 60px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:18px}
+.brand{font-weight:700;font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--mut)}
+h1{margin:6px 0 0;font-size:30px;font-weight:600;letter-spacing:-.01em}
+h1 span{color:var(--mut);font-weight:400}
+.mono{font-family:"JetBrains Mono",monospace}
+.clock{font-family:"JetBrains Mono",monospace;font-size:12.5px;color:var(--mut);padding:8px 12px;border:1px solid var(--line);border-radius:8px;text-align:right}
+.mkt{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.mkt div{font-family:"JetBrains Mono",monospace;font-size:12.5px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;color:var(--mut)}
+.mkt b{color:var(--tx);font-weight:500;margin-left:6px}
+.daybar{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:16px}
+.lbl{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.daybar .sum{color:var(--mut);font-size:14px}
+.pill{display:inline-flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.08em;font-size:13px;padding:7px 12px;border-radius:999px;text-transform:uppercase;white-space:nowrap}
+.pill i{width:8px;height:8px;border-radius:50%}
+.bull{color:var(--bull);background:var(--bullbg)} .bull i{background:var(--bull)}
+.bear{color:var(--bear);background:var(--bearbg)} .bear i{background:var(--bear)}
+.neu{color:var(--neu);background:var(--neubg)} .neu i{background:var(--neu)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:1100px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.grid{grid-template-columns:1fr}.daybar{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:11px}
+.card.live{border-color:#3a4150;box-shadow:0 0 0 1px #3a4150 inset}
+.card.done{opacity:.82}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.card h3{margin:0;font-size:19px;font-weight:600}
+.tm{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--mut)}
+.st{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.st.live{color:var(--acc)}
+.prow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pup{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--mut)}
+.pup b{color:var(--tx);font-weight:500}
+.str{display:flex;gap:4px}.str b{height:4px;flex:1;border-radius:2px;background:var(--line2)}
+.res{font-family:"JetBrains Mono",monospace;font-size:12.5px;padding:7px 10px;border-radius:8px;background:var(--panel2);border:1px solid var(--line)}
+.why{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+.why li{font-size:13.5px;color:#cfd4dc;padding-left:14px;position:relative}
+.why li:before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:50%;background:var(--dim)}
+.why li.p:before{background:var(--bull)}.why li.n:before{background:var(--bear)}.why li.w:before{background:var(--neu)}
+.why li small{display:block;color:var(--mut);font-size:12px}
+.sec{margin-top:26px}
+.sec-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap}
+.sec-h h2{margin:0;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);font-weight:600}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+button{background:var(--panel2);color:var(--tx);border:1px solid var(--line2);border-radius:8px;padding:7px 12px;font:500 13px "Space Grotesk",sans-serif;cursor:pointer}
+button.on{background:var(--tx);color:#0b0c0f;border-color:var(--tx)}
+#tv{height:560px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);font-size:13.5px}
+th{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:500}
+td.mono{font-family:"JetBrains Mono",monospace}
+tr:last-child td{border-bottom:none}
+.empty{padding:30px;color:var(--mut);text-align:center}
+footer{margin-top:34px;color:var(--dim);font-size:12px;border-top:1px solid var(--line);padding-top:16px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><div class="brand">Indicators Are The Future</div><h1>NQ Session Bias <span id="hdrDate"></span></h1></div>
+    <div class="clock" id="clock">--</div>
+  </header>
+  <div class="mkt" id="mkt"></div>
+  <div class="daybar"><div><div class="lbl">Bias dnia</div><div id="dayPill" style="margin-top:8px"></div></div><div class="sum" id="daySum">Ładowanie danych…</div></div>
+  <div class="grid" id="cards"></div>
+
+  <div class="sec">
+    <div class="sec-h"><h2>Podgląd wykresu</h2><div class="tabs" id="tabs"></div></div>
+    <div class="box"><div id="tv"></div></div>
+  </div>
+
+  <div class="sec two">
+    <div>
+      <div class="sec-h"><h2>Kalendarz makro dziś</h2></div>
+      <div class="box"><table><thead><tr><th>Godz. PL</th><th>Publikacja</th><th>Prognoza</th><th>Wynik</th></tr></thead><tbody id="evs"></tbody></table></div>
+    </div>
+    <div>
+      <div class="sec-h"><h2>Trafność modelu</h2></div>
+      <div class="box"><table><thead><tr><th>Sesja</th><th>Walk-forward</th><th>Na żywo</th></tr></thead><tbody id="val"></tbody></table></div>
+    </div>
+  </div>
+
+  <footer>
+    Bias liczony automatycznie z danych yfinance: statystyka przejść między sesjami (łańcuch Markowa), momentum i mean reversion, regresja NQ na obligacje 10Y (ZN) i dolara (DX),
+    krzywa rentowności, reżim VIX/VIX3M oraz kalendarz makro. P(wzrost) to wynik modelu, nie gwarancja. Kolumna „Walk-forward” pokazuje trafność części modelu na historii,
+    a „Na żywo” trafność prognoz zapisanych przed startem sesji.<br><span id="upd"></span>
+  </footer>
+</div>
+<script>
+const TZ_PL="Europe/Warsaw",TZ_NY="America/New_York";
+const NAME={bull:"Byczy",bear:"Niedźwiedzi",neu:"Neutralny"}, STR=["brak przewagi","słaby","umiarkowany","silny"];
+const fmt=(ms,tz)=>new Intl.DateTimeFormat("pl-PL",{timeZone:tz,hour:"2-digit",minute:"2-digit"}).format(new Date(ms));
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pill=b=>`<span class="pill ${b}"><i></i>${NAME[b]}</span>`;
+let D=null;
+
+function render(){
+  if(!D) return;
+  const now=Date.now();
+  document.getElementById("hdrDate").textContent="· "+new Date(D.date+"T12:00:00Z").toLocaleDateString("pl-PL",{weekday:"long",day:"numeric",month:"long"});
+  document.getElementById("mkt").innerHTML=Object.entries(D.market||{}).map(([k,v])=>`<div>${esc(k)}<b>${esc(v)}</b></div>`).join("");
+  document.getElementById("cards").innerHTML=D.sessions.map(s=>{
+    const st=new Date(s.start).getTime(), en=new Date(s.end).getTime();
+    const status=now>=en?"done":now>=st?"live":"next";
+    const col=s.bias==="bull"?"var(--bull)":s.bias==="bear"?"var(--bear)":"var(--neu)";
+    let res="";
+    if(status!=="next"&&s.realized!==null&&s.realized!==undefined){
+      const ok=s.bias==="neu"?null:(s.bias==="bull")===(s.realized>0);
+      res=`<div class="res">${status==="done"?"Wynik sesji":"Na razie"}: ${s.realized>0?"+":""}${s.realized.toFixed(2)}% ${status==="done"&&ok!==null?(ok?'<span style="color:var(--bull)">✓ zgodnie z biasem</span>':'<span style="color:var(--bear)">✗ przeciw biasowi</span>'):""}</div>`;
+    }
+    const why=(s.why||[]).map(w=>`<li class="${w.cls}">${esc(w.txt)}${w.sub?`<small>${esc(w.sub)}</small>`:""}</li>`).join("")||`<li class="w">Brak sygnałów<small>model nie widzi przewagi</small></li>`;
+    return `<div class="card ${status}">
+      <div class="top"><div><h3>${s.name}</h3><div class="tm">${fmt(st,TZ_PL)}–${fmt(en,TZ_PL)} PL</div></div>
+        <span class="st ${status==="live"?"live":""}">${status==="live"?"● teraz":status==="done"?"zakończona":"nadchodzi"}</span></div>
+      <div class="prow">${pill(s.bias)}<span class="pup">P(wzrost) <b>${Math.round(s.p_up*100)}%</b></span></div>
+      <div class="str">${[1,2,3].map(n=>`<b style="${n<=s.strength?`background:${col}`:""}"></b>`).join("")}</div>
+      <div class="tm" style="margin-top:-4px">siła: ${STR[s.strength]} · zmienność: ${s.vol}${s.note?` · ${s.note}`:""}</div>
+      ${res}
+      <ul class="why">${why}</ul></div>`;
+  }).join("");
+  document.getElementById("dayPill").innerHTML=pill(D.day.bias);
+  const nyam=D.sessions.find(s=>s.id==="nyam");
+  document.getElementById("daySum").innerHTML=(D.day.drivers.length?`Główne czynniki: ${D.day.drivers.map(esc).join(" · ")}. `:"")+
+    `P(wzrost dnia) <b style="color:var(--tx)">${Math.round(D.day.p_up*100)}%</b> · kluczowa sesja: <b style="color:var(--tx)">NY AM — ${NAME[nyam.bias].toLowerCase()}</b>.`;
+  document.getElementById("evs").innerHTML=(D.events||[]).length?D.events.map(e=>`<tr><td class="mono">${e.time_pl}</td><td>${esc(e.title)} <span style="color:${e.impact==="High"?"var(--bear)":"var(--neu)"}">●</span></td><td class="mono">${esc(e.forecast)||"—"}</td><td class="mono">${esc(e.actual)||"—"}</td></tr>`).join(""):`<tr><td colspan="4" class="empty">Brak ważnych publikacji USA</td></tr>`;
+  const v=D.validation||{}, wf=v.walk_forward||{}, lv=v.live||{};
+  const pc=x=>x&&x.hit!==null&&x.hit!==undefined&&x.n?`${Math.round(x.hit*100)}% <span style="color:var(--dim)">(${x.n})</span>`:'<span style="color:var(--dim)">zbiera dane</span>';
+  document.getElementById("val").innerHTML=D.sessions.map(s=>`<tr><td>${s.name}</td><td class="mono">${pc(wf[s.id])}</td><td class="mono">${pc(lv[s.id])}</td></tr>`).join("");
+  document.getElementById("upd").textContent="Ostatnia aktualizacja danych: "+new Date(D.generated_utc).toLocaleString("pl-PL",{timeZone:TZ_PL});
+}
+function tick(){document.getElementById("clock").innerHTML=`PL ${fmt(Date.now(),TZ_PL)} · NY ${fmt(Date.now(),TZ_NY)}`;}
+async function load(){
+  try{const r=await fetch("data.json?t="+Date.now(),{cache:"no-store"}); if(!r.ok) throw 0; D=await r.json(); render();}
+  catch(e){ if(!D) document.getElementById("daySum").textContent="Brak pliku data.json — uruchom silnik (GitHub Actions) albo otwórz stronę przez serwer."; }
+}
+const SYMS=[["NQ","CME_MINI:NQ1!"],["US100","OANDA:NAS100USD"],["US10Y","TVC:US10Y"],["US02Y","TVC:US02Y"],["DXY","TVC:DXY"],["VIX","TVC:VIX"]];
+function loadChart(sym){
+  document.getElementById("tabs").innerHTML=SYMS.map(([n,s])=>`<button class="${s===sym?"on":""}" onclick="loadChart('${s}')">${n}</button>`).join("");
+  const box=document.getElementById("tv"); box.innerHTML="";
+  const w=document.createElement("div"); w.className="tradingview-widget-container"; w.style.height="100%";
+  const inner=document.createElement("div"); inner.className="tradingview-widget-container__widget"; inner.style.height="100%"; w.appendChild(inner);
+  const sc=document.createElement("script"); sc.src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js"; sc.async=true;
+  sc.text=JSON.stringify({autosize:true,symbol:sym,interval:"5",timezone:"Europe/Warsaw",theme:"dark",style:"1",locale:"pl",backgroundColor:"#0e1014",gridColor:"rgba(255,255,255,0.03)",allow_symbol_change:true,calendar:false,support_host:"https://www.tradingview.com"});
+  w.appendChild(sc); box.appendChild(w);
+}
+tick(); load(); loadChart(SYMS[0][1]);
+setInterval(tick,15000); setInterval(render,60000); setInterval(load,300000);
+</script>
+</body>
+</html>
