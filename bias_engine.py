@@ -46,6 +46,7 @@ NOTIFY_PATH = os.path.join(OUT_DIR, "notify_state.json")
 BT_PATH = os.path.join(OUT_DIR, "backtest.json")
 MODEL_PATH = os.path.join(OUT_DIR, "model.json")
 R2_PATH = os.path.join(OUT_DIR, "research2.json")
+R3_PATH = os.path.join(OUT_DIR, "research3.json")
 ARCH_PATH = os.path.join(OUT_DIR, "data", "nq5m.csv")
 # grupy, które przy aktywnym modelu v4 są tylko kontekstem (model z badania zawiera ich informację lub nie dodają trafności)
 LIVE_GROUPS = ("model", "macro", "earn", "cal")
@@ -146,7 +147,9 @@ def fetch_all() -> dict:
         "twoD":  dl("2YY=F", "2y", "1d"),
         "vixD":  dl("^VIX", "2y", "1d"),
         "vix3D": dl("^VIX3M", "2y", "1d"),
-        "ndxD":  dl("^NDX", "1y", "1d"),
+        "ndxD":  dl("^NDX", "2y", "1d"),
+        "vix9D": dl("^VIX9D", "2y", "1d"),
+        "vvixD": dl("^VVIX", "2y", "1d"),
         "zqD":   dl("ZQ=F", "2y", "1d"),
         "clD":   dl("CL=F", "2y", "1d"),
         "hygD":  dl("HYG", "2y", "1d"),
@@ -985,6 +988,97 @@ def har_forecast(data: dict, d: dt.date, P: dict, px):
             "acc": H.get("acc"), "r2": H.get("r2")}
 
 
+# ───────────── EDGE v3 (research3.py): czynniki, które poprawiają prognozę zasięgu ponad HAR+VIX ─────────────
+R3_KEYS = {  # klucz → początek nazwy testu w research3.json
+    "fomc": "dzień FOMC → zasięg dnia powyżej", "inside": "inside day wczoraj → zasięg",
+    "vrp_hi": "VRP w górnych 20% wczoraj → zasięg", "vvix_hi": "VVIX/VIX w górnych 20% wczoraj → zasięg",
+    "v9_lo": "VIX9D/VIX < 0.85 wczoraj → zasięg", "nr7": "po NR7 → zasięg > mediany",
+    "asia_narrow": "wąska Azja (dolne 30%) → zasięg Londynu"}
+R3_LABEL = {"fomc": "dzień FOMC", "inside": "wczoraj inside day", "vrp_hi": "premia za zmienność (VRP) wysoko",
+            "vvix_hi": "VVIX/VIX wysoko", "v9_lo": "VIX9D/VIX nisko (spokój na krótko)", "nr7": "wczoraj najwęższy dzień z 7 (NR7)"}
+
+
+def r3_params(R3: dict | None) -> dict:
+    """Tylko testy ZALICZONE w research3 (|z|≥3 w całości, ten sam znak w obu połowach)."""
+    P = {}
+    for r in (R3 or {}).get("results", []):
+        if not r.get("pass") or "hit" not in r:
+            continue
+        for k, pre in R3_KEYS.items():
+            if r.get("name", "").startswith(pre):
+                P[k] = {"hit": r["hit"], "base": r.get("base"), "n": r["n"]}
+    return P
+
+
+def r3_day_factors(data: dict, d: dt.date, EV: list, P3: dict) -> list:
+    """Które zaliczone czynniki są dziś aktywne → korekta „zasięg większy/mniejszy niż prognoza HAR”."""
+    if not P3:
+        return []
+    act = {}
+    N = _upto(data.get("ndxD", pd.DataFrame()), d)
+    N = N[N.index.date < d] if len(N) else N
+    if any(("FOMC" in e["title"] or "Federal Funds Rate" in e["title"]) for e in EV):
+        act["fomc"] = True
+    if len(N) >= 8:
+        H, L = N["High"].astype(float), N["Low"].astype(float)
+        act["inside"] = bool(H.iloc[-1] < H.iloc[-2] and L.iloc[-1] > L.iloc[-2])
+        lr = np.log(H / L)
+        act["nr7"] = bool(lr.iloc[-1] <= lr.iloc[-7:].min())
+    V = _upto(data["vixD"], d)
+    V = V[V.index.date < d] if len(V) else V
+    if len(N) >= 150 and len(V) >= 150:
+        c = N["Close"].astype(float)
+        rv = np.log(c).diff().rolling(21).std() * math.sqrt(252) * 100
+        vx = V["Close"].astype(float).reindex(c.index).ffill()
+        vrp = (vx ** 2 - rv ** 2).dropna().iloc[-252:]
+        if len(vrp) > 120:
+            act["vrp_hi"] = bool((vrp.iloc[:-1] < vrp.iloc[-1]).mean() > 0.8)
+    for key, sym in (("vvix_hi", "vvixD"), ("v9_lo", "vix9D")):
+        X = _upto(data.get(sym, pd.DataFrame()), d)
+        X = X[X.index.date < d] if len(X) else X
+        if len(X) and len(V):
+            r = (X["Close"].astype(float) / V["Close"].astype(float).reindex(X.index).ffill()).dropna()
+            if key == "v9_lo" and len(r):
+                act[key] = bool(r.iloc[-1] < 0.85)
+            elif len(r) > 120:
+                r = r.iloc[-252:]
+                act[key] = bool((r.iloc[:-1] < r.iloc[-1]).mean() > 0.8)
+    out = []
+    for k, on in act.items():
+        if on and k in P3 and k != "asia_narrow":
+            h = P3[k]
+            out.append({"k": k, "label": R3_LABEL[k], "hit": h["hit"], "base": h["base"], "n": h["n"],
+                        "up": bool(h["base"] is not None and h["hit"] > h["base"])})
+    return out
+
+
+def asia_narrow(nq5: pd.DataFrame, d: dt.date, P3: dict):
+    """Wąska Azja (dolne 30% z 40 dni) → Londyn zwykle spokojny (research3 B3). Liczone, gdy Azja się skończyła."""
+    h = P3.get("asia_narrow")
+    if not h or nq5.empty:
+        return None
+    ra, rl = [], []
+    dd = d
+    for _ in range(70):
+        W_ = {w[0]: w for w in windows(dd)}
+        a, l_ = W_["asia"], W_["lon"]
+        xa, xl = seg(nq5, a[2], a[3]), seg(nq5, l_[2], l_[3])
+        ra.append(float((xa["High"].max() - xa["Low"].min()) / xa["Open"].iloc[0]) if len(xa) > 30 else None)
+        rl.append(float((xl["High"].max() - xl["Low"].min()) / xl["Open"].iloc[0]) if len(xl) > 20 else None)
+        dd = prev_trading_day(dd)
+    if ra[0] is None:
+        return None
+    pa = [x for x in ra[1:41] if x is not None]; pl = [x for x in rl[1:41] if x is not None]
+    if len(pa) < 20 or len(pl) < 20:
+        return None
+    if ra[0] >= float(np.quantile(pa, 0.3)):
+        return None
+    xa = seg(nq5, *windows(d)[0][2:4])
+    px = float(xa["Close"].iloc[-1])
+    return {"p": round(h["hit"], 3), "hist": {"hit": round(1 - h["hit"], 3), "n": h["n"]}, "base": h["base"],
+            "typical": round(float(np.median(pl)) * px), "asia_pts": round(ra[0] * px)}
+
+
 def gap_pred(nq5: pd.DataFrame, d: dt.date, now: dt.datetime, status: str, P: dict):
     """Szansa domknięcia luki do wczorajszego zamknięcia 16:00 w trakcie NY (do 16:00)."""
     if nq5.empty or status == "done" or now >= dt.datetime(d.year, d.month, d.day, 16, 0, tzinfo=NY):
@@ -1053,6 +1147,7 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
     GX = gamma_levels(data.get("chain"), nq_last)
     XR = expected_ranges(RG, data["vixD"])
     P2 = r2_params(data.get("r2"))
+    P3 = r3_params(data.get("r3"))
     VTS = vix_term(data, d)
     OPEX = is_opex(d)
 
@@ -1380,6 +1475,14 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
                     reach, nb = next(v for t_, *v in L8B if q <= t_)
                     it["hist"] = None if reach is None else {"hit": round(reach if q >= 0.5 else 1 - reach, 3), "n": nb,
                                                              "reach": reach, "src": "5m"}
+        # 8d) EDGE v3: wąska Azja → spokojny Londyn
+        if sid == "lon" and status != "done" and now >= W[0][3]:
+            try:
+                an = asia_narrow(nq5, d, P3)
+                if an:
+                    preds["asiaq"] = an
+            except Exception as ex:
+                print(f"[warn] asiaq: {ex}", file=sys.stderr)
         # 8c) EDGE v2: luka do wczorajszego zamknięcia (NY AM) i struktura VIX → zasięg NY
         if sid == "nyam" or (sid == "nypm" and now >= W[2][3]):  # AUDIT FIX: horyzont luki to 16:00, nie koniec NY AM
             try:
@@ -1454,6 +1557,8 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
     # dzień
     try:
         HAR = har_forecast(data, d, P2, nq_last)
+        if HAR is not None:
+            HAR["adj"] = r3_day_factors(data, d, EV, P3)
     except Exception as ex:
         print(f"[warn] har: {ex}", file=sys.stderr); HAR = None
     wts = [0.15, 0.2, 0.4, 0.25]
@@ -1465,7 +1570,7 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
             drivers.append(w["txt"])
         if len(drivers) == 3:
             break
-    day_bias = "bull" if day_p > 0.55 else "bear" if day_p < 0.45 else "neu"
+    day_bias = "bull" if day_p >= 0.5 else "bear"  # decyzja użytkownika: zawsze kierunek, z prawdziwym %
 
     # levele: odległość od ceny i zgodność z biasem kluczowej sesji
     lv = key_levels(nq5, d, now)
@@ -1641,6 +1746,7 @@ def main():
     data["bt"] = bt if bt.get("samples") else None
     data["model"] = model if model.get("dir") else None
     data["r2"] = load(R2_PATH)
+    data["r3"] = load(R3_PATH)
     archive_5m(data["nq5"])
     out = build(data, now, history)
     if bt.get("samples"):

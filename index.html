@@ -209,7 +209,7 @@ function render(){
   document.getElementById("weights").innerHTML=Object.keys(G).map(k=>{const w=Mu[k]??1,pp=Math.min(100,Math.abs(w)/3*100);return `<div class="wbar"><span>${esc(G[k])}</span><div class="b"><span style="width:${pp}%;background:${w>=1?"var(--acc)":w>=0?"var(--neu)":"var(--bear)"}"></span></div><span class="m" style="text-align:right">×${num(w,2)}</span></div>`}).join("");
   const S=D.sentiment||{};
   document.getElementById("side").innerHTML=`<div class="t">Dzień</div><div style="margin:12px 0 4px">${pill(D.day.bias)}</div><div class="t">${Math.round(D.day.p_up*100)}% szans na wzrost dnia</div><ul class="dr">${(D.day.drivers||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
-    ${D.day.har?`<div class="dk"><div class="t">Prognoza zasięgu dnia (9:30–16:00)</div><div class="k">~${D.day.har.pts} pkt</div><div class="t">${D.day.har.big?"większy":"mniejszy"} niż typowe ${D.day.har.typ_pts} pkt · model HAR+VIX, R² ${D.day.har.r2!=null?D.day.har.r2:"—"} (poza próbką)</div></div>`:""}
+    ${D.day.har?`<div class="dk"><div class="t">Prognoza zasięgu dnia (9:30–16:00)</div><div class="k">~${D.day.har.pts} pkt</div><div class="t">${D.day.har.big?"większy":"mniejszy"} niż typowe ${D.day.har.typ_pts} pkt · model HAR+VIX, R² ${D.day.har.r2!=null?D.day.har.r2:"—"} (poza próbką)</div>${(D.day.har.adj||[]).map(a=>`<div class="t" style="margin-top:6px">${a.up?"▲":"▼"} ${esc(a.label)}: zasięg ${a.up?"większy":"mniejszy"} niż prognoza w ${Math.round((a.up?a.hit:1-a.hit)*100)}% dni (zwykle ${Math.round((a.up?a.base:1-a.base)*100)}%, n=${a.n})</div>`).join("")}</div>`:""}
     ${D.day.opex?`<div class="dk"><div class="t" style="color:#fb7185">Dzień wygaśnięcia opcji — od 1990 słabszy dzień dla Nasdaq-100 (zamknięcie do zamknięcia)</div></div>`:""}
     <div class="dk"><div class="t">VIX</div><div class="k">${M.VIX!=null?esc(M.VIX):"—"}</div></div><div class="dk"><div class="t">Fear &amp; Greed</div><div class="k">${S.fng?Math.round(S.fng.score):"—"}</div></div>`;
   renderLab();
@@ -328,6 +328,8 @@ function predList(s,status){
     txt:g.done?`Domknęła lukę do zamknięcia wczoraj (${g.lvl})`:`${p>=.5?"Domknie":"Nie domknie"} luki do zamknięcia wczoraj (${g.lvl})${g.pre?" — jeśli otwarcie będzie tu":""}`});}
   if(P.vixr){const v=P.vixr,p=v.p; out.push({k:"vixr",p,conf:p>=.5?p:1-p,hist:v.hist?v.hist.hit:null,n:v.hist?v.hist.n:0,
     txt:v.big?`Duży zasięg całego dnia NY (9–16) — VIX powyżej VIX3M (${v.ratio}), kontekst`:`Spokojny dzień NY (9–16) — VIX/VIX3M nisko (${v.ratio}), kontekst`});}
+  if(P.asiaq){const a=P.asiaq,p=a.p; out.push({k:"asiaq",p,conf:1-p,hist:a.hist?a.hist.hit:null,n:a.hist?a.hist.n:0,
+    txt:`Spokojny Londyn (wąska Azja ${a.asia_pts} pkt) — zasięg zwykle poniżej typowych ${a.typical} pkt`});}
   if(P.exp){const p=P.exp.p, t=P.exp.typical, H=hh(P.exp); out.push({k:"exp",p,conf:p>=.5?p:1-p,hist:H?H.hit:null,n:H?H.n:0,txt:p>=.5?`Duży zasięg — więcej niż typowe ${t||""} pkt`:`Spokojna sesja — zasięg poniżej typowych ${t||""} pkt`});}
   out.forEach(o=>o.strong=!o.done&&!o.partial&&o.conf>=0.6&&o.hist!=null&&o.hist>=0.65&&o.n>=60);
   return out.sort((a,b)=>(b.done?3:b.strong?1+b.conf:b.conf)-(a.done?3:a.strong?1+a.conf:a.conf));
