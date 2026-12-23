@@ -51,6 +51,7 @@ EVENT_MAP = [
     ("PPI",                 -1.0, 0.1, "inf", False),
     ("Average Hourly",      -1.0, 0.1, "inf", False),
     ("Inflation Expect",    -0.7, 0.2, "inf", False),
+    ("Price Index",         -1.0, 0.1, "inf", False),
     ("Non-Farm",            -0.6, 50,  "job", False),
     ("ADP",                 -0.4, 40,  "job", False),
     ("Unemployment Claims", 0.4,  10,  "job", True),
@@ -112,6 +113,8 @@ def fetch_all() -> dict:
         "znD":   dl("ZN=F", "2y", "1d"),
         "dx5":   dl("DX=F", "5d", "5m"),
         "dxD":   dl("DX=F", "2y", "1d"),
+        "dxy5":  dl("DX-Y.NYB", "5d", "5m"),
+        "dxyD":  dl("DX-Y.NYB", "2y", "1d"),
         "tnxD":  dl("^TNX", "3mo", "1d"),
         "twoD":  dl("2YY=F", "3mo", "1d"),
         "vixD":  dl("^VIX", "1y", "1d"),
@@ -317,6 +320,8 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
     T = session_table(nq5)
     MK = markov_tables(T) if len(T) >= 10 else None
     TR = trend_z(nqD, d)
+    if data["dxD"].empty or data["dx5"].empty:  # zapas: indeks DXY zamiast kontraktu DX
+        data["dxD"], data["dx5"] = data.get("dxyD", pd.DataFrame()), data.get("dxy5", pd.DataFrame())
     RM = rates_model(nqD, data["znD"], data["dxD"])
     zn_now = last_vs_prev(data["zn5"], data["znD"], d)
     dx_now = last_vs_prev(data["dx5"], data["dxD"], d)
