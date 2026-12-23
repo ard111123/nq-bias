@@ -49,7 +49,7 @@ R2_PATH = os.path.join(OUT_DIR, "research2.json")
 ARCH_PATH = os.path.join(OUT_DIR, "data", "nq5m.csv")
 # grupy, które przy aktywnym modelu v4 są tylko kontekstem (model z badania zawiera ich informację lub nie dodają trafności)
 LIVE_GROUPS = ("model", "macro", "earn", "cal")
-R2_PATH = None  # ustawiane niżej (research2.json)
+# R2_PATH (research2.json) ustawione wyżej
 BT_VERSION = 3
 # Mag 7 (+AVGO) i przybliżona waga w Nasdaq-100
 MAG = {"NVDA": 0.09, "AAPL": 0.08, "MSFT": 0.08, "AMZN": 0.055, "AVGO": 0.05, "GOOGL": 0.05, "META": 0.04, "TSLA": 0.03}
