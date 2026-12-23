@@ -56,6 +56,10 @@ h1 span{color:var(--mut);font-weight:400}
 .why li:before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:50%;background:var(--dim)}
 .why li.p:before{background:var(--bull)}.why li.n:before{background:var(--bear)}.why li.w:before{background:var(--neu)}
 .why li small{display:block;color:var(--mut);font-size:12px}
+.why li.ctx{opacity:.55}.why li.ctx:before{background:var(--dim)!important}
+.ctxh{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-top:4px}
+.first{font-size:13px;color:var(--mut);padding:8px 10px;border:1px dashed var(--line2);border-radius:8px}
+.first b{color:var(--tx)}
 .sec{margin-top:26px}
 .sec-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap}
 .sec-h h2{margin:0;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);font-weight:600}
@@ -152,7 +156,8 @@ footer{margin-top:34px;color:var(--dim);font-size:12px;border-top:1px solid var(
   </div>
 
   <footer>
-    Bias liczony automatycznie z danych yfinance: statystyka przejść między sesjami (łańcuch Markowa), momentum i mean reversion, regresja NQ na obligacje 10Y i dolara,
+    Od wersji 4 P(wzrost) pochodzi z modelu statystycznego wyuczonego na ~2 latach sesji (cechy płynności, pozycja otwarcia, luka, trend, zmienność, kalendarz), sprawdzanego krok po kroku poza próbką i douczanego co tydzień;
+    dane makro i wyniki spółek korygują go na bieżąco, pozostałe czynniki są pokazane jako kontekst. Wcześniej: bias liczony z danych yfinance: statystyka przejść między sesjami (łańcuch Markowa), momentum i mean reversion, regresja NQ na obligacje 10Y i dolara,
     krzywa rentowności, oczekiwania wobec Fed (ZQ), ropa, spready kredytowe, szerokość rynku, reżim zmienności, gamma opcji QQQ, kalendarz makro,
     pozycje z raportu COT (CFTC), indeks Fear &amp; Greed (CNN) oraz wyniki największych spółek Nasdaq-100. Backtest obejmuje ~2 lata danych godzinowych
     (bez danych makro, wyników i Fear &amp; Greed — brak ich historii); wagi wyuczone są używane tylko wtedy, gdy poza próbką dają lepszą trafność niż wagi ręczne.
@@ -190,15 +195,28 @@ function render(){
       rng=`<div class="rng">Zasięg sesji: typowo <b style="color:var(--tx)">${r.typical}</b> pkt · dziś ~<b style="color:var(--tx)">${r.today}</b> pkt${r.so_far!=null?` · zrobione ${r.so_far} pkt`:""}
         ${sofar!=null?`<div class="rbar"><span style="width:${sofar}%"></span></div>`:""}</div>`;
     }
-    const why=(s.why||[]).map(w=>`<li class="${w.cls}">${esc(w.txt)}${w.sub?`<small>${esc(w.sub)}</small>`:""}</li>`).join("")||`<li class="w">Brak sygnałów<small>model nie widzi przewagi</small></li>`;
+    const li=w=>`<li class="${w.cls}${w.ctx?" ctx":""}">${esc(w.txt)}${w.sub?`<small>${esc(w.sub)}</small>`:""}</li>`;
+    const main=(s.why||[]).filter(w=>!w.ctx), ctx=(s.why||[]).filter(w=>w.ctx).slice(0,5);
+    const why=(main.map(li).join("")||`<li class="w">Brak sygnałów<small>model nie widzi przewagi</small></li>`)+
+      (ctx.length?`<li class="ctxh" style="padding:0">kontekst rynkowy (nie zmienia P — badanie pokazało, że nie poprawia trafności)</li>`+ctx.map(li).join(""):"");
+    let fst="";
+    if(s.first&&status!=="done"){
+      const F=s.first, ph=F.p_hi;
+      if(F.taken) fst=`<div class="first">Zakres ${esc(F.prev)}: ${F.taken==="oba"?"obie strony już zebrane":`<b>${F.taken==="hi"?"high":"low"}</b> (${F.taken==="hi"?F.hi:F.lo}) już zebrany`}.</div>`;
+      else if(ph!=null){
+        const hi=ph>=0.5, p=Math.min(95,Math.round((hi?ph:1-ph)*100));
+        fst=`<div class="first">Najpierw prawdopodobnie: <b>${hi?"high":"low"} ${esc(F.prev)} (${hi?F.hi:F.lo})</b> · ${p>=95?"≥95":p}%${F.partial?` <span style="color:var(--dim)">(${esc(F.prev)} jeszcze trwa)</span>`:""}<br><span style="font-size:12px;color:var(--dim)">high ${F.hi} · low ${F.lo} · historycznie model trafia ~${Math.round((F.base||0.8)*100)}% (głównie bliższa strona)</span></div>`;
+      }
+    }
     return `<div class="card ${status}">
       <div class="top"><div><h3>${s.name}</h3><div class="tm">${fmt(st,TZ_PL)}–${fmt(en,TZ_PL)} PL</div></div>
         <span class="st ${status==="live"?"live":""}">${status==="live"?"● teraz":status==="done"?"zakończona":"nadchodzi"}</span></div>
       <div class="prow">${pill(s.bias)}<span class="pup">P(wzrost) <b>${Math.round(s.p_up*100)}%</b></span></div>
       <div class="str">${[1,2,3].map(n=>`<b style="${n<=s.strength?`background:${col}`:""}"></b>`).join("")}</div>
       <div class="tm" style="margin-top:-4px">siła: ${STR[s.strength]} · zmienność: ${s.vol}${s.note?` · ${s.note}`:""}</div>
+      ${s.hist&&s.bias!=="neu"?`<div class="tm" style="margin-top:-6px">przy takiej pewności model trafiał w <b style="color:var(--tx)">${Math.round(s.hist.hit*100)}%</b> (${s.hist.n} sesji poza próbką)</div>`:""}
       <div class="human" style="--c:${col}">${human(s,status,D)}</div>
-      ${rng}${res}
+      ${fst}${rng}${res}
       <ul class="why">${why}</ul></div>`;
   }).join("");
   document.getElementById("dayPill").innerHTML=pill(D.day.bias);
@@ -323,7 +341,9 @@ function joinPL(a){return a.length<2?(a[0]||""):a.slice(0,-1).join(", ")+" i "+a
 function human(s,status,D){
   const W=s.why||[], pos=[], neg=[], seen=new Set();
   for(const w of [...W].sort((a,b)=>Math.abs(b.sc)-Math.abs(a.sc))){
-    if(!PLAIN[w.g]||Math.abs(w.sc)<0.03) continue;
+    if(w.ctx||Math.abs(w.sc)<0.03) continue;
+    if(w.g==="model"){ (w.sc>0?pos:neg).push(esc(w.plain||w.txt)); continue; }
+    if(!PLAIN[w.g]) continue;
     const k=w.g+(w.sc>0?"+":"-"); if(seen.has(k)) continue; seen.add(k);
     (w.sc>0?pos:neg).push(PLAIN[w.g][w.sc>0?0:1]);
   }
@@ -341,11 +361,12 @@ function human(s,status,D){
     const bull=s.bias==="bull", lead=st>=2?(bull?"Przewaga byków":"Przewaga niedźwiedzi"):(bull?"Lekka przewaga byków":"Lekka przewaga niedźwiedzi");
     const za=bull?pos:neg, przeciw=bull?neg:pos;
     t=`<b>${lead}</b> — model daje ${bull?p:100-p}% szans na ${bull?"wzrost":"spadek"}. `;
-    if(za.length) t+=`Głównie dlatego, że ${joinPL(za.slice(0,3))}. `;
+    if(za.length) t+=s.model?`Za tym przemawia: ${joinPL(za.slice(0,3))}. `:`Głównie dlatego, że ${joinPL(za.slice(0,3))}. `;
     if(przeciw.length) t+=`Przeciw: ${joinPL(przeciw.slice(0,2))}. `;
     const L=(D.levels||[]).filter(l=>l.dist!=null&&(bull?l.dist<0:l.dist>0)).sort((a,b)=>Math.abs(a.dist)-Math.abs(b.dist))[0];
     t+=bull?`Pomysł: szukać longów od wsparć`:`Pomysł: szukać shortów od oporów`;
     t+=L?`; scenariusz psuje mocne wyjście ${bull?"pod":"nad"} ${esc(L.name)} (${L.price}).`:".";
+    if(s.hist) t+=s.hist.hit<0.52?` <b>Uwaga:</b> przy takiej pewności model historycznie nie miał przewagi (${Math.round(s.hist.hit*100)}%) — traktuj to jako brak sygnału.`:` W podobnych sytuacjach model miał rację w ${Math.round(s.hist.hit*100)}% przypadków.`;
     if(st<=1) t+=" Sygnał jest słaby — traktuj go tylko jako tło.";
   }
   const pins=W.filter(w=>w.pin).map(w=>esc(w.txt.replace(/^Czeka na /,"")));

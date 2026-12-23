@@ -35,6 +35,8 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import pandas as pd
 
+from features import build_rows as feat_rows, apply_model, calib_lookup
+
 NY = ZoneInfo("America/New_York")
 PL = ZoneInfo("Europe/Warsaw")
 OUT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -42,6 +44,10 @@ DATA_PATH = os.path.join(OUT_DIR, "data.json")
 HIST_PATH = os.path.join(OUT_DIR, "history.json")
 NOTIFY_PATH = os.path.join(OUT_DIR, "notify_state.json")
 BT_PATH = os.path.join(OUT_DIR, "backtest.json")
+MODEL_PATH = os.path.join(OUT_DIR, "model.json")
+ARCH_PATH = os.path.join(OUT_DIR, "data", "nq5m.csv")
+# grupy, które przy aktywnym modelu v4 są tylko kontekstem (model z badania zawiera ich informację lub nie dodają trafności)
+LIVE_GROUPS = ("model", "macro", "earn")
 BT_VERSION = 3
 # Mag 7 (+AVGO) i przybliżona waga w Nasdaq-100
 MAG = {"NVDA": 0.09, "AAPL": 0.08, "MSFT": 0.08, "AMZN": 0.055, "AVGO": 0.05, "GOOGL": 0.05, "META": 0.04, "TSLA": 0.03}
@@ -54,11 +60,11 @@ SESS = [
     ("nypm", "NY PM",  (0, 13, 30), (0, 16, 0)),
 ]
 SIDS = [s[0] for s in SESS]
-GROUPS = ["markov", "trend", "meanrev", "rates", "dollar", "curve", "fed", "oil", "credit", "breadth", "vol", "macro", "sent", "earn"]
+GROUPS = ["markov", "trend", "meanrev", "rates", "dollar", "curve", "fed", "oil", "credit", "breadth", "vol", "macro", "sent", "earn", "model"]
 GROUP_PL = {"markov": "statystyka sesji", "trend": "momentum", "meanrev": "mean reversion", "rates": "obligacje 10Y",
             "dollar": "dolar", "curve": "krzywa rentowności", "fed": "oczekiwania Fed", "oil": "ropa",
             "credit": "spready kredytowe", "breadth": "szerokość rynku", "vol": "zmienność", "macro": "dane makro",
-            "sent": "sentyment i pozycje", "earn": "wyniki spółek"}
+            "sent": "sentyment i pozycje", "earn": "wyniki spółek", "model": "model sesji (badanie)"}
 
 # kalendarz: słowo kluczowe → (kierunek dla NQ gdy wynik > prognozy, skala niespodzianki, rodzaj, odwrócone znaczenie)
 EVENT_MAP = [
@@ -971,6 +977,13 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
     FNG = data.get("fng")
     PC = (data.get("chain") or {}).get("pc")
     EARN = data.get("earn") or []
+    MDL = data.get("model") or {}
+    FROWS = {}
+    if MDL.get("dir"):
+        try:
+            FROWS = {r["s"]: r for r in feat_rows(nq5, nqD, data["vixD"], None, windows, only=d, now=now)}
+        except Exception as e:
+            print(f"[warn] cechy modelu: {e}", file=sys.stderr)
 
     sessions = []
     p_prev = None
@@ -1142,13 +1155,50 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
                     cond = "publikacja o dużej wadze — możliwy gwałtowny ruch"
                 add(0, f"Czeka na {label}", cond + " · nie otwieraj pozycji tuż przed publikacją", "macro", "w", pin=True)
 
-        score = sum(LW["mult"][g] * f[g] for g in GROUPS)
+        # 7) MODEL v4 (z badania): zastępuje ręczne czynniki, które nie dodawały trafności poza próbką
+        p_m, hist, first = None, None, None
+        row = FROWS.get(sid)
+        if row and MDL.get("dir"):
+            try:
+                p_m, contrib = apply_model(MDL["dir"], row)
+            except Exception as e:
+                print(f"[warn] model {sid}: {e}", file=sys.stderr)
+                p_m, contrib = None, []
+        if p_m is not None:
+            f["model"] = logit(p_m)
+            for w_ in why:
+                if w_["g"] not in LIVE_GROUPS:
+                    w_["ctx"] = True
+            NEUTRAL = {"inny", "środek", "normalny", "brak", "płasko", "średni", "środek nocy"}
+            for fn, cat, c in [x for x in contrib if abs(x[2]) >= 0.03 and x[1] not in NEUTRAL][:4]:
+                cat = cat.replace("P ", "poprzednia sesja ", 1) if cat.startswith("P ") else cat
+                why.append({"sc": round(c, 3), "txt": f"{fn[0].upper() + fn[1:]}: {cat}", "plain": f"{fn}: {cat}",
+                            "sub": "cecha z modelu statystycznego (2 lata danych, sprawdzony poza próbką)", "pin": False, "g": "model",
+                            "cls": "p" if c > 0.02 else "n" if c < -0.02 else "w"})
+            score = f["model"] + sum(LW["mult"][g] * f[g] for g in ("macro", "earn"))
+        else:
+            score = sum(LW["mult"][g] * f[g] for g in GROUPS if g != "model")
+        if row and MDL.get("first") and row.get("P") and row.get("p0") is not None and status != "done":
+            try:
+                p_hi, _ = apply_model(MDL["first"], row)
+                P_ = row["P"]
+                taken = None
+                if status == "live":
+                    xs = seg(nq5, s, now + dt.timedelta(minutes=1))
+                    if len(xs):
+                        th, tl = float(xs["High"].max()) >= P_["h"], float(xs["Low"].min()) <= P_["l"]
+                        taken = "oba" if th and tl else "hi" if th else "lo" if tl else None
+                first = {"prev": "NY PM (wczoraj)" if j == 0 else W[j - 1][1], "hi": round(P_["h"] * 4) / 4, "lo": round(P_["l"] * 4) / 4,
+                         "p_hi": None if p_hi is None else round(p_hi, 3), "taken": taken,
+                         "base": (MDL["first"].get("baseline_hit")), "partial": status == "next" and (j > 0 and now < W[j - 1][3])}
+            except Exception as e:
+                print(f"[warn] first {sid}: {e}", file=sys.stderr)
         p_up = sigm(score)
         edge = abs(p_up - 0.5)
         bias = "bull" if p_up > 0.55 else "bear" if p_up < 0.45 else "neu"
         strength = 0 if edge < 0.05 else 1 if edge < 0.08 else 2 if edge < 0.12 else 3
         vol = "wysoka" if vol_flag >= 3 else "podwyższona" if vol_flag >= 1 else "normalna"
-        why.sort(key=lambda w: (not w["pin"], -abs(w["sc"])))
+        why.sort(key=lambda w: (not w["pin"], bool(w.get("ctx")), -abs(w["sc"])))
 
         key = f"{d.isoformat()}|{sid}"
         if status == "next":
@@ -1174,7 +1224,9 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
             "start": s.isoformat(), "end": e.isoformat(),
             "bias": bias_show, "p_up": p_show, "strength": strength, "vol": vol, "note": note,
             "realized": None if realized is None else round(realized, 3),
-            "range": xr, "why": why[:8],
+            "range": xr, "why": why[:12], "model": p_m is not None,
+            "hist": calib_lookup((MDL.get("dir") or {}).get("calib"), sid, p_show) if p_m is not None else None,
+            "first": first,
         })
 
         if status == "done" and realized is not None:
@@ -1190,7 +1242,7 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
     day_p = sigm(sum(w * logit(s["p_up"]) for w, s in zip(wts, sessions)) / sum(wts) * 1.3)
     drivers, seen = [], set()
     for w in sorted([w for s in sessions for w in s["why"]], key=lambda w: -abs(w["sc"])):
-        if abs(w["sc"]) > 0.03 and w["txt"] not in seen:
+        if abs(w["sc"]) > 0.03 and w["txt"] not in seen and not w.get("ctx"):
             seen.add(w["txt"])
             drivers.append(w["txt"])
         if len(drivers) == 3:
@@ -1248,6 +1300,9 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
                             ("bull" if (e["spec"][1] > 0) == ((e["act"] < e["fc"]) if e["spec"][4] else (e["act"] > e["fc"])) else "bear"))}
                    for e in EV],
         "learning": {**LW, "groups": GROUP_PL},
+        "model": None if not MDL.get("dir") else {"generated": MDL.get("generated"), "from": MDL.get("from"), "to": MDL.get("to"),
+                                                  "oos": MDL["dir"].get("oos"), "first_base": (MDL.get("first") or {}).get("baseline_hit"),
+                                                  "first_oos": (MDL.get("first") or {}).get("oos")},
         "sentiment": {"fng": FNG, "cot": COT, "pc": PC},
         "earnings": [{**e, "time_pl": dt.datetime.fromisoformat(e["t"]).astimezone(PL).strftime("%d.%m %H:%M")} for e in EARN],
         "validation": {"walk_forward": WF,
@@ -1317,6 +1372,31 @@ def send_discord(msgs: list):
             print(f"[warn] discord: {e}", file=sys.stderr)
 
 
+def archive_5m(nq5: pd.DataFrame):
+    """Własna baza świec 5m (Yahoo trzyma tylko 60 dni) — dopisuje nowe świece do data/nq5m.csv."""
+    try:
+        if nq5.empty:
+            return
+        os.makedirs(os.path.dirname(ARCH_PATH), exist_ok=True)
+        last = None
+        if os.path.exists(ARCH_PATH):
+            with open(ARCH_PATH, "rb") as fh:
+                fh.seek(max(0, os.path.getsize(ARCH_PATH) - 300))
+                tail = fh.read().decode(errors="ignore").strip().splitlines()
+            if tail and tail[-1][:4].isdigit():
+                last = pd.Timestamp(tail[-1].split(",")[0])
+        x = nq5[["Open", "High", "Low", "Close", "Volume"]].copy()
+        x.index = x.index.tz_convert("UTC")
+        x = x[x.index < x.index[-1]]  # bez ostatniej, niezamkniętej świecy
+        if last is not None:
+            x = x[x.index > last]
+        if len(x):
+            x.round(2).to_csv(ARCH_PATH, mode="a", header=not os.path.exists(ARCH_PATH), index_label="time")
+            print(f"[info] archiwum 5m: +{len(x)} świec", file=sys.stderr)
+    except Exception as e:
+        print(f"[warn] archiwum 5m: {e}", file=sys.stderr)
+
+
 def main():
     def load(p):
         try:
@@ -1324,6 +1404,7 @@ def main():
         except Exception:
             return {}
     history, state, bt = load(HIST_PATH), load(NOTIFY_PATH), load(BT_PATH)
+    model = load(MODEL_PATH)
     now = dt.datetime.now(dt.timezone.utc)
     data = fetch_all()
     fresh = bt.get("version") == BT_VERSION and bt.get("generated") and \
@@ -1338,6 +1419,8 @@ def main():
         except Exception as e:
             print(f"[warn] backtest: {e}", file=sys.stderr)
     data["bt"] = bt if bt.get("samples") else None
+    data["model"] = model if model.get("dir") else None
+    archive_5m(data["nq5"])
     out = build(data, now, history)
     if bt.get("samples"):
         out["backtest"] = {k: v for k, v in bt.items() if k != "samples"}

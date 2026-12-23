@@ -15,7 +15,8 @@ import datetime as dt
 import numpy as np
 import pandas as pd
 
-from bias_engine import dl, windows, SIDS, NY
+from bias_engine import dl, windows, NY
+from features import SIDS, build_rows, design_cols, design
 
 OUT = os.path.dirname(os.path.abspath(__file__))
 NAMES = {"asia": "Azja", "lon": "Londyn", "nyam": "NY AM", "nypm": "NY PM", "all": "wszystkie"}
@@ -30,151 +31,8 @@ def load():
     return nq, D, vix
 
 
-def third_friday(y, m):
-    d = dt.date(y, m, 15)
-    while d.weekday() != 4:
-        d += dt.timedelta(days=1)
-    return d
-
-
-def bars(nq, s, e):
-    ix = nq.index
-    return nq.iloc[ix.searchsorted(s):ix.searchsorted(e)]
-
-
-def ohlc(x):
-    if len(x) == 0:
-        return None
-    return {"o": float(x["Open"].iloc[0]), "h": float(x["High"].max()), "l": float(x["Low"].min()), "c": float(x["Close"].iloc[-1])}
-
-
-def first_touch(x, hi, lo):
-    """Która strona zakresu (hi/lo) została dotknięta jako pierwsza w sesji. None = niejednoznaczne."""
-    if len(x) == 0:
-        return None
-    o = float(x["Open"].iloc[0])
-    if o >= hi or o <= lo:
-        return None
-    for _, b in x.iterrows():
-        th, tl = b["High"] >= hi, b["Low"] <= lo
-        if th and tl:
-            return None
-        if th:
-            return "hi"
-        if tl:
-            return "lo"
-    return "none"
-
-
-def bucket(v, cuts, labels):
-    if v is None or (isinstance(v, float) and math.isnan(v)):
-        return None
-    for c, l in zip(cuts, labels):
-        if v < c:
-            return l
-    return labels[-1]
-
-
-# ─────────────────────────── budowa zbioru ───────────────────────────
-def build_rows(nq, D, vix, engine):
-    days = sorted({t.date() for t in nq.index if t.weekday() < 5})
-    S = {}
-    for d in days:
-        for sid, _, s, e in windows(d):
-            S[(d, sid)] = (s, e, ohlc(bars(nq, s, e)))
-    Dc = D.copy()
-    Dc["rng"] = Dc["High"] - Dc["Low"]
-    vixc = vix["Close"].astype(float) if not vix.empty else pd.Series(dtype=float)
-    month_days = {}
-    for d in days:
-        month_days.setdefault((d.year, d.month), []).append(d)
-    rows = []
-    for i, d in enumerate(days[1:], 1):
-        pdy = days[i - 1]
-        hist = Dc[Dc.index < pd.Timestamp(d)]
-        if len(hist) < 30:
-            continue
-        atr = float(hist["rng"].iloc[-20:].mean())
-        prev = hist.iloc[-1]
-        clv = (prev["Close"] - prev["Low"]) / (prev["High"] - prev["Low"]) if prev["High"] > prev["Low"] else 0.5
-        rng_ratio = float(prev["rng"]) / atr if atr else 1
-        c = hist["Close"].astype(float)
-        r5 = (c.iloc[-1] / c.iloc[-6] - 1) * 100
-        lr = np.log(c).diff().dropna()
-        r20z = math.log(c.iloc[-1] / c.iloc[-21]) / (float(lr.iloc[-20:].std()) * math.sqrt(20) or 1)
-        vh = vixc[vixc.index < pd.Timestamp(d)]
-        vix_pct = float((vh.iloc[-250:] < vh.iloc[-1]).mean()) if len(vh) > 50 else None
-        vix_chg = float(vh.iloc[-1] - vh.iloc[-2]) if len(vh) > 2 else None
-        md = month_days[(d.year, d.month)]
-        tf = third_friday(d.year, d.month)
-        cal = {
-            "dzień tygodnia": ["pon", "wt", "śr", "czw", "pt"][d.weekday()],
-            "wygasanie opcji": "dzień OPEX" if d == tf else "tydzień OPEX" if 0 <= (tf - d).days <= 4 else "inny",
-            "miesiąc": "pierwsze 2 dni" if d in md[:2] else "ostatnie 2 dni" if d in md[-2:] else "środek",
-        }
-        rth_prev = S.get((pdy, "nyam")), S.get((pdy, "nypm"))
-        prth = None
-        if rth_prev[0] and rth_prev[1] and rth_prev[0][2] and rth_prev[1][2]:
-            a, b = rth_prev[0][2], rth_prev[1][2]
-            prth = {"h": max(a["h"], b["h"]), "l": min(a["l"], b["l"]), "c": b["c"]}
-        W = windows(d)
-        for j, (sid, _, s, e) in enumerate(W):
-            cur = S.get((d, sid))
-            if not cur or not cur[2]:
-                continue
-            P = S.get((d, SIDS[j - 1])) if j else S.get((pdy, "nypm"))
-            PP = (S.get((d, SIDS[j - 2])) if j >= 2 else S.get((pdy, SIDS[j - 2 + 4])))
-            if not P or not P[2] or not PP or not PP[2]:
-                continue
-            P, PP, X = P[2], PP[2], cur[2]
-            # ── cechy płynności
-            th, tl = P["h"] > PP["h"], P["l"] < PP["l"]
-            if th and tl:
-                sweep = "P wyszła z obu stron"
-            elif th:
-                sweep = "P wybiła high i utrzymała" if P["c"] > PP["h"] else "P zebrała high i wróciła"
-            elif tl:
-                sweep = "P wybiła low i utrzymała" if P["c"] < PP["l"] else "P zebrała low i wróciła"
-            else:
-                sweep = "P w zakresie poprzedniej"
-            p_ret = (P["c"] / P["o"] - 1) * 100
-            p_clv = (P["c"] - P["l"]) / (P["h"] - P["l"]) if P["h"] > P["l"] else 0.5
-            ctx = bars(nq, W[0][2], s)
-            loc_on = None
-            if len(ctx) >= 2 and sid != "asia":
-                h_, l_ = float(ctx["High"].max()), float(ctx["Low"].min())
-                loc_on = (X["o"] - l_) / (h_ - l_) if h_ > l_ else None
-            loc_rth = gap = None
-            if prth and prth["h"] > prth["l"]:
-                loc_rth = (X["o"] - prth["l"]) / (prth["h"] - prth["l"])
-                gap = (X["o"] - prth["c"]) / atr if atr else None
-            on_move = (X["o"] / float(ctx["Open"].iloc[0]) - 1) * 100 / (atr / X["o"] * 100) if len(ctx) and sid != "asia" else None
-            f = {
-                "sweep poprzedniej sesji": sweep,
-                "kierunek poprzedniej sesji": "w górę" if p_ret > 0 else "w dół",
-                "zamknięcie poprzedniej w zakresie": bucket(p_clv, [0.25, 0.75], ["przy low", "środek", "przy high"]),
-                "otwarcie vs zakres nocy": bucket(loc_on, [0.2, 0.8, 1e9], ["dół nocy", "środek nocy", "góra nocy"]),
-                "otwarcie vs wczorajszy RTH": bucket(loc_rth, [0, 0.33, 0.67, 1, 1e9], ["pod RTH", "dolna 1/3", "środek", "górna 1/3", "nad RTH"]),
-                "luka do wczorajszego zamknięcia (ATR)": bucket(gap, [-0.3, -0.1, 0.1, 0.3], ["duża w dół", "mała w dół", "brak", "mała w górę", "duża w górę"]),
-                "ruch od 18:00 do otwarcia (ATR)": bucket(on_move, [-0.4, -0.15, 0.15, 0.4], ["mocno w dół", "w dół", "płasko", "w górę", "mocno w górę"]),
-                "wczorajsze zamknięcie w zakresie dnia": bucket(clv, [0.25, 0.75], ["przy low", "środek", "przy high"]),
-                "wczorajszy zakres vs ATR20": bucket(rng_ratio, [0.7, 1.3], ["kompresja", "normalny", "ekspansja"]),
-                "ostatnie 5 dni": bucket(r5, [-2, 0, 2], ["mocno w dół", "lekko w dół", "lekko w górę", "mocno w górę"]),
-                "trend 20 dni (σ)": bucket(r20z, [-1, 0, 1], ["silny spadek", "słaby spadek", "słaby wzrost", "silny wzrost"]),
-                "VIX (percentyl 1 rok)": bucket(vix_pct, [0.33, 0.67], ["niski", "średni", "wysoki"]),
-                "VIX wczoraj": None if vix_chg is None else ("wzrósł" if vix_chg > 0 else "spadł"),
-                **cal,
-            }
-            num = {"p_ret": p_ret, "p_clv": p_clv, "loc_on": loc_on, "loc_rth": loc_rth, "gap": gap, "on_move": on_move,
-                   "clv": clv, "rng_ratio": rng_ratio, "r5": r5, "r20z": r20z, "vix_pct": vix_pct,
-                   "eng": engine.get((d.isoformat(), sid))}
-            ft = first_touch(bars(nq, s, e), P["h"], P["l"])
-            # oczekiwanie z samej odległości (błądzenie losowe): P(high pierwszy) = (open - low) / (high - low)
-            p0 = (X["o"] - P["l"]) / (P["h"] - P["l"]) if P["h"] > P["l"] else 0.5
-            f["otwarcie w zakresie poprzedniej sesji"] = bucket(p0, [0, 0.33, 0.67, 1, 1e9], ["pod low", "dolna 1/3", "środek", "górna 1/3", "nad high"])
-            rows.append({"d": d.isoformat(), "s": sid, "f": f, "num": num, "up": X["c"] > X["o"],
-                         "ret": (X["c"] / X["o"] - 1) * 100, "first": ft, "p0": min(max(p0, 0.02), 0.98)})
-    return rows
+def build(nq, D, vix, engine):
+    return build_rows(nq, D, vix, engine, windows)
 
 
 # ─────────────────────────── analiza pojedynczych cech ───────────────────────────
@@ -230,30 +88,42 @@ def scan(rows, target):
 
 
 # ─────────────────────────── modele walk-forward ───────────────────────────
-def design(rows, fnames, use_eng):
-    cats = {fn: sorted({r["f"][fn] for r in rows if r["f"].get(fn) is not None}) for fn in fnames}
-    cols = [(fn, c) for fn in fnames for c in cats[fn]]
-    X = np.zeros((len(rows), len(cols) + (1 if use_eng else 0)))
-    for i, r in enumerate(rows):
-        for k, (fn, c) in enumerate(cols):
-            X[i, k] = 1.0 if r["f"].get(fn) == c else 0.0
-        if use_eng:
-            v = r["num"].get("eng")
-            X[i, -1] = 0.0 if v is None else v
-    return X
+CAL_EDGES = [0.0, 0.03, 0.06, 0.1, 1.0]
+
+
+def calib_table(preds, y, sess, ok):
+    out = {}
+    for name in SIDS + ["all"]:
+        m0 = ok & ((sess == name) if name != "all" else True)
+        tab = []
+        for lo, hi in zip(CAL_EDGES[:-1], CAL_EDGES[1:]):
+            m = m0 & (np.abs(preds - 0.5) >= lo) & (np.abs(preds - 0.5) < hi)
+            if m.sum():
+                tab.append([lo, hi, round(float(np.mean((preds[m] > 0.5) == (y[m] > 0.5))), 4), int(m.sum())])
+        out[name] = tab
+    return out
+
+
+def prep(rows, target, fnames, use_eng):
+    rows = [r for r in rows if target == "up" or (r["first"] in ("hi", "lo") and r["p0"] is not None)]
+    y = np.array([float(r["up"]) if target == "up" else float(r["first"] == "hi") for r in rows])
+    sess = np.array([r["s"] for r in rows])
+    cols = design_cols(rows, fnames)
+    extra = []
+    if use_eng:
+        extra.append([0.0 if r["num"].get("eng") is None else r["num"]["eng"] for r in rows])
+    p0 = np.array([r["p0"] if r["p0"] is not None else 0.5 for r in rows])
+    if target == "first":
+        extra.append(np.log(p0 / (1 - p0)))
+    S1, K = design(rows, cols, sess, np.column_stack(extra) if extra else None)
+    return rows, y, sess, cols, S1, K, p0
 
 
 def walk_forward(rows, target, fnames, use_eng, kind):
-    rows = [r for r in rows if target == "up" or r["first"] in ("hi", "lo")]
+    rows, y, sess, cols, S1, K, p0 = prep(rows, target, fnames, use_eng)
     if len(rows) < 300:
         return None
-    y = np.array([float(r["up"]) if target == "up" else float(r["first"] == "hi") for r in rows])
-    sess = np.array([r["s"] for r in rows])
-    X = design(rows, fnames, use_eng)
-    p0 = np.array([r.get("p0", 0.5) for r in rows])
-    if target == "first":
-        X = np.column_stack([X, np.log(p0 / (1 - p0))])
-    S1 = np.column_stack([X] + [(sess == s).astype(float)[:, None] * X for s in SIDS])  # interakcje z sesją
+    X = S1[:, :K]
     dates = np.array([r["d"] for r in rows])
     ud = sorted(set(dates))
     start = int(len(ud) * 0.4)
@@ -266,7 +136,7 @@ def walk_forward(rows, target, fnames, use_eng, kind):
     step = 20
     for k in range(start, len(ud), step):
         tr = dates < ud[k]
-        te = (dates >= ud[k]) & (dates < ud[min(k + step, len(ud) - 1)] if k + step < len(ud) else np.ones(len(dates), bool))
+        te = (dates >= ud[k]) & (dates < ud[k + step] if k + step < len(ud) else np.ones(len(dates), bool))
         if te.sum() == 0:
             continue
         if kind == "logit":
@@ -274,13 +144,12 @@ def walk_forward(rows, target, fnames, use_eng, kind):
             m.fit(S1[tr], y[tr])
             preds[te] = m.predict_proba(S1[te])[:, 1]
         else:
-            m = HistGradientBoostingClassifier(max_depth=3, learning_rate=0.04, max_iter=150, min_samples_leaf=40,
-                                               l2_regularization=1.0, categorical_features=None)
+            m = HistGradientBoostingClassifier(max_depth=3, learning_rate=0.04, max_iter=150, min_samples_leaf=40, l2_regularization=1.0)
             Xs = np.column_stack([X, np.array([SIDS.index(s) for s in sess])])
             m.fit(Xs[tr], y[tr])
             preds[te] = m.predict_proba(Xs[te])[:, 1]
     ok = ~np.isnan(preds)
-    res = {"n_oos": int(ok.sum()), "from": str(ud[start]), "by_threshold": [], "by_session": {}}
+    res = {"n_oos": int(ok.sum()), "from": str(ud[start]), "by_threshold": [], "by_session": {}, "calib": calib_table(preds, y, sess, ok)}
     if target == "first":  # punkt odniesienia: zgadywanie bliższej strony
         res["baseline_hit"] = round(float(np.mean((p0[ok] > 0.5) == (y[ok] > 0.5))), 4)
     for thr in (0.0, 0.03, 0.05, 0.08, 0.1, 0.15):
@@ -297,6 +166,16 @@ def walk_forward(rows, target, fnames, use_eng, kind):
         if m.sum() >= 20:
             res["by_session"][s] = {"n": int(m.sum()), "hit": round(float(np.mean((preds[m] > 0.5) == (y[m] > 0.5))), 4)}
     return res
+
+
+def fit_final(rows, target, fnames):
+    """Model końcowy na całej historii — zapisywany do model.json i używany przez silnik."""
+    from sklearn.linear_model import LogisticRegression
+    rows, y, sess, cols, S1, K, p0 = prep(rows, target, fnames, False)
+    m = LogisticRegression(C=0.05, max_iter=2000)
+    m.fit(S1, y)
+    return {"cols": cols, "coef": [round(float(x), 6) for x in m.coef_[0]], "intercept": round(float(m.intercept_[0]), 6),
+            "p0_col": target == "first", "n": len(rows)}
 
 
 def engine_only(rows):
@@ -327,7 +206,7 @@ def main():
             engine[(x["d"], x["s"])] = sum(x["f"].values())
     except Exception as e:
         print(f"[warn] backtest.json: {e}", file=sys.stderr)
-    rows = build_rows(nq, D, vix, engine)
+    rows = build(nq, D, vix, engine)
     print(f"[info] {len(rows)} sesji, {rows[0]['d']} → {rows[-1]['d']}", file=sys.stderr)
     fnames = list(rows[0]["f"].keys())
     up, cut = scan(rows, "up")
@@ -343,6 +222,15 @@ def main():
                     models[k] = walk_forward(rows, target, fnames, use_eng, kind)
                 except Exception as e:
                     models[k] = {"error": str(e)}
+    model = {"version": 1, "generated": dt.datetime.now(dt.timezone.utc).isoformat(), "from": rows[0]["d"], "to": rows[-1]["d"]}
+    try:
+        for target in ("up", "first"):
+            wf = models.get(f"{target}|logit|same cechy") or {}
+            model["dir" if target == "up" else "first"] = {**fit_final(rows, target, fnames), "calib": wf.get("calib"),
+                                                            "oos": wf.get("by_threshold"), "baseline_hit": wf.get("baseline_hit")}
+        json.dump(model, open(os.path.join(OUT, "model.json"), "w"), ensure_ascii=False)
+    except Exception as e:
+        print(f"[warn] model.json: {e}", file=sys.stderr)
     base_first = {}
     for s in SIDS:
         R = [r for r in rows if r["s"] == s and r["first"] in ("hi", "lo", "none")]
@@ -352,6 +240,7 @@ def main():
                              "none": round(sum(r["first"] == "none" for r in R) / len(R), 3), "n": len(R)}
     rep = {"generated": dt.datetime.now(dt.timezone.utc).isoformat(), "n": len(rows), "from": rows[0]["d"], "to": rows[-1]["d"],
            "test_from": cut, "base_first": base_first, "engine_only": engine_only(rows), "models": models,
+           "model_saved": "dir" in model,
            "edges_up": [x for x in up if x["score"] > 0][:60], "edges_first": [x for x in first if x["score"] > 0][:60],
            "n_tested_up": len(up), "n_tested_first": len(first)}
     json.dump(rep, open(os.path.join(OUT, "research.json"), "w"), ensure_ascii=False, indent=1)
