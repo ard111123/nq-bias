@@ -158,9 +158,11 @@ def fetch_chain():
     try:
         import yfinance as yf
         t = yf.Ticker("QQQ")
-        h = t.history(period="5d")
+        h = t.history(period="2mo")
         spot = float(h["Close"].iloc[-1])
-        rows = []
+        lr = np.log(h["Close"].astype(float)).diff().dropna()
+        iv_fb = max(float(lr.iloc[-20:].std()) * math.sqrt(252) * 1.1, 0.12) if len(lr) > 5 else 0.2
+        rows, n_fb = [], 0
         now = dt.datetime.now(dt.timezone.utc)
         for e in list(t.options)[:2]:
             ed = dt.datetime.strptime(e, "%Y-%m-%d").replace(hour=21, tzinfo=dt.timezone.utc)
@@ -169,8 +171,12 @@ def fetch_chain():
             for typ, df in (("C", oc.calls), ("P", oc.puts)):
                 for _, r in df.iterrows():
                     iv, oi = float(r.get("impliedVolatility") or 0), float(r.get("openInterest") or 0)
-                    if iv > 0.01 and oi > 0:
-                        rows.append((typ, float(r["strike"]), iv, oi, T))
+                    if iv != iv or oi != oi or oi <= 0:  # NaN / brak OI
+                        continue
+                    if iv < 0.03 or iv > 3:  # poza sesją Yahoo zeruje IV → zmienność zrealizowana QQQ
+                        iv, n_fb = iv_fb, n_fb + 1
+                    rows.append((typ, float(r["strike"]), iv, oi, T))
+        print(f"[info] opcje QQQ: {len(rows)} strike'ów, {n_fb} z zastępczą IV {iv_fb:.2f}", file=sys.stderr)
         return {"spot": spot, "rows": rows} if rows else None
     except Exception as e:
         print(f"[warn] opcje: {e}", file=sys.stderr)
@@ -303,7 +309,7 @@ def rates_model(nqD, znD, dxD):
     """OLS: r_NQ = a + b_zn * r_ZN + b_dx * r_DX (dzienne zwroty %, ostatnie 120 dni)."""
     try:
         df = pd.concat([nqD["Close"].pct_change() * 100, znD["Close"].pct_change() * 100,
-                        dxD["Close"].pct_change() * 100], axis=1, keys=["nq", "zn", "dx"]).dropna().iloc[-120:]
+                        dxD["Close"].pct_change() * 100], axis=1, keys=["nq", "zn", "dx"], sort=True).dropna().iloc[-120:]
         if len(df) < 40:
             return None
         X = np.column_stack([np.ones(len(df)), df["zn"].values, df["dx"].values])
