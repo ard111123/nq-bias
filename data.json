@@ -1,0 +1,228 @@
+{
+ "generated_utc": "2026-12-23T04:47:12.076673+00:00",
+ "date": "2026-12-23",
+ "sessions": [
+  {
+   "id": "asia",
+   "name": "Azja",
+   "status": "live",
+   "start": "2026-12-22T18:00:00-05:00",
+   "end": "2026-12-23T00:00:00-05:00",
+   "bias": "bear",
+   "p_up": 0.445,
+   "strength": 1,
+   "vol": "normalna",
+   "note": "wyliczona w trakcie sesji",
+   "realized": -0.667,
+   "why": [
+    {
+     "sc": -0.338,
+     "txt": "Statystyka sesji: gdy NY PM (wczoraj) rosła, Azja rosła w 7/19 dni (37%)",
+     "sub": "łańcuch Markowa na 46 dniach danych 5m · bazowo Azja rośnie w 41% dni",
+     "pin": false,
+     "cls": "n"
+    },
+    {
+     "sc": 0.06,
+     "txt": "VIX 17.4, contango (0.86)",
+     "sub": "spokojny reżim zmienności — lekki dryf w górę typowy dla risk-on",
+     "pin": false,
+     "cls": "p"
+    },
+    {
+     "sc": 0.056,
+     "txt": "Momentum 20 dni: +3.3% (+0.37σ), cena nad EMA50",
+     "sub": "brak wyraźnego trendu dziennego",
+     "pin": false,
+     "cls": "p"
+    }
+   ]
+  },
+  {
+   "id": "lon",
+   "name": "Londyn",
+   "status": "next",
+   "start": "2026-12-23T02:00:00-05:00",
+   "end": "2026-12-23T05:00:00-05:00",
+   "bias": "neu",
+   "p_up": 0.531,
+   "strength": 0,
+   "vol": "normalna",
+   "note": null,
+   "realized": null,
+   "why": [
+    {
+     "sc": 0.079,
+     "txt": "Statystyka sesji: łańcuch z Azja (P wzrostu poprzedniej 15%) → 53% dla Londyn",
+     "sub": "łańcuch Markowa na 47 dniach danych 5m · bazowo Londyn rośnie w 55% dni",
+     "pin": false,
+     "cls": "p"
+    },
+    {
+     "sc": 0.045,
+     "txt": "Momentum 20 dni: +3.3% (+0.37σ), cena nad EMA50",
+     "sub": "brak wyraźnego trendu dziennego",
+     "pin": false,
+     "cls": "p"
+    }
+   ]
+  },
+  {
+   "id": "nyam",
+   "name": "NY AM",
+   "status": "next",
+   "start": "2026-12-23T09:30:00-05:00",
+   "end": "2026-12-23T12:00:00-05:00",
+   "bias": "neu",
+   "p_up": 0.51,
+   "strength": 0,
+   "vol": "wysoka",
+   "note": null,
+   "realized": null,
+   "why": [
+    {
+     "sc": 0,
+     "txt": "Czeka na Core PCE Price Index m/m (14:30 PL)",
+     "sub": "prognoza 0.2%: wyżej → niedźwiedzio, niżej → byczo · nie otwieraj pozycji tuż przed publikacją",
+     "pin": true,
+     "cls": "w"
+    },
+    {
+     "sc": 0,
+     "txt": "Czeka na Final GDP q/q (14:30 PL)",
+     "sub": "prognoza 4.3%: wyżej → byczo, niżej → niedźwiedzio · nie otwieraj pozycji tuż przed publikacją",
+     "pin": true,
+     "cls": "w"
+    },
+    {
+     "sc": 0,
+     "txt": "Czeka na Final GDP Price Index q/q (14:30 PL)",
+     "sub": "prognoza 1.9%: wyżej → byczo, niżej → niedźwiedzio · nie otwieraj pozycji tuż przed publikacją",
+     "pin": true,
+     "cls": "w"
+    },
+    {
+     "sc": 0.045,
+     "txt": "Momentum 20 dni: +3.3% (+0.37σ), cena nad EMA50",
+     "sub": "brak wyraźnego trendu dziennego",
+     "pin": false,
+     "cls": "p"
+    },
+    {
+     "sc": -0.003,
+     "txt": "Statystyka sesji: łańcuch z Londyn (P wzrostu poprzedniej 53%) → 50% dla NY AM",
+     "sub": "łańcuch Markowa na 48 dniach danych 5m · bazowo NY AM rośnie w 50% dni",
+     "pin": false,
+     "cls": "w"
+    }
+   ]
+  },
+  {
+   "id": "nypm",
+   "name": "NY PM",
+   "status": "next",
+   "start": "2026-12-23T13:30:00-05:00",
+   "end": "2026-12-23T16:00:00-05:00",
+   "bias": "neu",
+   "p_up": 0.468,
+   "strength": 0,
+   "vol": "normalna",
+   "note": null,
+   "realized": null,
+   "why": [
+    {
+     "sc": -0.165,
+     "txt": "Statystyka sesji: łańcuch z NY AM (P wzrostu poprzedniej 51%) → 44% dla NY PM",
+     "sub": "łańcuch Markowa na 48 dniach danych 5m · bazowo NY PM rośnie w 44% dni",
+     "pin": false,
+     "cls": "n"
+    },
+    {
+     "sc": 0.037,
+     "txt": "Momentum 20 dni: +3.3% (+0.37σ), cena nad EMA50",
+     "sub": "brak wyraźnego trendu dziennego",
+     "pin": false,
+     "cls": "p"
+    }
+   ]
+  }
+ ],
+ "day": {
+  "bias": "neu",
+  "p_up": 0.492,
+  "drivers": [
+   "Statystyka sesji: gdy NY PM (wczoraj) rosła, Azja rosła w 7/19 dni (37%)",
+   "Statystyka sesji: łańcuch z NY AM (P wzrostu poprzedniej 51%) → 44% dla NY PM",
+   "Statystyka sesji: łańcuch z Azja (P wzrostu poprzedniej 15%) → 53% dla Londyn"
+  ]
+ },
+ "market": {
+  "NQ": 27703.5,
+  "US10Y": 5.011,
+  "US2Y": 4.82,
+  "VIX": 17.35,
+  "ZN od wczoraj": "+0.00%"
+ },
+ "events": [
+  {
+   "title": "Core PCE Price Index m/m",
+   "time_pl": "14:30",
+   "impact": "High",
+   "forecast": "0.2%",
+   "actual": ""
+  },
+  {
+   "title": "Final GDP q/q",
+   "time_pl": "14:30",
+   "impact": "High",
+   "forecast": "4.3%",
+   "actual": ""
+  },
+  {
+   "title": "Final GDP Price Index q/q",
+   "time_pl": "14:30",
+   "impact": "Medium",
+   "forecast": "1.9%",
+   "actual": ""
+  }
+ ],
+ "validation": {
+  "walk_forward": {
+   "asia": {
+    "hit": 0.5555555555555556,
+    "n": 27
+   },
+   "lon": {
+    "hit": 0.4,
+    "n": 20
+   },
+   "nyam": {
+    "hit": 0.3157894736842105,
+    "n": 19
+   },
+   "nypm": {
+    "hit": 0.52,
+    "n": 25
+   }
+  },
+  "live": {
+   "asia": {
+    "hit": null,
+    "n": 0
+   },
+   "lon": {
+    "hit": null,
+    "n": 0
+   },
+   "nyam": {
+    "hit": null,
+    "n": 0
+   },
+   "nypm": {
+    "hit": null,
+    "n": 0
+   }
+  },
+  "rates_model": null
+ }
+}
