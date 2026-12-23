@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-23T08:13:33.930644+00:00",
+ "generated_utc": "2026-12-23T08:15:33.002849+00:00",
  "date": "2026-12-23",
  "sessions": [
   {
@@ -13,7 +13,7 @@
    "strength": 2,
    "vol": "normalna",
    "note": "wyliczona w trakcie sesji",
-   "realized": -0.544,
+   "realized": -0.567,
    "range": {
     "typical": 311,
     "p75": 440,
@@ -102,12 +102,12 @@
    "end": "2026-12-23T05:00:00-05:00",
    "bias": "bull",
    "p_up": 0.581,
-   "strength": 3,
+   "strength": 2,
    "vol": "normalna",
    "note": "prognoza sprzed startu sesji",
-   "realized": 0.505,
+   "realized": 0.516,
    "range": {
-    "typical": 171,
+    "typical": 172,
     "p75": 241,
     "today": 143,
     "scale": 0.83,
@@ -151,15 +151,6 @@
      "cls": "n"
     },
     {
-     "sc": 0.244,
-     "txt": "Statystyka sesji: gdy Azja spadała, Londyn rosła w 16/27 dni (59%)",
-     "sub": "łańcuch Markowa na 47 dniach danych 5m · bazowo Londyn rośnie w 60% dni",
-     "pin": false,
-     "g": "markov",
-     "cls": "p",
-     "ctx": true
-    },
-    {
      "sc": 0.21,
      "txt": "Spready kredytowe (HYG/LQD) +0.38%",
      "sub": "obligacje śmieciowe drożeją względem bezpiecznych — apetyt na ryzyko",
@@ -169,8 +160,17 @@
      "ctx": true
     },
     {
-     "sc": -0.087,
-     "txt": "Dolar (DX) +0.18% od wczoraj",
+     "sc": 0.146,
+     "txt": "Statystyka sesji: gdy Azja spadała, Londyn rosła w 15/27 dni (56%)",
+     "sub": "łańcuch Markowa na 47 dniach danych 5m · bazowo Londyn rośnie w 57% dni",
+     "pin": false,
+     "g": "markov",
+     "cls": "p",
+     "ctx": true
+    },
+    {
+     "sc": -0.094,
+     "txt": "Dolar (DX) +0.19% od wczoraj",
      "sub": "silny dolar zacieśnia warunki finansowe · model: NQ -0.76% na każdy 1% DX (t=-1.5)",
      "pin": false,
      "g": "dollar",
@@ -178,8 +178,17 @@
      "ctx": true
     },
     {
-     "sc": 0.066,
-     "txt": "Ropa (CL) -1.9%",
+     "sc": -0.063,
+     "txt": "Obligacje 10Y (ZN) +0.06% od wczoraj ≈ rentowności -0.9 pb",
+     "sub": "uwaga: ostatnio NQ rośnie razem z rentownościami (rynek gra wzrost gospodarczy, nie stopy), więc ten ruch obciąża NQ · model: NQ -1.68% na każdy 1% ZN (t=-3.2, 120 dni)",
+     "pin": false,
+     "g": "rates",
+     "cls": "n",
+     "ctx": true
+    },
+    {
+     "sc": 0.061,
+     "txt": "Ropa (CL) -1.8%",
      "sub": "tańsza ropa studzi inflację",
      "pin": false,
      "g": "oil",
@@ -212,15 +221,6 @@
      "g": "breadth",
      "cls": "n",
      "ctx": true
-    },
-    {
-     "sc": -0.048,
-     "txt": "Obligacje 10Y (ZN) +0.04% od wczoraj ≈ rentowności -0.7 pb",
-     "sub": "uwaga: ostatnio NQ rośnie razem z rentownościami (rynek gra wzrost gospodarczy, nie stopy), więc ten ruch obciąża NQ · model: NQ -1.68% na każdy 1% ZN (t=-3.2, 120 dni)",
-     "pin": false,
-     "g": "rates",
-     "cls": "n",
-     "ctx": true
     }
    ],
    "model": true,
@@ -232,14 +232,14 @@
     "prev": "Azja",
     "hi": 27936.25,
     "lo": 27585.0,
-    "p_hi": 0.663,
+    "p_hi": 0.629,
     "taken": null,
     "base": 0.8241,
     "partial": false
    },
    "pred": {
     "brk_hi": {
-     "p": 0.112,
+     "p": 0.119,
      "hist": {
       "hit": 0.84,
       "n": 965,
@@ -247,10 +247,10 @@
      },
      "lvl": 27936.25,
      "done": false,
-     "dist": 106,
-     "p_open": 0.075,
+     "dist": 103,
+     "p_open": 0.059,
      "live": true,
-     "min_left": 106
+     "min_left": 104
     },
     "brk_lo": {
      "p": 0.01,
@@ -261,18 +261,18 @@
      },
      "lvl": 27585.0,
      "done": false,
-     "dist": 245,
-     "p_open": 0.504,
+     "dist": 248,
+     "p_open": 0.545,
      "live": true,
-     "min_left": 106
+     "min_left": 104
     },
     "exp": {
-     "p": 0.283,
+     "p": 0.273,
      "hist": {
       "hit": 0.7829,
       "n": 258
      },
-     "typical": 171
+     "typical": 172
     }
    }
   },
@@ -289,9 +289,9 @@
    "note": null,
    "realized": null,
    "range": {
-    "typical": 450,
+    "typical": 452,
     "p75": 566,
-    "today": 431,
+    "today": 434,
     "scale": 0.83
    },
    "why": [
@@ -365,8 +365,8 @@
      "ctx": true
     },
     {
-     "sc": -0.124,
-     "txt": "Dolar (DX) +0.18% od wczoraj",
+     "sc": -0.134,
+     "txt": "Dolar (DX) +0.19% od wczoraj",
      "sub": "silny dolar zacieśnia warunki finansowe · model: NQ -0.76% na każdy 1% DX (t=-1.5)",
      "pin": false,
      "g": "dollar",
@@ -374,8 +374,17 @@
      "ctx": true
     },
     {
-     "sc": 0.094,
-     "txt": "Ropa (CL) -1.9%",
+     "sc": -0.091,
+     "txt": "Obligacje 10Y (ZN) +0.06% od wczoraj ≈ rentowności -0.9 pb",
+     "sub": "uwaga: ostatnio NQ rośnie razem z rentownościami (rynek gra wzrost gospodarczy, nie stopy), więc ten ruch obciąża NQ · model: NQ -1.68% na każdy 1% ZN (t=-3.2, 120 dni)",
+     "pin": false,
+     "g": "rates",
+     "cls": "n",
+     "ctx": true
+    },
+    {
+     "sc": 0.088,
+     "txt": "Ropa (CL) -1.8%",
      "sub": "tańsza ropa studzi inflację",
      "pin": false,
      "g": "oil",
@@ -383,21 +392,12 @@
      "ctx": true
     },
     {
-     "sc": -0.085,
-     "txt": "COT (CFTC, 2026-12-16): pozycje dużych graczy na NQ",
-     "sub": "fundusze lewarowane mocno na longu (+1.8σ) — paliwo na ruch w drugą stronę · asset managerowie redukują longi (-5.4 pp OI w 4 tyg.)",
+     "sc": 0.087,
+     "txt": "Statystyka sesji: łańcuch z Londyn (P wzrostu poprzedniej 92%) → 53% dla NY AM",
+     "sub": "łańcuch Markowa na 47 dniach danych 5m · bazowo NY AM rośnie w 51% dni",
      "pin": false,
-     "g": "sent",
-     "cls": "n",
-     "ctx": true
-    },
-    {
-     "sc": -0.068,
-     "txt": "Obligacje 10Y (ZN) +0.04% od wczoraj ≈ rentowności -0.7 pb",
-     "sub": "uwaga: ostatnio NQ rośnie razem z rentownościami (rynek gra wzrost gospodarczy, nie stopy), więc ten ruch obciąża NQ · model: NQ -1.68% na każdy 1% ZN (t=-3.2, 120 dni)",
-     "pin": false,
-     "g": "rates",
-     "cls": "n",
+     "g": "markov",
+     "cls": "p",
      "ctx": true
     }
    ],
@@ -410,7 +410,7 @@
     "prev": "Londyn",
     "hi": 27875.25,
     "lo": 27687.5,
-    "p_hi": 0.786,
+    "p_hi": 0.798,
     "taken": null,
     "base": 0.8241,
     "partial": true
@@ -424,7 +424,7 @@
      },
      "lvl": 27875.25,
      "done": false,
-     "dist": 45
+     "dist": 42
     },
     "brk_lo": {
      "p": 0.393,
@@ -434,7 +434,7 @@
      },
      "lvl": 27687.5,
      "done": false,
-     "dist": 142
+     "dist": 146
     },
     "exp": {
      "p": 0.449,
@@ -442,7 +442,7 @@
       "hit": 0.4839,
       "n": 31
      },
-     "typical": 450
+     "typical": 452
     },
     "gap": {
      "p": 0.874,
@@ -452,8 +452,8 @@
      },
      "lvl": 27822.75,
      "done": false,
-     "dist": 7,
-     "atr": 0.01,
+     "dist": 10,
+     "atr": 0.02,
      "pre": true
     }
    }
@@ -532,8 +532,8 @@
      "ctx": true
     },
     {
-     "sc": -0.099,
-     "txt": "Dolar (DX) +0.18% od wczoraj",
+     "sc": -0.108,
+     "txt": "Dolar (DX) +0.19% od wczoraj",
      "sub": "silny dolar zacieśnia warunki finansowe · model: NQ -0.76% na każdy 1% DX (t=-1.5)",
      "pin": false,
      "g": "dollar",
@@ -541,8 +541,17 @@
      "ctx": true
     },
     {
-     "sc": 0.075,
-     "txt": "Ropa (CL) -1.9%",
+     "sc": -0.072,
+     "txt": "Obligacje 10Y (ZN) +0.06% od wczoraj ≈ rentowności -0.9 pb",
+     "sub": "uwaga: ostatnio NQ rośnie razem z rentownościami (rynek gra wzrost gospodarczy, nie stopy), więc ten ruch obciąża NQ · model: NQ -1.68% na każdy 1% ZN (t=-3.2, 120 dni)",
+     "pin": false,
+     "g": "rates",
+     "cls": "n",
+     "ctx": true
+    },
+    {
+     "sc": 0.07,
+     "txt": "Ropa (CL) -1.8%",
      "sub": "tańsza ropa studzi inflację",
      "pin": false,
      "g": "oil",
@@ -555,15 +564,6 @@
      "sub": "fundusze lewarowane mocno na longu (+1.8σ) — paliwo na ruch w drugą stronę · asset managerowie redukują longi (-5.4 pp OI w 4 tyg.)",
      "pin": false,
      "g": "sent",
-     "cls": "n",
-     "ctx": true
-    },
-    {
-     "sc": -0.054,
-     "txt": "Obligacje 10Y (ZN) +0.04% od wczoraj ≈ rentowności -0.7 pb",
-     "sub": "uwaga: ostatnio NQ rośnie razem z rentownościami (rynek gra wzrost gospodarczy, nie stopy), więc ten ruch obciąża NQ · model: NQ -1.68% na każdy 1% ZN (t=-3.2, 120 dni)",
-     "pin": false,
-     "g": "rates",
      "cls": "n",
      "ctx": true
     },
@@ -612,19 +612,26 @@
    "Luka do wczorajszego zamknięcia (ATR): mała w dół",
    "Ostatnie 5 dni: mocno w górę"
   ],
-  "har": null,
+  "har": {
+   "pts": 550,
+   "pct": 1.98,
+   "typ_pts": 374,
+   "big": true,
+   "acc": 0.777,
+   "r2": 0.592
+  },
   "opex": false,
   "vix_ts": 0.855
  },
  "market": {
-  "NQ": 27830.0,
+  "NQ": 27833.0,
   "US10Y": 5.01,
   "US2Y": 4.82,
   "VIX": 17.0,
   "Stopa Fed (ZQ)": "4.35%",
-  "ZN od wczoraj": "+0.04%",
-  "DX od wczoraj": "+0.18%",
-  "Ropa": "-1.9%",
+  "ZN od wczoraj": "+0.06%",
+  "DX od wczoraj": "+0.19%",
+  "Ropa": "-1.8%",
   "HYG/LQD": "+0.38%",
   "Fear&Greed": "44"
  },
@@ -633,7 +640,7 @@
    "name": "Open tygodnia",
    "price": 28195.0,
    "kind": "ref",
-   "dist": 365.0,
+   "dist": 362.0,
    "side": "nad ceną",
    "with_bias": true
   },
@@ -641,7 +648,7 @@
    "name": "High nocy (ON)",
    "price": 27936.25,
    "kind": "liq",
-   "dist": 106.25,
+   "dist": 103.25,
    "side": "nad ceną",
    "with_bias": true
   },
@@ -649,7 +656,7 @@
    "name": "High Azja",
    "price": 27936.25,
    "kind": "liq",
-   "dist": 106.25,
+   "dist": 103.25,
    "side": "nad ceną",
    "with_bias": true
   },
@@ -657,13 +664,13 @@
    "name": "High wczoraj (RTH)",
    "price": 27861.5,
    "kind": "liq",
-   "dist": 31.5,
+   "dist": 28.5,
    "side": "nad ceną",
    "with_bias": true
   },
   {
    "name": "Call wall (gamma)",
-   "price": 27835.75,
+   "price": 27838.75,
    "kind": "gex",
    "dist": 5.75,
    "side": "nad ceną",
@@ -673,13 +680,13 @@
    "name": "Zamknięcie wczoraj 16:00",
    "price": 27822.75,
    "kind": "ref",
-   "dist": -7.25,
+   "dist": -10.25,
    "side": "pod ceną",
    "with_bias": false
   },
   {
    "name": "Gamma flip",
-   "price": 27801.0,
+   "price": 27804.0,
    "kind": "gex",
    "dist": -29.0,
    "side": "pod ceną",
@@ -689,13 +696,13 @@
    "name": "POC wczoraj",
    "price": 27757.5,
    "kind": "vol",
-   "dist": -72.5,
+   "dist": -75.5,
    "side": "pod ceną",
    "with_bias": false
   },
   {
    "name": "Put wall (gamma)",
-   "price": 27752.75,
+   "price": 27755.75,
    "kind": "gex",
    "dist": -77.25,
    "side": "pod ceną",
@@ -705,7 +712,7 @@
    "name": "Low nocy (ON)",
    "price": 27585.0,
    "kind": "liq",
-   "dist": -245.0,
+   "dist": -248.0,
    "side": "pod ceną",
    "with_bias": false
   },
@@ -713,7 +720,7 @@
    "name": "Low Azja",
    "price": 27585.0,
    "kind": "liq",
-   "dist": -245.0,
+   "dist": -248.0,
    "side": "pod ceną",
    "with_bias": false
   },
@@ -721,7 +728,7 @@
    "name": "Low wczoraj (RTH)",
    "price": 27577.75,
    "kind": "liq",
-   "dist": -252.25,
+   "dist": -255.25,
    "side": "pod ceną",
    "with_bias": false
   }
@@ -931,12 +938,12 @@
     "n": 27
    },
    "lon": {
-    "hit": 0.4583333333333333,
-    "n": 24
+    "hit": 0.38095238095238093,
+    "n": 21
    },
    "nyam": {
-    "hit": 0.2777777777777778,
-    "n": 18
+    "hit": 0.2631578947368421,
+    "n": 19
    },
    "nypm": {
     "hit": 0.5185185185185185,
@@ -962,12 +969,12 @@
    }
   },
   "rates_model": {
-   "b_zn": -1.6788197284085176,
-   "b_dx": -0.7578742187383831,
-   "t_zn": -3.200626539036161,
-   "t_dx": -1.4664609250088385,
-   "r2": 0.08154679444730051,
-   "sd": 1.7483101926360403,
+   "b_zn": -1.6780580848365092,
+   "b_dx": -0.7568967388499932,
+   "t_zn": -3.1995148778849565,
+   "t_dx": -1.464868688256239,
+   "r2": 0.08149281576155665,
+   "sd": 1.7483146116604513,
    "n": 120
   }
  },
