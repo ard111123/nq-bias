@@ -420,13 +420,17 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
                 y_bp = -zn_now / 6.5 * 100  # ZN: ~6.5 lat duration → przybliżona zmiana rentowności
                 add(clip(1.6 * exp_zn / RM["sd"], -1.2, 1.2) * wk * conf,
                     f"Obligacje 10Y (ZN) {pct(zn_now)} od wczoraj ≈ rentowności {'+' if y_bp > 0 else ''}{y_bp:.1f} pb",
-                    f"{'wyższe rentowności = droższy kapitał = presja na wyceny tech' if y_bp > 0 else 'niższe rentowności = tańszy kapitał = wsparcie dla tech'} · "
+                    (f"{'wyższe rentowności = droższy kapitał = presja na wyceny tech' if y_bp > 0 else 'niższe rentowności = tańszy kapitał = wsparcie dla tech'} · "
+                     if RM["b_zn"] > 0 else
+                     f"uwaga: ostatnio NQ rośnie razem z rentownościami (rynek gra wzrost gospodarczy, nie stopy), więc ten ruch {'wspiera' if exp_zn > 0 else 'obciąża'} NQ · ") +
                     f"model: NQ {RM['b_zn']:+.2f}% na każdy 1% ZN (t={RM['t_zn']:.1f}, {RM['n']} dni)")
             if dx_now is not None:
                 exp_dx = RM["b_dx"] * dx_now
                 add(clip(1.6 * exp_dx / RM["sd"], -0.8, 0.8) * wk * conf,
                     f"Dolar (DX) {pct(dx_now)} od wczoraj",
-                    f"{'silny dolar zacieśnia warunki finansowe' if dx_now > 0 else 'słabszy dolar luzuje warunki finansowe'} · "
+                    (f"{'silny dolar zacieśnia warunki finansowe' if dx_now > 0 else 'słabszy dolar luzuje warunki finansowe'} · "
+                     if RM["b_dx"] < 0 else
+                     f"uwaga: ostatnio NQ i dolar rosną razem, więc ten ruch {'wspiera' if exp_dx > 0 else 'obciąża'} NQ · ") +
                     f"model: NQ {RM['b_dx']:+.2f}% na każdy 1% DX (t={RM['t_dx']:.1f})")
 
         # 4b) KRZYWA RENTOWNOŚCI
