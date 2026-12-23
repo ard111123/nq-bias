@@ -166,6 +166,7 @@ def fetch_all() -> dict:
         "chain": fetch_chain(),
         "cot": fetch_cot(),
         "fng": fetch_fng(),
+        "dix": fetch_dix(),
         "earn": fetch_earnings(),
     }
 
@@ -214,6 +215,34 @@ def fetch_cot():
     except Exception as e:
         print(f"[warn] COT: {e}", file=sys.stderr)
         return None
+
+
+def fetch_dix():
+    """GEX/DIX (SqueezeMetrics, darmowe CSV; wartość z dnia t znana po sesji t)."""
+    try:
+        d = pd.read_csv("https://squeezemetrics.com/monitor/static/DIX.csv")
+        d["date"] = pd.to_datetime(d["date"])
+        return d.dropna(subset=["gex"]).set_index("date")
+    except Exception as e:
+        print(f"[warn] DIX/GEX: {e}", file=sys.stderr)
+        return pd.DataFrame()
+
+
+def gex_signal(dix: pd.DataFrame, d: dt.date):
+    """research5 (PASS): GEX z ostatniej sesji < 20. centyla roku → duży zasięg NY (80%, n=124);
+    > 80. centyla → mały zasięg NY (64%, n=143). Kierunku NIE przewiduje."""
+    if dix is None or dix.empty:
+        return None
+    x = dix[dix.index < pd.Timestamp(d)]["gex"].iloc[-252:]
+    if len(x) < 200:
+        return None
+    pct = float((x < x.iloc[-1]).mean())
+    out = {"gex": round(float(x.iloc[-1]) / 1e9, 2), "pct": round(pct, 2), "asof": str(x.index[-1].date())}
+    if pct < 0.2:
+        out.update({"big": True, "p": 0.80, "n": 124, "p_am": 0.74})
+    elif pct > 0.8:
+        out.update({"big": False, "p": 0.64, "n": 143, "p_am": 0.63})
+    return out
 
 
 def fetch_fng():
@@ -1703,6 +1732,10 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
         print(f"[warn] har: {ex}", file=sys.stderr); HAR = None
     LB_DAY, GAPT = None, None
     try:
+        GEXS = gex_signal(data.get("dix"), d)
+    except Exception as ex:
+        print(f"[warn] gex: {ex}", file=sys.stderr); GEXS = None
+    try:
         t9, t16 = dt.datetime(d.year, d.month, d.day, 9, 0, tzinfo=NY), dt.datetime(d.year, d.month, d.day, 16, 0, tzinfo=NY)
         if LIVE_BIAS and LBARS is not None and LP.get("live") and t9 <= now < t16:
             lvv = {k_: v_ for k_, v_ in LLV.items() if not k_.startswith("_")}
@@ -1768,7 +1801,7 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
         "date": d.isoformat(),
         "sessions": sessions,
         "day": {"bias": day_bias, "p_up": round(day_p, 3), "drivers": drivers, "har": HAR, "opex": OPEX, "vix_ts": None if VTS is None else round(VTS, 3),
-                "live_bias": LB_DAY, "gap_test": GAPT},
+                "live_bias": LB_DAY, "gap_test": GAPT, "gex": GEXS},
         "market": market,
         "levels": lv,
         "gamma": None if not GX else {"positive": GX["positive"], "qqq": GX["qqq"]},
