@@ -44,9 +44,14 @@ def load():
 
 def build(nq, D, vix, engine):
     rows = build_rows(nq, D, vix, engine, windows, aux=AUX)
-    med = {s: float(np.median([r["rng_atr"] for r in rows if r["s"] == s and r.get("rng_atr") is not None])) for s in SIDS}
-    for r in rows:
-        r["exp"] = None if r.get("rng_atr") is None else r["rng_atr"] > med[r["s"]]
+    # AUDIT FIX: próg „dużego zasięgu” = mediana z PRZESZŁYCH sesji (było: mediana całej próbki → przyszłe dane w etykiecie)
+    past = {s: [] for s in SIDS}
+    for r in sorted(rows, key=lambda x: x["d"]):
+        v = r.get("rng_atr")
+        hist = past[r["s"]]
+        r["exp"] = None if v is None or len(hist) < 30 else v > float(np.median(hist[-250:]))
+        if v is not None:
+            hist.append(v)
     return rows
 
 
@@ -114,7 +119,9 @@ def calib_table(preds, y, sess, ok):
         for lo, hi in zip(CAL_EDGES[:-1], CAL_EDGES[1:]):
             m = m0 & (np.abs(preds - 0.5) >= lo) & (np.abs(preds - 0.5) < hi)
             if m.sum():
-                tab.append([lo, hi, round(float(np.mean((preds[m] > 0.5) == (y[m] > 0.5))), 4), int(m.sum())])
+                yb = float(np.mean(y[m]))
+                # AUDIT FIX: 5. pole = baza (trafność „zawsze częstsza odpowiedź” w tym przedziale) — bez niej trafność 55% nic nie mówi
+                tab.append([lo, hi, round(float(np.mean((preds[m] > 0.5) == (y[m] > 0.5))), 4), int(m.sum()), round(max(yb, 1 - yb), 4)])
         out[name] = tab
     return out
 
@@ -169,6 +176,15 @@ def walk_forward(rows, target, fnames, use_eng, kind):
             preds[te] = m.predict_proba(Xs[te])[:, 1]
     ok = ~np.isnan(preds)
     res = {"n_oos": int(ok.sum()), "from": str(ud[start]), "by_threshold": [], "by_session": {}, "calib": calib_table(preds, y, sess, ok)}
+    # AUDIT FIX: kalibracja Platta na prognozach poza próbką → silnik pokazuje skalibrowane P zamiast surowego wyjścia modelu
+    try:
+        z_ = np.log(np.clip(preds[ok], 1e-4, 1 - 1e-4) / (1 - np.clip(preds[ok], 1e-4, 1 - 1e-4)))
+        pl = LogisticRegression(C=1.0).fit(z_[:, None], y[ok])
+        res["platt"] = [round(float(pl.coef_[0][0]), 4), round(float(pl.intercept_[0]), 4)]
+        res["brier"] = round(float(np.mean((preds[ok] - y[ok]) ** 2)), 4)
+        res["brier_base"] = round(float(np.mean((np.mean(y[ok]) - y[ok]) ** 2)), 4)
+    except Exception:
+        pass
     if target == "first":  # punkt odniesienia: zgadywanie bliższej strony
         res["baseline_hit"] = round(float(np.mean((p0[ok] > 0.5) == (y[ok] > 0.5))), 4)
     else:  # punkt odniesienia: zawsze częstsza odpowiedź (z danych nauki)
@@ -259,7 +275,12 @@ def main():
         for target in TARGETS:
             wf = models.get(f"{target}|logit|same cechy") or {}
             model[{"up": "dir"}.get(target, target)] = {**fit_final(rows, target, fnames), "calib": wf.get("calib"),
-                                                            "oos": wf.get("by_threshold"), "baseline_hit": wf.get("baseline_hit")}
+                                                            "oos": wf.get("by_threshold"), "baseline_hit": wf.get("baseline_hit"),
+                                                            "platt": wf.get("platt"), "brier": wf.get("brier"), "brier_base": wf.get("brier_base"),
+                                                            "by_session": wf.get("by_session"),
+                                                            # AUDIT FIX: znacznik, czy model w ogóle bije bazę poza próbką
+                                                            "beats_base": bool(wf.get("brier") is not None and wf.get("brier_base") is not None
+                                                                               and wf["brier"] < wf["brier_base"] - 0.002)}
         json.dump(model, open(os.path.join(OUT, "model.json"), "w"), ensure_ascii=False)
     except Exception as e:
         print(f"[warn] model.json: {e}", file=sys.stderr)

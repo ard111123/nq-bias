@@ -31,6 +31,10 @@ def add(group, name, hit, base=None, extra=None, mean=None):
     hit.sort(key=lambda x: x[0])
     v = np.array([x[1] for x in hit], float)
     h1, h2 = v[: n // 2], v[n // 2:]
+    # AUDIT FIX: próbki z kolejnych dni bywają skorelowane (np. epizody VIX>VIX3M) → z liczone na efektywnym n
+    rho = float(pd.Series(v).autocorr(1)) if n > 10 and np.std(v) > 0 else 0.0
+    rho = 0.0 if math.isnan(rho) else max(0.0, rho)
+    infl = math.sqrt((1 + rho) / (1 - rho)) if rho < 0.95 else 10.0
     if mean:
         z, z1, z2 = zm(v), zm(h1), zm(h2)
         res = {"mean": round(float(v.mean()), 4), "m1": round(float(h1.mean()), 4), "m2": round(float(h2.mean()), 4)}
@@ -38,8 +42,10 @@ def add(group, name, hit, base=None, extra=None, mean=None):
         p0 = 0.5 if base is None else base
         z, z1, z2 = zp(v.sum(), n, p0), zp(h1.sum(), len(h1), p0), zp(h2.sum(), len(h2), p0)
         res = {"hit": round(float(v.mean()), 4), "h1": round(float(h1.mean()), 4), "h2": round(float(h2.mean()), 4), "base": round(p0, 4)}
+    z, z1, z2 = z / infl, z1 / infl, z2 / infl
     ok = abs(z) >= 3 and np.sign(z1) == np.sign(z2) == np.sign(z) and min(abs(z1), abs(z2)) >= 1.5
-    row = {"g": group, "name": name, "n": n, "z": round(z, 2), "z1": round(z1, 2), "z2": round(z2, 2), "pass": bool(ok),
+    row = {"g": group, "name": name, "n": n, "n_eff": round(n / infl ** 2), "rho1": round(rho, 3),
+           "z": round(z, 2), "z1": round(z1, 2), "z2": round(z2, 2), "pass": bool(ok),
            "from": str(hit[0][0])[:10], "to": str(hit[-1][0])[:10], **res}
     if extra: row.update(extra)
     R.append(row)
@@ -116,9 +122,13 @@ def part_a():
         err = te["y"].values - p
         r2 = 1 - (err ** 2).sum() / ((te["y"].values - tr["y"].mean()) ** 2).sum()
         med = tr["y"].median()
-        acc = float(((p > med) == (te["y"].values > med)).mean())
+        acc_fixed = float(((p > med) == (te["y"].values > med)).mean())
+        # AUDIT FIX: na żywo „duży/mały” = vs mediana z ostatnich 250 dni, więc trafność liczymy tak samo
+        mroll = df["y"].rolling(250, min_periods=120).median().shift(1).iloc[k:].values
+        okm = ~np.isnan(mroll)
+        acc = float(((p[okm] > mroll[okm]) == (te["y"].values[okm] > mroll[okm])).mean())
         R.append({"g": "zasięg", "name": f"prognoza zasięgu dnia: {nm}", "n": len(te), "r2": round(float(r2), 3), "acc_big": round(acc, 3),
-                  "mae_pct": round(float(np.abs(err).mean() * 100), 3), "coef": [round(float(x), 4) for x in b], "cols": cols, "pass": False,
+                  "mae_pct": round(float(np.abs(err).mean() * 100), 3), "acc_big_fixed_median": round(acc_fixed, 3), "coef": [round(float(x), 4) for x in b], "cols": cols, "pass": False,
                   "from": str(te.index[0])[:10], "to": str(te.index[-1])[:10]})
 
 
@@ -129,7 +139,9 @@ def part_b():
         return
     h = h.tz_convert(NY) if h.index.tz is not None else h.tz_localize("UTC").tz_convert(NY)
     h = h[~h.index.duplicated()]
-    days = sorted(set(h.index.date))
+    # AUDIT FIX: tylko dni robocze — wcześniej dla poniedziałku „wczoraj” = niedziela (brak 16:00) → poniedziałki
+    # wypadały z całej części B (2 z ~470 dni w research2_days.csv), a to właśnie dni z największymi lukami weekendowymi
+    days = sorted(d_ for d_ in set(h.index.date) if d_.weekday() < 5)
     vix = dl("^VIX", "3y", "1d"); vx3 = dl("^VIX3M", "3y", "1d")
     rows = []
     for i in range(1, len(days)):
@@ -214,9 +226,10 @@ def part_b():
         rng = (X["hi"] - X["lo"]) / X["pc"]
         med = rng.rolling(60, min_periods=20).median().shift(1)
         bw = prev_ts > 1.0
-        add("VIX", "VIX > VIX3M (strach) wczoraj → dzisiejszy zasięg NY powyżej mediany", list(zip(X["d"][bw & med.notna()], (rng > med)[bw & med.notna()].astype(float))))
+        base_big = float((rng > med)[med.notna()].mean())  # AUDIT FIX: baza empiryczna (≈0.49), nie 0.5
+        add("VIX", "VIX > VIX3M (strach) wczoraj → dzisiejszy zasięg NY powyżej mediany", list(zip(X["d"][bw & med.notna()], (rng > med)[bw & med.notna()].astype(float))), base_big)
         ct = prev_ts < 0.85
-        add("VIX", "VIX/VIX3M < 0.85 (spokój) wczoraj → zasięg NY poniżej mediany", list(zip(X["d"][ct & med.notna()], (rng <= med)[ct & med.notna()].astype(float))))
+        add("VIX", "VIX/VIX3M < 0.85 (spokój) wczoraj → zasięg NY poniżej mediany", list(zip(X["d"][ct & med.notna()], (rng <= med)[ct & med.notna()].astype(float))), 1 - base_big)
         add("VIX", "VIX > VIX3M wczoraj → NY rośnie (10→16)", list(zip(X["d"][bw], (X["p16"] > X["p10"])[bw].astype(float))))
     # B6 pierwsza godzina NY: zasięg 9:30–10:30 duży → dzień trendowy?
     if X["p930"].notna().any():
@@ -234,7 +247,17 @@ def main():
         except Exception as e:
             import traceback; traceback.print_exc()
             R.append({"g": "błąd", "name": f.__name__, "note": str(e), "pass": False, "n": 0})
-    out = {"generated_utc": dt.datetime.utcnow().isoformat(timespec="seconds"), "results": R}
+    # AUDIT FIX: korekta Holma na całą rodzinę testów (~35) — „pass” wymaga też przejścia Holma przy alfa 0.05
+    from statistics import NormalDist
+    T = sorted([r for r in R if r.get("z") is not None], key=lambda r: abs(r["z"]), reverse=True)
+    m = len(T); alive = True
+    for i, r in enumerate(T):
+        pv = 2 * (1 - NormalDist().cdf(abs(r["z"])))
+        r["p"] = float(f"{pv:.3g}")
+        alive = alive and pv < 0.05 / (m - i)
+        r["holm"] = bool(alive)
+        r["pass"] = bool(r["pass"] and alive)
+    out = {"generated_utc": dt.datetime.utcnow().isoformat(timespec="seconds"), "n_tests": m, "results": R}
     json.dump(out, open(os.path.join(OUT, "research2.json"), "w"), ensure_ascii=False, indent=1)
     L = ["# Badanie edge v2 — hipotezy z literatury", "", f"_{out['generated_utc']} UTC_ · zaliczona = |z|≥3 i ten sam kierunek z |z|≥1.5 w obu połowach historii", ""]
     g0 = None

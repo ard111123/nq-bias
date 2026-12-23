@@ -18,6 +18,18 @@ def third_friday(y, m):
     return d
 
 
+def to_research_bars(nq5):
+    """AUDIT FIX (train/serve parity): research.py uczy model na świecach 1h z Yahoo, wyrównanych do pełnej godziny
+    (świeca 9:00 obejmuje 9:00–10:00). W tym układzie NY AM = 10:00–12:00, NY PM = 14:00–16:00.
+    Na żywo trzeba liczyć cechy MODELU na tych samych świecach, inaczej model dostaje inne wejście niż przy nauce."""
+    if nq5 is None or len(nq5) == 0:
+        return nq5
+    agg = {"Open": "first", "High": "max", "Low": "min", "Close": "last"}
+    if "Volume" in nq5.columns:
+        agg["Volume"] = "sum"
+    return nq5.resample("1h", label="left", closed="left").agg(agg).dropna(subset=["Close"])
+
+
 def bars(nq, s, e):
     ix = nq.index
     return nq.iloc[ix.searchsorted(s):ix.searchsorted(e)]
@@ -72,7 +84,7 @@ def build_rows(nq, D, vix, engine, windows, only=None, now=None, aux=None):
             S[(d, sid)] = (s, e, ohlc(bars(nq, s, e)))
     Dc = D.copy()
     Dc["rng"] = Dc["High"] - Dc["Low"]
-    vixc = vix["Close"].astype(float) if not vix.empty else pd.Series(dtype=float)
+    vixc = vix["Close"].astype(float) if not vix.empty else pd.Series(dtype=float, index=pd.DatetimeIndex([]))  # AUDIT FIX: pusty VIX wywracał cały model
     rows = []
     for i, d in enumerate(days):
         if i == 0 or (only is not None and d != only):
@@ -179,6 +191,8 @@ def build_rows(nq, D, vix, engine, windows, only=None, now=None, aux=None):
                    "inside": bool(P and P["l"] < X["o"] < P["h"]),
                    "p0": None if p0 is None else min(max(p0, 0.02), 0.98), "P": P}
             if now is None:
+                if e > nq.index[-1]:  # AUDIT FIX: sesja jeszcze trwa → etykieta (up/brk/first) byłaby z niepełnych danych
+                    continue
                 inside = P["l"] < X["o"] < P["h"]
                 row.update({"up": X["c"] > X["o"], "ret": (X["c"] / X["o"] - 1) * 100, "pts": X["c"] - X["o"],
                             "rng_atr": (X["h"] - X["l"]) / atr if atr else None,
@@ -228,13 +242,29 @@ def apply_model(m, row):
     return 1 / (1 + math.exp(-z)), sorted(contrib, key=lambda x: -abs(x[2]))
 
 
-def calib_lookup(cal, sid, p):
-    """Historyczna trafność (poza próbką) dla podobnej pewności w tej sesji."""
+def wilson(hit, n, z=1.96):
+    if not n:
+        return None, None
+    c = hit
+    d = 1 + z * z / n
+    m = (c + z * z / (2 * n)) / d
+    h = z * math.sqrt(c * (1 - c) / n + z * z / (4 * n * n)) / d
+    return round(m - h, 3), round(m + h, 3)
+
+
+def calib_lookup(cal, sid, p, min_n=60):
+    """Historyczna trafność (poza próbką) dla podobnej pewności w tej sesji.
+    AUDIT FIX: min. 60 przypadków (było 25), zwraca też 95% przedział (Wilson) i bazę (zawsze częstsza odpowiedź),
+    żeby strona nie pokazywała szumu jako „trafności”."""
     if not cal:
         return None
     conf = abs(p - 0.5)
     for tab in (cal.get(sid), cal.get("all")):
-        for lo, hi, hit, n in tab or []:
-            if lo <= conf < hi and n >= 25:
-                return {"hit": hit, "n": n}
+        for row in tab or []:
+            lo, hi, hit, n = row[:4]
+            base = row[4] if len(row) > 4 else None
+            if lo <= conf < hi and n >= min_n:
+                ci_lo, ci_hi = wilson(hit, n)
+                return {"hit": hit, "n": n, "lo": ci_lo, "hi": ci_hi, "base": base,
+                        "edge": bool(base is not None and ci_lo is not None and ci_lo > base)}
     return None

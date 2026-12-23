@@ -35,7 +35,7 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import pandas as pd
 
-from features import build_rows as feat_rows, apply_model, calib_lookup
+from features import build_rows as feat_rows, apply_model, calib_lookup, to_research_bars
 
 NY = ZoneInfo("America/New_York")
 PL = ZoneInfo("Europe/Warsaw")
@@ -926,6 +926,8 @@ def run_backtest(bt: dict, data: dict) -> dict | None:
 
 # ═══════════════════════════ GŁÓWNY SILNIK ═══════════════════════════
 # ───────────── EDGE v2 (research2.py): tylko hipotezy, które przeszły test ─────────────
+# (górna granica p, częstość dojścia, n checkpointów) — audit/scripts/calib8b.py na data/nq5m.csv (2026-10-15 → 2026-12-23)
+L8B = [(0.1, 0.035, 481), (0.25, 0.119, 101), (0.4, 0.359, 78), (0.6, 0.618, 68), (0.75, 0.727, 22), (1.01, None, 2)]
 R2_DEFAULT = {"opex": (0.455, 0.547, 435), "vix_bw": (0.778, 45), "vix_ct": (0.669, 121),
               "gap": [(0.15, 0.874, 143), (0.4, 0.622, 135), (99, 0.341, 182)],
               "har": {"coef": None, "acc": 0.777, "r2": 0.592}}
@@ -985,7 +987,7 @@ def har_forecast(data: dict, d: dt.date, P: dict, px):
 
 def gap_pred(nq5: pd.DataFrame, d: dt.date, now: dt.datetime, status: str, P: dict):
     """Szansa domknięcia luki do wczorajszego zamknięcia 16:00 w trakcie NY (do 16:00)."""
-    if nq5.empty or status == "done":
+    if nq5.empty or status == "done" or now >= dt.datetime(d.year, d.month, d.day, 16, 0, tzinfo=NY):
         return None
     pd_ = prev_trading_day(d)
     pc_x = seg(nq5, dt.datetime(pd_.year, pd_.month, pd_.day, 15, 0, tzinfo=NY), dt.datetime(pd_.year, pd_.month, pd_.day, 16, 0, tzinfo=NY))
@@ -1013,11 +1015,22 @@ def gap_pred(nq5: pd.DataFrame, d: dt.date, now: dt.datetime, status: str, P: di
     atr = float(np.mean(rngs))
     r = abs(op - pc) / atr
     th, p, n = next(g for g in P["gap"] if r < g[0])
+    hist = {"hit": round(max(p, 1 - p), 3), "n": n}
     done = False
+    end_t = dt.datetime(d.year, d.month, d.day, 16, 0, tzinfo=NY)
     if status == "live":
         z = seg(nq5, o_t, now + dt.timedelta(minutes=1))
         done = bool(len(z) and ((op > pc and float(z["Low"].min()) <= pc) or (op < pc and float(z["High"].max()) >= pc)))
-    return {"p": round(p, 3), "hist": {"hit": round(max(p, 1 - p), 3), "n": n}, "lvl": round(pc * 4) / 4, "done": done,
+        if not done and now > o_t + dt.timedelta(minutes=15):
+            # AUDIT FIX: statyczna częstość z research2 dotyczy chwili otwarcia. Gdy luka nie domknęła się do 10:00,
+            # w archiwum 5m domyka się już tylko ~22% (n=27), do 10:30 ~19%. Liczymy szansę z ceny teraz i czasu do 16:00.
+            px = float(nq5["Close"].iloc[-1])
+            r_left = max(0.0, (end_t - now).total_seconds() / (end_t - o_t).total_seconds())
+            if r_left > 0:
+                sd = 0.65 * atr * math.sqrt(r_left)
+                p = clip(0.82 * 2 * (1 - 0.5 * (1 + math.erf(abs(px - pc) / sd / math.sqrt(2)))), 0.01, 0.97)
+                hist = None  # brak walidacji tej wartości na dużej próbce — nie pokazujemy „trafności”
+    return {"p": round(p, 3), "hist": hist, "lvl": round(pc * 4) / 4, "done": done,
             "dist": round(abs(float(nq5["Close"].iloc[-1]) - pc)), "atr": round(r, 2), "pre": status == "next"}
 
 
@@ -1080,10 +1093,15 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
     PC = (data.get("chain") or {}).get("pc")
     EARN = data.get("earn") or []
     MDL = data.get("model") or {}
-    FROWS = {}
+    FROWS, FROWS_M = {}, {}
     if MDL.get("dir"):
         try:
-            FROWS = {r["s"]: r for r in feat_rows(nq5, nqD, data["vixD"], None, windows, only=d, now=now, aux={"zn": data["zn5"], "dx": data["dx5"]})}
+            aux5 = {"zn": data["zn5"], "dx": data["dx5"]}
+            # poziomy (P high/low, „inside”, odległości) — z prawdziwych świec 5m, tak jak widzi je trader
+            FROWS = {r["s"]: r for r in feat_rows(nq5, nqD, data["vixD"], None, windows, only=d, now=now, aux=aux5)}
+            # AUDIT FIX (train/serve parity): wejście do MODELU liczone na świecach 1h, tak jak w research.py
+            aux1 = {k: to_research_bars(v) for k, v in aux5.items() if v is not None and len(v)}
+            FROWS_M = {r["s"]: r for r in feat_rows(to_research_bars(nq5), nqD, data["vixD"], None, windows, only=d, now=now, aux=aux1)}
         except Exception as e:
             print(f"[warn] cechy modelu: {e}", file=sys.stderr)
 
@@ -1265,9 +1283,13 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
         # 7) MODEL v4 (z badania): zastępuje ręczne czynniki, które nie dodawały trafności poza próbką
         p_m, hist, first = None, None, None
         row = FROWS.get(sid)
-        if row and MDL.get("dir"):
+        row_m = FROWS_M.get(sid) or row
+        if row_m and MDL.get("dir"):
             try:
-                p_m, contrib = apply_model(MDL["dir"], row)
+                p_m, contrib = apply_model(MDL["dir"], row_m)
+                pl_ = MDL["dir"].get("platt")
+                if p_m is not None and pl_:  # AUDIT FIX: kalibracja na prognozach poza próbką
+                    p_m = sigm(pl_[0] * logit(p_m) + pl_[1])
             except Exception as e:
                 print(f"[warn] model {sid}: {e}", file=sys.stderr)
                 p_m, contrib = None, []
@@ -1292,7 +1314,7 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
                     _px = float(nq5["Close"].iloc[-1]); _P = row["P"]
                     if _P["h"] > _P["l"]:
                         row_f = dict(row, p0=min(max((_px - _P["l"]) / (_P["h"] - _P["l"]), 0.02), 0.98))
-                p_hi, _ = apply_model(MDL["first"], row_f)
+                p_hi, _ = apply_model(MDL["first"], dict(row_m, p0=row_f["p0"]))
                 P_ = row["P"]
                 taken = None
                 if status == "live":
@@ -1315,7 +1337,7 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
                 if not m_ or (k != "exp" and not (P_ and row.get("inside"))):
                     continue
                 try:
-                    pk, _ = apply_model(m_, row)
+                    pk, _ = apply_model(m_, row_m if row_m.get("p0") is not None else row)
                 except Exception as e:
                     print(f"[warn] {k} {sid}: {e}", file=sys.stderr)
                     continue
@@ -1330,6 +1352,7 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
                     it["done"] = bool(len(xs) and float(xs["Low"].min()) < P_["l"])
                 else:
                     it["typical"] = (XR.get(sid) or {}).get("typical")
+                it["partial"] = status == "next" and j > 0 and now < W[j - 1][3]  # AUDIT FIX: level poprzedniej sesji jeszcze się zmienia
                 preds[k] = it
         # 8b) NA ŻYWO: szansa dotknięcia levelu z aktualnej ceny i pozostałego czasu (model błądzenia losowego,
         #     skalibrowany na archiwum 5m: sd = 0.65 × typowy zasięg × √(pozostała część sesji), korekta 0.82)
@@ -1351,14 +1374,16 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
                     it["p"] = round(min(max(pl, 0.01), 0.97), 3)
                     it["live"] = True
                     it["min_left"] = round((e - now).total_seconds() / 60)
-                    # trafność wzoru na archiwum 5m (n≈965 punktów kontrolnych) dla danego przedziału p
+                    # AUDIT FIX: częstość dojścia do levelu w archiwum 5m dla danego przedziału p (audit/scripts/calib8b.py,
+                    # 37 dni, checkpointy co 30 min) — z liczebnością PRZEDZIAŁU, nie całej próbki (było n=965 wszędzie)
                     q = it["p"]
-                    hit = 0.978 if q <= 0.1 else 0.84 if q <= 0.25 else 0.77 if q <= 0.4 else 0.55 if q <= 0.6 else 0.57 if q <= 0.75 else 0.76
-                    it["hist"] = {"hit": hit, "n": 965, "src": "5m"}
+                    reach, nb = next(v for t_, *v in L8B if q <= t_)
+                    it["hist"] = None if reach is None else {"hit": round(reach if q >= 0.5 else 1 - reach, 3), "n": nb,
+                                                             "reach": reach, "src": "5m"}
         # 8c) EDGE v2: luka do wczorajszego zamknięcia (NY AM) i struktura VIX → zasięg NY
-        if sid == "nyam":
+        if sid == "nyam" or (sid == "nypm" and now >= W[2][3]):  # AUDIT FIX: horyzont luki to 16:00, nie koniec NY AM
             try:
-                gp = gap_pred(nq5, d, now, status, P2)
+                gp = gap_pred(nq5, d, now, "live" if sid == "nypm" else status, P2)
                 if gp:
                     preds["gap"] = gp
             except Exception as ex:
@@ -1366,15 +1391,25 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
         if sid in ("nyam", "nypm") and status != "done" and VTS is not None:
             if VTS > 1.0:
                 hit, n = P2["vix_bw"]
-                preds["vixr"] = {"p": round(hit, 3), "hist": {"hit": hit, "n": n}, "ratio": round(VTS, 2), "big": True}
+                # AUDIT FIX: test dotyczył zasięgu CAŁEGO NY 9:00–16:00, próbki są skorelowane (n_eff≈21) → bez „trafności”
+                preds["vixr"] = {"p": round(hit, 3), "hist": None, "n_raw": n, "ratio": round(VTS, 2), "big": True, "scope": "day"}
             elif VTS < 0.85:
                 hit, n = P2["vix_ct"]
-                preds["vixr"] = {"p": round(1 - hit, 3), "hist": {"hit": hit, "n": n}, "ratio": round(VTS, 2), "big": False}
+                preds["vixr"] = {"p": round(1 - hit, 3), "hist": None, "n_raw": n, "ratio": round(VTS, 2), "big": False, "scope": "day"}
         p_up = sigm(score)
         edge = abs(p_up - 0.5)
-        bias = ("bull" if p_up > 0.5 else "bear") if (p_m is not None and abs(p_up - 0.5) >= 0.015) else \
-            ("neu" if p_m is not None else ("bull" if p_up > 0.55 else "bear" if p_up < 0.45 else "neu"))
-        strength = 0 if edge < 0.05 else 1 if edge < 0.08 else 2 if edge < 0.12 else 3
+        # AUDIT FIX: model kierunku poza próbką nie bije „zawsze w górę” (53.9% vs 53.1%, n=1389; przy |p-0.5|≥0.1: 55.0% vs 57.6%).
+        # Kierunek pokazujemy tylko, gdy model.json potwierdza przewagę (beats_base) albo trafność ≥ baza + 2 pp.
+        dm = MDL.get("dir") or {}
+        oos0 = (dm.get("oos") or [{}])[0]
+        dir_ok = dm.get("beats_base") if "beats_base" in dm else \
+            (oos0.get("hit") is not None and dm.get("baseline_hit") is not None and oos0["hit"] - dm["baseline_hit"] >= 0.02)
+        if p_m is not None:
+            # decyzja użytkownika: kierunek zawsze widoczny, ale z PRAWDZIWYM (skalibrowanym) prawdopodobieństwem
+            bias = "bull" if p_up >= 0.5 else "bear"
+        else:
+            bias = "bull" if p_up > 0.55 else "bear" if p_up < 0.45 else "neu"
+        strength = 0 if (bias == "neu" or edge < 0.05) else 1 if edge < 0.08 else 2 if edge < 0.12 else 3
         vol = "wysoka" if vol_flag >= 3 else "podwyższona" if vol_flag >= 1 else "normalna"
         why.sort(key=lambda w: (not w["pin"], bool(w.get("ctx")), -abs(w["sc"])))
 
@@ -1400,7 +1435,8 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
         sessions.append({
             "id": sid, "name": name, "status": status,
             "start": s.isoformat(), "end": e.isoformat(),
-            "bias": bias_show, "p_up": p_show, "strength": strength, "vol": vol, "note": note,
+            "bias": bias_show, "p_up": p_show, "vol": vol, "note": note,
+            "strength": (0 if abs(p_show - 0.5) < 0.05 else 1 if abs(p_show - 0.5) < 0.08 else 2 if abs(p_show - 0.5) < 0.12 else 3),
             "realized": None if realized is None else round(realized, 3),
             "range": xr, "why": why[:12], "model": p_m is not None,
             "hist": calib_lookup((MDL.get("dir") or {}).get("calib"), sid, p_show) if p_m is not None else None,
@@ -1487,7 +1523,9 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
                                                   "first_oos": (MDL.get("first") or {}).get("oos")},
         "sentiment": {"fng": FNG, "cot": COT, "pc": PC},
         "earnings": [{**e, "time_pl": dt.datetime.fromisoformat(e["t"]).astimezone(PL).strftime("%d.%m %H:%M")} for e in EARN],
-        "validation": {"walk_forward": WF,
+        "validation": {"walk_forward": WF, "walk_forward_note": "stary predyktor Markov+momentum — NIE model, który daje bias",
+                       "model_oos": {s_: v for s_, v in ((MDL.get("dir") or {}).get("by_session") or {}).items()},
+                       "model_base": (MDL.get("dir") or {}).get("baseline_hit"),
                        "live": {k: {"hit": (h / n if n else None), "n": n} for k, (h, n) in live.items()},
                        "rates_model": RM},
     }

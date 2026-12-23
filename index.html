@@ -134,7 +134,7 @@ footer{margin-top:22px;color:var(--dim);font-size:12px;line-height:1.6}
 <script>
 
 const TZ_PL="Europe/Warsaw",TZ_NY="America/New_York";
-const NAME={bull:"Byczy",bear:"Niedźwiedzi",neu:"Neutralny"}, STR=["brak przewagi","słaby","umiarkowany","silny"];
+const NAME={bull:"Byczy",bear:"Niedźwiedzi",neu:"Neutralny"}, STR=["lekka","słaba","umiarkowana","wyraźna"];
 const SIDS=["asia","lon","nyam","nypm"];
 const fmt=(ms,tz)=>new Intl.DateTimeFormat("pl-PL",{timeZone:tz,hour:"2-digit",minute:"2-digit"}).format(new Date(ms));
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -176,7 +176,7 @@ function render(){
   document.getElementById("ring").innerHTML=`<svg width="190" height="190" viewBox="0 0 190 190" role="img" aria-label="P(wzrost) ${p}%"><circle cx="95" cy="95" r="78" fill="none" stroke="#23262d" stroke-width="16"/><circle cx="95" cy="95" r="78" fill="none" stroke="${HEX[f.bias]}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${C*p/100} ${C}" transform="rotate(-90 95 95)"/><text x="95" y="106" text-anchor="middle" fill="#f3f4f6" font-family="Geist,Geist Sans,sans-serif" font-weight="600" font-size="48" letter-spacing="-2">${p}%</text></svg>
     <div><div class="t">Szansa na wzrost</div><div class="rn">${esc(f.name)}</div>
     <div class="sbars">${[1,2,3].map(n=>`<b style="${n<=f.strength?`background:${COL[f.bias]}`:""}"></b>`).join("")}</div><div class="t">siła: ${STR[f.strength]}</div>
-    <div class="t" style="margin-top:12px">Trafność modelu na tej sesji<br><b class="w">${f.hist?Math.round(f.hist.hit*100)+"%":"—"}</b>${f.hist?` <span class="t">(${f.hist.n} sesji)</span>`:""}</div></div>`;
+    <div class="t" style="margin-top:12px">Trafność modelu na tej sesji (poza próbką)<br><b class="w">${f.hist?Math.round(f.hist.hit*100)+"%":"—"}</b>${f.hist?` <span class="t">(${f.hist.n} sesji${f.hist.lo!=null?`, 95%: ${Math.round(f.hist.lo*100)}–${Math.round(f.hist.hi*100)}%`:""}${f.hist.base!=null?` · „zawsze w górę”: ${Math.round(f.hist.base*100)}%`:""})</span>${f.hist.edge?"":`<br><span class="t">historycznie na poziomie bazy — traktuj jako lekką przewagę</span>`}`:""}</div></div>`;
   // predictions
   const PR=predList(f,st);
   document.getElementById("preds").innerHTML=`<div class="t">Prognozy poziomów</div>`+(PR.length?PR.map(x=>`<div class="pr ${x.done?"hit":x.strong?"":"weak"}"><div><div class="a">${x.txt.replace(/ — .*$/,"")}</div><div class="b">${x.dist!=null&&!x.done?x.dist+" pkt od ceny · ":""}${x.live&&x.min_left!=null?`zostało ${x.min_left} min · `:""}trafność historyczna ${x.hist?Math.round(x.hist*100)+"%":"—"}${x.n&&x.n<30?` (mało danych)`:""}</div></div><div class="bar"><span style="width:${x.done?100:Math.round(x.conf*100)}%"></span></div><div class="v">${x.done?"✓":Math.min(95,Math.round(x.conf*100))+"%"}</div></div>`).join(""):`<div class="empty">${st==="done"?"Sesja zakończona — prognozy rozliczone.":"Brak prognoz poziomów dla tej sesji."}</div>`);
@@ -202,15 +202,15 @@ function render(){
   const v=D.validation||{}, wf=v.walk_forward||{}, lvv=v.live||{};
   const pc=x=>x&&x.hit!=null&&x.n?`${Math.round(x.hit*100)}%<span class="t"> (${x.n})</span>`:'<span class="t">zbiera dane</span>';
   document.getElementById("cal").innerHTML=`<div class="t">Kalendarz makro</div>`+(E.length?E.map(e=>`<div class="er"><span class="tt">${esc(e.time_pl)}</span><div><div class="et">${esc(e.title)} ${e.impact==="High"?'<span class="tag hi">ważne</span>':""}</div><div class="t">prognoza ${esc(e.forecast)||"—"}${e.actual?` · wynik <b class="w">${esc(e.actual)}</b> ${e.dir?(e.dir==="bull"?'<span class="ok">▲</span>':'<span class="bad">▼</span>'):""}`:""}</div></div></div>`).join(""):'<div class="empty">Brak ważnych publikacji USA</div>')+
-    `<div class="t" style="margin-top:22px">Trafność kierunku</div><div class="vt"><span></span><span class="t">historia</span><span class="t">na żywo</span>${D.sessions.map(s=>`<span>${esc(s.name)}</span><span class="m">${pc(wf[s.id])}</span><span class="m">${pc(lvv[s.id])}</span>`).join("")}</div>`;
+    `<div class="t" style="margin-top:22px">Trafność kierunku${v.model_base!=null?` · baza „zawsze w górę” ${Math.round(v.model_base*100)}%`:""}</div><div class="vt"><span></span><span class="t">model (poza próbką)</span><span class="t">na żywo</span>${D.sessions.map(s=>`<span>${esc(s.name)}</span><span class="m">${pc((v.model_oos||{})[s.id])}</span><span class="m">${pc(lvv[s.id])}</span>`).join("")}</div>`;
   // learning / weights
   const L=D.learning||{}, G=L.groups||{}, Mu=L.mult||{};
   document.getElementById("learnNote").textContent=L.active?`uczenie aktywne · ${L.n} sesji`:`wagi ręczne · ${L.n||0} sesji w bazie`;
   document.getElementById("weights").innerHTML=Object.keys(G).map(k=>{const w=Mu[k]??1,pp=Math.min(100,Math.abs(w)/3*100);return `<div class="wbar"><span>${esc(G[k])}</span><div class="b"><span style="width:${pp}%;background:${w>=1?"var(--acc)":w>=0?"var(--neu)":"var(--bear)"}"></span></div><span class="m" style="text-align:right">×${num(w,2)}</span></div>`}).join("");
   const S=D.sentiment||{};
   document.getElementById("side").innerHTML=`<div class="t">Dzień</div><div style="margin:12px 0 4px">${pill(D.day.bias)}</div><div class="t">${Math.round(D.day.p_up*100)}% szans na wzrost dnia</div><ul class="dr">${(D.day.drivers||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
-    ${D.day.har?`<div class="dk"><div class="t">Prognoza zasięgu dnia (9:30–16:00)</div><div class="k">~${D.day.har.pts} pkt</div><div class="t">${D.day.har.big?"większy":"mniejszy"} niż typowe ${D.day.har.typ_pts} pkt · model HAR+VIX, trafność ${Math.round((D.day.har.acc||0)*100)}%</div></div>`:""}
-    ${D.day.opex?`<div class="dk"><div class="t" style="color:#fb7185">Dzień wygaśnięcia opcji — historycznie słabszy dzień dla NQ</div></div>`:""}
+    ${D.day.har?`<div class="dk"><div class="t">Prognoza zasięgu dnia (9:30–16:00)</div><div class="k">~${D.day.har.pts} pkt</div><div class="t">${D.day.har.big?"większy":"mniejszy"} niż typowe ${D.day.har.typ_pts} pkt · model HAR+VIX, R² ${D.day.har.r2!=null?D.day.har.r2:"—"} (poza próbką)</div></div>`:""}
+    ${D.day.opex?`<div class="dk"><div class="t" style="color:#fb7185">Dzień wygaśnięcia opcji — od 1990 słabszy dzień dla Nasdaq-100 (zamknięcie do zamknięcia)</div></div>`:""}
     <div class="dk"><div class="t">VIX</div><div class="k">${M.VIX!=null?esc(M.VIX):"—"}</div></div><div class="dk"><div class="t">Fear &amp; Greed</div><div class="k">${S.fng?Math.round(S.fng.score):"—"}</div></div>`;
   renderLab();
   renderSent(); renderEarn(); renderBT(); renderHistory();
@@ -323,13 +323,13 @@ function predList(s,status){
     return `${p>=.5?"Dojdzie do":"Nie dojdzie do"} ${side} ${esc(prev)} (${it.lvl})${d}${t}`;
   };
   for(const [k,side] of [["brk_hi","high"],["brk_lo","low"]]){const it=P[k]; if(!it) continue;
-    const H=hh(it); out.push({k,side,p:it.p,conf:it.p>=.5?it.p:1-it.p,hist:H?H.hit:null,n:H?H.n:0,done:it.done,live:!!it.live,dist:it.dist,min_left:it.min_left,txt:lvlTxt(it,"",side)});}
+    const H=hh(it); out.push({k,side,p:it.p,conf:it.p>=.5?it.p:1-it.p,hist:H?H.hit:null,n:H?H.n:0,done:it.done,live:!!it.live,dist:it.dist,min_left:it.min_left,partial:!!it.partial,txt:lvlTxt(it,"",side)+(it.partial?" — poziom jeszcze się tworzy":"")});}
   if(P.gap){const g=P.gap,p=g.p; out.push({k:"gap",p,conf:p>=.5?p:1-p,hist:g.hist?g.hist.hit:null,n:g.hist?g.hist.n:0,done:g.done,dist:g.dist,
     txt:g.done?`Domknęła lukę do zamknięcia wczoraj (${g.lvl})`:`${p>=.5?"Domknie":"Nie domknie"} luki do zamknięcia wczoraj (${g.lvl})${g.pre?" — jeśli otwarcie będzie tu":""}`});}
   if(P.vixr){const v=P.vixr,p=v.p; out.push({k:"vixr",p,conf:p>=.5?p:1-p,hist:v.hist?v.hist.hit:null,n:v.hist?v.hist.n:0,
-    txt:v.big?`Duży zasięg NY — VIX powyżej VIX3M (${v.ratio})`:`Spokojny NY — VIX/VIX3M nisko (${v.ratio})`});}
+    txt:v.big?`Duży zasięg całego dnia NY (9–16) — VIX powyżej VIX3M (${v.ratio}), kontekst`:`Spokojny dzień NY (9–16) — VIX/VIX3M nisko (${v.ratio}), kontekst`});}
   if(P.exp){const p=P.exp.p, t=P.exp.typical, H=hh(P.exp); out.push({k:"exp",p,conf:p>=.5?p:1-p,hist:H?H.hit:null,n:H?H.n:0,txt:p>=.5?`Duży zasięg — więcej niż typowe ${t||""} pkt`:`Spokojna sesja — zasięg poniżej typowych ${t||""} pkt`});}
-  out.forEach(o=>o.strong=!o.done&&o.conf>=0.6&&o.hist!=null&&o.hist>=0.65&&o.n>=30);
+  out.forEach(o=>o.strong=!o.done&&!o.partial&&o.conf>=0.6&&o.hist!=null&&o.hist>=0.65&&o.n>=60);
   return out.sort((a,b)=>(b.done?3:b.strong?1+b.conf:b.conf)-(a.done?3:a.strong?1+a.conf:a.conf));
 }
 // spójny scenariusz: kierunek biasu + które levele są realnie w zasięgu
