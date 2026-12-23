@@ -49,6 +49,8 @@ h1 span{color:var(--mut);font-weight:400}
 .rng{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--mut)}
 .rbar{height:6px;border-radius:3px;background:var(--line2);position:relative;margin-top:5px;overflow:hidden}
 .rbar span{position:absolute;left:0;top:0;bottom:0;background:var(--acc);opacity:.7;border-radius:3px}
+.human{font-size:14px;line-height:1.55;color:#dfe3ea;background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--c,var(--neu));border-radius:8px;padding:10px 12px}
+.human b{color:var(--tx)}
 .why{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
 .why li{font-size:13.5px;color:#cfd4dc;padding-left:14px;position:relative}
 .why li:before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:50%;background:var(--dim)}
@@ -195,6 +197,7 @@ function render(){
       <div class="prow">${pill(s.bias)}<span class="pup">P(wzrost) <b>${Math.round(s.p_up*100)}%</b></span></div>
       <div class="str">${[1,2,3].map(n=>`<b style="${n<=s.strength?`background:${col}`:""}"></b>`).join("")}</div>
       <div class="tm" style="margin-top:-4px">siła: ${STR[s.strength]} · zmienność: ${s.vol}${s.note?` · ${s.note}`:""}</div>
+      <div class="human" style="--c:${col}">${human(s,status,D)}</div>
       ${rng}${res}
       <ul class="why">${why}</ul></div>`;
   }).join("");
@@ -301,6 +304,56 @@ function renderHistory(){
   document.getElementById("hist").innerHTML=dates.slice(-12).reverse().map(d=>`<tr><td class="mono">${d.slice(5)}</td>${SIDS.map(s=>cell(days[d][s])).join("")}</tr>`).join("")||`<tr><td colspan="5" class="empty">Brak historii</td></tr>`;
 }
 
+
+const PLAIN={markov:["po takim ruchu poprzedniej sesji ta sesja statystycznie częściej rośnie","po takim ruchu poprzedniej sesji ta sesja statystycznie częściej spada"],
+ trend:["rynek jest w trendzie wzrostowym","rynek jest w trendzie spadkowym"],
+ meanrev:["cena mocno spadła i może odbić","cena mocno urosła i może się cofnąć"],
+ rates:["rynek obligacji sprzyja wzrostom","rynek obligacji ciąży indeksowi"],
+ dollar:["dolar nie przeszkadza","mocny dolar ciąży"],
+ curve:["krzywa rentowności sprzyja","krzywa rentowności ciąży"],
+ fed:["rynek wycenia więcej obniżek stóp","rynek wycenia mniej obniżek stóp"],
+ oil:["tanieje ropa (mniej presji inflacyjnej)","drożeje ropa (presja inflacyjna)"],
+ credit:["na rynku długu widać apetyt na ryzyko","na rynku długu widać ucieczkę od ryzyka"],
+ breadth:["rośnie szeroki rynek, nie tylko giganci","rosną głównie giganci — trend jest kruchy"],
+ vol:["zmienność jest spokojna","zmienność jest nerwowa (VIX)"],
+ macro:["dane makro wypadły dobrze dla NQ","dane makro wypadły źle dla NQ"],
+ sent:["sentyment i pozycje dużych graczy sprzyjają wzrostom","sentyment i pozycje dużych graczy każą uważać"],
+ earn:["wyniki dużych spółek ciągną indeks w górę","wyniki dużych spółek ciążą indeksowi"]};
+function joinPL(a){return a.length<2?(a[0]||""):a.slice(0,-1).join(", ")+" i "+a[a.length-1];}
+function human(s,status,D){
+  const W=s.why||[], pos=[], neg=[], seen=new Set();
+  for(const w of [...W].sort((a,b)=>Math.abs(b.sc)-Math.abs(a.sc))){
+    if(!PLAIN[w.g]||Math.abs(w.sc)<0.03) continue;
+    const k=w.g+(w.sc>0?"+":"-"); if(seen.has(k)) continue; seen.add(k);
+    (w.sc>0?pos:neg).push(PLAIN[w.g][w.sc>0?0:1]);
+  }
+  const p=Math.round(s.p_up*100), st=s.strength;
+  if(status==="done"&&s.realized!=null){
+    const ok=s.bias==="neu"?null:(s.bias==="bull")===(s.realized>0);
+    return `Sesja zakończona ${s.realized>0?"wzrostem":"spadkiem"} <b>${s.realized>0?"+":""}${s.realized.toFixed(2)}%</b>`+(ok===null?" (bias był neutralny).":ok?" — bias się sprawdził.":" — tym razem bias się nie sprawdził.");
+  }
+  let t;
+  if(s.bias==="neu"){
+    t=`<b>Brak wyraźnej przewagi</b> (${p}% szans na wzrost). `+
+      (pos.length&&neg.length?`Za wzrostem: ${joinPL(pos.slice(0,2))}; za spadkiem: ${joinPL(neg.slice(0,2))} — siły się równoważą. `:"Model nie widzi mocnych sygnałów. ")+
+      "Lepiej poczekać, aż wykres sam pokaże kierunek.";
+  } else {
+    const bull=s.bias==="bull", lead=st>=2?(bull?"Przewaga byków":"Przewaga niedźwiedzi"):(bull?"Lekka przewaga byków":"Lekka przewaga niedźwiedzi");
+    const za=bull?pos:neg, przeciw=bull?neg:pos;
+    t=`<b>${lead}</b> — model daje ${bull?p:100-p}% szans na ${bull?"wzrost":"spadek"}. `;
+    if(za.length) t+=`Głównie dlatego, że ${joinPL(za.slice(0,3))}. `;
+    if(przeciw.length) t+=`Przeciw: ${joinPL(przeciw.slice(0,2))}. `;
+    const L=(D.levels||[]).filter(l=>l.dist!=null&&(bull?l.dist<0:l.dist>0)).sort((a,b)=>Math.abs(a.dist)-Math.abs(b.dist))[0];
+    t+=bull?`Pomysł: szukać longów od wsparć`:`Pomysł: szukać shortów od oporów`;
+    t+=L?`; scenariusz psuje mocne wyjście ${bull?"pod":"nad"} ${esc(L.name)} (${L.price}).`:".";
+    if(st<=1) t+=" Sygnał jest słaby — traktuj go tylko jako tło.";
+  }
+  const pins=W.filter(w=>w.pin).map(w=>esc(w.txt.replace(/^Czeka na /,"")));
+  if(pins.length) t+=` <b>Uwaga:</b> ${pins.join("; ")} — przed publikacją bias może się zmienić, nie wchodź tuż przed nią.`;
+  if(s.vol==="wysoka") t+=" Spodziewaj się większych ruchów niż zwykle.";
+  if(s.range&&status!=="done") t+=` Typowy ruch tej sesji dziś to ok. ${s.range.today} pkt.`;
+  return t;
+}
 function tick(){document.getElementById("clock").innerHTML=`PL ${fmt(Date.now(),TZ_PL)} · NY ${fmt(Date.now(),TZ_NY)}`;}
 async function load(){
   try{const r=await fetch("data.json?t="+Date.now(),{cache:"no-store"}); if(!r.ok) throw 0; D=await r.json();}
