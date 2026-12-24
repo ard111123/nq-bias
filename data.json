@@ -1,13 +1,13 @@
 {
- "generated_utc": "2026-12-24T12:31:22.107731+00:00",
+ "generated_utc": "2026-12-24T13:31:39.103898+00:00",
  "date": "2026-12-24",
  "dane": {
   "stan": "stare",
   "do": "2026-12-24T05:00:00+00:00",
-  "wiek_min": 451,
+  "wiek_min": 511,
   "krotki": true,
-  "cena": 28225.25,
-  "cena_t": "2026-12-24T12:21:25+00:00",
+  "cena": 28223.25,
+  "cena_t": "2026-12-24T13:21:44+00:00",
   "cena_zrodlo": "meta"
  },
  "sessions": [
@@ -531,19 +531,19 @@
   }
  },
  "market": {
-  "NQ": 28225.25,
+  "NQ": 28223.25,
   "US10Y": 5.028,
   "US2Y": 4.82,
   "VIX": 15.62,
   "Stopa Fed (ZQ)": "4.36%",
-  "Ropa": "-0.2%",
+  "Ropa": "-0.7%",
   "HYG/LQD": "-0.00%",
-  "Fear&Greed": "49"
+  "Fear&Greed": "53"
  },
  "levels": [
   {
    "name": "Call wall (gamma)",
-   "price": 28306.75,
+   "price": 28304.75,
    "kind": "gex",
    "dist": 81.5,
    "side": "nad ceną",
@@ -554,7 +554,7 @@
    "price": 28257.25,
    "kind": "liq",
    "zebrany": null,
-   "dist": 32.0,
+   "dist": 34.0,
    "side": "nad ceną",
    "with_bias": true
   },
@@ -562,7 +562,7 @@
    "name": "Open tygodnia",
    "price": 28195.0,
    "kind": "ref",
-   "dist": -30.25,
+   "dist": -28.25,
    "side": "pod ceną",
    "with_bias": false
   },
@@ -571,7 +571,7 @@
    "price": 28165.75,
    "kind": "liq",
    "zebrany": "2026-12-23T16:00:00-05:00",
-   "dist": -59.5,
+   "dist": -57.5,
    "side": "pod ceną",
    "with_bias": false
   },
@@ -579,13 +579,13 @@
    "name": "Zamknięcie wczoraj 16:00",
    "price": 28142.5,
    "kind": "ref",
-   "dist": -82.75,
+   "dist": -80.75,
    "side": "pod ceną",
    "with_bias": false
   },
   {
    "name": "Put wall (gamma)",
-   "price": 28098.75,
+   "price": 28096.75,
    "kind": "gex",
    "dist": -126.5,
    "side": "pod ceną",
@@ -596,7 +596,7 @@
    "price": 28057.75,
    "kind": "liq",
    "zebrany": null,
-   "dist": -167.5,
+   "dist": -165.5,
    "side": "pod ceną",
    "with_bias": false
   },
@@ -604,15 +604,15 @@
    "name": "POC wczoraj",
    "price": 27927.5,
    "kind": "vol",
-   "dist": -297.75,
+   "dist": -295.75,
    "side": "pod ceną",
    "with_bias": false
   },
   {
    "name": "Gamma flip",
-   "price": 27849.0,
+   "price": 27925.5,
    "kind": "gex",
-   "dist": -376.25,
+   "dist": -297.75,
    "side": "pod ceną",
    "with_bias": false
   },
@@ -621,7 +621,7 @@
    "price": 27701.0,
    "kind": "liq",
    "zebrany": null,
-   "dist": -524.25,
+   "dist": -522.25,
    "side": "pod ceną",
    "with_bias": false
   }
@@ -632,7 +632,7 @@
    "spot": 678.04,
    "call_wall": 680.0,
    "put_wall": 675.0,
-   "flip": 669.0
+   "flip": 670.89
   }
  },
  "events": [],
@@ -780,7 +780,7 @@
  },
  "sentiment": {
   "fng": {
-   "score": 48.7,
+   "score": 52.8,
    "rating": "neutral",
    "prev_week": 37.4
   },
@@ -858,12 +858,12 @@
    }
   },
   "rates_model": {
-   "b_zn": -1.7068108768242523,
-   "b_dx": -0.6916569054907671,
-   "t_zn": -3.2635622953447014,
-   "t_dx": -1.3461444033204806,
-   "r2": 0.0838592883485706,
-   "sd": 1.7436811400482197,
+   "b_zn": -1.7066677801384587,
+   "b_dx": -0.6918363994763856,
+   "t_zn": -3.263023006163106,
+   "t_dx": -1.346413441198377,
+   "r2": 0.08383330176951342,
+   "sd": 1.7436682606899345,
    "n": 120
   }
  },
@@ -1949,7 +1949,7 @@
    }
   ],
   "do": "22:00",
-  "pusto": "Yahoo nie podaje świec NQ od 06:00. Znam tylko cenę: 28225,25 z 13:21. Levele i szanse wrócą z nowymi świecami.",
+  "pusto": "Yahoo nie podaje świec NQ od 06:00. Znam tylko cenę: 28223,25 z 14:21. Levele i szanse wrócą z nowymi świecami.",
   "jak": [
    "Procent mówi, czy cena dojdzie do levela do 22:00 (16:00 NY). Nie mówi, czy się od niego odbije.",
    "Sprawdzone na 50 dniach prawdziwego NQ: przy prognozie średnio 81% cena doszła w 80% przypadków.",
@@ -2029,7 +2029,7 @@
   "wazne_do": null,
   "wiek": {
    "stan": "historyczne",
-   "min": 451,
+   "min": 511,
    "txt": "Dane stoją od 06:00, a rynek działa. Nie używaj tego do wejścia."
   },
   "sesja": null,
@@ -2054,7 +2054,7 @@
   "head": "Brak świec NQ",
   "brak_swiec": true,
   "czemu": [
-   "Yahoo nie podaje świec NQ od 06:00. Znam tylko cenę: 28225,25 z 13:21. Komentarz, stan sesji i szanse wrócą z nowymi świecami."
+   "Yahoo nie podaje świec NQ od 06:00. Znam tylko cenę: 28223,25 z 14:21. Komentarz, stan sesji i szanse wrócą z nowymi świecami."
   ],
   "manip": {
    "label": "Bez oceny",
@@ -2066,7 +2066,7 @@
  },
  "plan": {
   "date": "2026-12-24",
-  "asof": "2026-12-24T12:31:22.107731+00:00",
+  "asof": "2026-12-24T13:31:39.103898+00:00",
   "krotki": true,
   "cel": null,
   "ses": {},
