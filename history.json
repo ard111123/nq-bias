@@ -65,7 +65,7 @@
   "f": {
    "markov": 0.1457,
    "trend": 0.0969,
-   "dollar": 0.0289,
+   "dollar": 0.0288,
    "breadth": -0.05,
    "sent": 0.0133,
    "model": -0.0075
@@ -77,7 +77,7 @@
   "f": {
    "markov": 0.042,
    "trend": 0.0969,
-   "dollar": 0.0412,
+   "dollar": 0.0411,
    "breadth": -0.05,
    "sent": 0.019,
    "model": 0.0719
@@ -89,7 +89,7 @@
   "f": {
    "markov": -0.1636,
    "trend": 0.0808,
-   "dollar": 0.033,
+   "dollar": 0.0329,
    "breadth": -0.05,
    "sent": 0.0152,
    "model": 0.1104

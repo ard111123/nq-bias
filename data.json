@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-24T05:49:39.791034+00:00",
+ "generated_utc": "2026-12-24T06:58:34.876212+00:00",
  "date": "2026-12-24",
  "sessions": [
   {
@@ -263,7 +263,7 @@
     {
      "sc": -0.0,
      "txt": "Obligacje 10Y (ZN) 0.00% od wczoraj ≈ rentowności -0.0 pb",
-     "sub": "uwaga: ostatnio NQ rośnie razem z rentownościami (rynek gra wzrost gospodarczy, nie stopy), więc ten ruch obciąża NQ · model: NQ -1.70% na każdy 1% ZN (t=-3.3, 120 dni)",
+     "sub": "uwaga: ostatnio NQ rośnie razem z rentownościami (rynek gra wzrost gospodarczy, nie stopy), więc ten ruch obciąża NQ · model: NQ -1.71% na każdy 1% ZN (t=-3.3, 120 dni)",
      "pin": false,
      "g": "rates",
      "cls": "w",
@@ -449,7 +449,7 @@
     {
      "sc": -0.0,
      "txt": "Obligacje 10Y (ZN) 0.00% od wczoraj ≈ rentowności -0.0 pb",
-     "sub": "uwaga: ostatnio NQ rośnie razem z rentownościami (rynek gra wzrost gospodarczy, nie stopy), więc ten ruch obciąża NQ · model: NQ -1.70% na każdy 1% ZN (t=-3.3, 120 dni)",
+     "sub": "uwaga: ostatnio NQ rośnie razem z rentownościami (rynek gra wzrost gospodarczy, nie stopy), więc ten ruch obciąża NQ · model: NQ -1.71% na każdy 1% ZN (t=-3.3, 120 dni)",
      "pin": false,
      "g": "rates",
      "cls": "w",
@@ -616,7 +616,7 @@
     {
      "sc": -0.0,
      "txt": "Obligacje 10Y (ZN) 0.00% od wczoraj ≈ rentowności -0.0 pb",
-     "sub": "uwaga: ostatnio NQ rośnie razem z rentownościami (rynek gra wzrost gospodarczy, nie stopy), więc ten ruch obciąża NQ · model: NQ -1.70% na każdy 1% ZN (t=-3.3, 120 dni)",
+     "sub": "uwaga: ostatnio NQ rośnie razem z rentownościami (rynek gra wzrost gospodarczy, nie stopy), więc ten ruch obciąża NQ · model: NQ -1.71% na każdy 1% ZN (t=-3.3, 120 dni)",
      "pin": false,
      "g": "rates",
      "cls": "w",
@@ -798,9 +798,9 @@
   },
   {
    "name": "Gamma flip",
-   "price": 27775.75,
+   "price": 27776.0,
    "kind": "gex",
-   "dist": -376.25,
+   "dist": -376.0,
    "side": "pod ceną",
    "with_bias": true
   },
@@ -824,9 +824,9 @@
  },
  "events": [],
  "learning": {
-  "n": 2213,
+  "n": 2214,
   "n_bt": 2211,
-  "n_live": 2,
+  "n_live": 3,
   "mult": {
    "markov": 1.0,
    "trend": 1.0,
@@ -969,7 +969,7 @@
   "fng": {
    "score": 48.7,
    "rating": "neutral",
-   "prev_week": 28.2
+   "prev_week": 37.4
   },
   "cot": {
    "date": "2026-12-21",
@@ -1041,12 +1041,12 @@
    }
   },
   "rates_model": {
-   "b_zn": -1.7046692208396725,
-   "b_dx": -0.6921249818348361,
-   "t_zn": -3.2591773289533847,
-   "t_dx": -1.3462404217394244,
-   "r2": 0.08364197088790237,
-   "sd": 1.7435546380824343,
+   "b_zn": -1.7051378301409483,
+   "b_dx": -0.6905824465642056,
+   "t_zn": -3.2603659367814126,
+   "t_dx": -1.343029169920663,
+   "r2": 0.08368543842950449,
+   "sd": 1.7434975933745416,
    "n": 120
   }
  },
