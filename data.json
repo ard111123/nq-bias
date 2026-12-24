@@ -1,13 +1,13 @@
 {
- "generated_utc": "2026-12-24T17:31:21.382797+00:00",
+ "generated_utc": "2026-12-24T18:31:23.895213+00:00",
  "date": "2026-12-24",
  "dane": {
-  "stan": "ok",
-  "do": "2026-12-24T17:25:00+00:00",
-  "wiek_min": 6,
+  "stan": "zamkniete",
+  "do": "2026-12-24T18:05:00+00:00",
+  "wiek_min": null,
   "krotki": true,
-  "cena": 28329.5,
-  "cena_t": "2026-12-24T17:25:00+00:00",
+  "cena": 28267.25,
+  "cena_t": "2026-12-24T18:05:00+00:00",
   "cena_zrodlo": "swieca"
  },
  "sessions": [
@@ -63,7 +63,7 @@
    "range": {
     "typical": 311,
     "p75": 440,
-    "today": 229,
+    "today": 226,
     "scale": 0.73,
     "so_far": 200
    },
@@ -124,7 +124,7 @@
     },
     {
      "sc": 0.06,
-     "txt": "VIX 15.0, contango (0.80)",
+     "txt": "VIX 14.8, contango (0.79)",
      "sub": "spokojny reżim zmienności — lekki dryf w górę typowy dla risk-on",
      "pin": false,
      "g": "vol",
@@ -150,18 +150,18 @@
    "status": "done",
    "live_bias": null,
    "quant": {
-    "sigma_pts": 89.0,
+    "sigma_pts": 88.8,
     "q_pts": {
-     "0.05": -147,
+     "0.05": -146,
      "0.1": -105,
      "0.25": -48,
      "0.5": 10,
      "0.75": 62,
      "0.9": 102,
-     "0.95": 123
+     "0.95": 122
     },
     "range_pts": {
-     "0.1": 82,
+     "0.1": 81,
      "0.25": 96,
      "0.5": 122,
      "0.75": 163,
@@ -196,7 +196,7 @@
    "range": {
     "typical": 171,
     "p75": 241,
-    "today": 126,
+    "today": 124,
     "scale": 0.73
    },
    "why": [
@@ -245,7 +245,7 @@
    "range": {
     "typical": 449,
     "p75": 566,
-    "today": 330,
+    "today": 326,
     "scale": 0.73,
     "so_far": 204
    },
@@ -320,7 +320,7 @@
   {
    "id": "nypm",
    "name": "NY PM",
-   "status": "next",
+   "status": "live",
    "live_bias": null,
    "quant": null,
    "zamk": true,
@@ -330,29 +330,20 @@
    "start": "2026-12-24T13:30:00-05:00",
    "end": "2026-12-24T16:00:00-05:00",
    "bias": "bull",
-   "p_up": 0.56,
+   "p_up": 0.546,
    "vol": "normalna",
-   "note": null,
+   "note": "wyliczona w trakcie sesji",
    "rowno": false,
    "wstepny": false,
-   "strength": 1,
+   "strength": 0,
    "realized": null,
    "range": {
     "typical": 217,
     "p75": 271,
-    "today": 159,
+    "today": 158,
     "scale": 0.73
    },
    "why": [
-    {
-     "sc": 0.266,
-     "txt": "Otwarcie w zakresie poprzedniej sesji: dolna 1/3",
-     "plain": "otwarcie w zakresie poprzedniej sesji: dolna 1/3",
-     "sub": "cecha z modelu statystycznego (2 lata danych, sprawdzony poza próbką)",
-     "pin": false,
-     "g": "model",
-     "cls": "p"
-    },
     {
      "sc": 0.248,
      "txt": "Dolar od 18:00: mocno w dół",
@@ -381,6 +372,15 @@
      "cls": "p"
     },
     {
+     "sc": 0.196,
+     "txt": "Kierunek poprzedniej sesji: w dół",
+     "plain": "kierunek poprzedniej sesji: w dół",
+     "sub": "cecha z modelu statystycznego (2 lata danych, sprawdzony poza próbką)",
+     "pin": false,
+     "g": "model",
+     "cls": "p"
+    },
+    {
      "sc": -0.32,
      "txt": "Oczekiwana stopa Fed (ZQ) +10.3 pb → 4.17%",
      "sub": "rynek wycenia mniej cięć stóp — presja na tech",
@@ -399,8 +399,8 @@
      "ctx": true
     },
     {
-     "sc": 0.132,
-     "txt": "Dolar (DX) -0.26% od wczoraj",
+     "sc": 0.136,
+     "txt": "Dolar (DX) -0.27% od wczoraj",
      "sub": "słabszy dolar luzuje warunki finansowe · model: NQ -0.70% na każdy 1% DX (t=-1.4)",
      "pin": false,
      "g": "dollar",
@@ -409,19 +409,19 @@
     },
     {
      "sc": 0.13,
-     "txt": "Obligacje 10Y (ZN) -0.10% od wczoraj ≈ rentowności +1.6 pb",
-     "sub": "uwaga: ostatnio NQ rośnie razem z rentownościami (rynek gra wzrost gospodarczy, nie stopy), więc ten ruch wspiera NQ · model: NQ -1.71% na każdy 1% ZN (t=-3.3, 120 dni)",
+     "txt": "Spready kredytowe (HYG/LQD) +0.20%",
+     "sub": "obligacje śmieciowe drożeją względem bezpiecznych — apetyt na ryzyko",
      "pin": false,
-     "g": "rates",
+     "g": "credit",
      "cls": "p",
      "ctx": true
     },
     {
-     "sc": 0.119,
-     "txt": "Spready kredytowe (HYG/LQD) +0.19%",
-     "sub": "obligacje śmieciowe drożeją względem bezpiecznych — apetyt na ryzyko",
+     "sc": 0.111,
+     "txt": "Obligacje 10Y (ZN) -0.09% od wczoraj ≈ rentowności +1.4 pb",
+     "sub": "uwaga: ostatnio NQ rośnie razem z rentownościami (rynek gra wzrost gospodarczy, nie stopy), więc ten ruch wspiera NQ · model: NQ -1.71% na każdy 1% ZN (t=-3.3, 120 dni)",
      "pin": false,
-     "g": "credit",
+     "g": "rates",
      "cls": "p",
      "ctx": true
     },
@@ -455,11 +455,11 @@
    ],
    "model": true,
    "hist": {
-    "hit": 0.5373,
-    "n": 67,
-    "lo": 0.419,
-    "hi": 0.651,
-    "base": 0.5075,
+    "hit": 0.5144,
+    "n": 243,
+    "lo": 0.452,
+    "hi": 0.577,
+    "base": 0.5144,
     "edge": false
    },
    "first": null,
@@ -472,8 +472,8 @@
   "rowno": true,
   "drivers": [
    "Obligacje 10Y od 18:00: w dół",
-   "Otwarcie w zakresie poprzedniej sesji: dolna 1/3",
-   "Trend 20 dni (σ): słaby wzrost"
+   "Trend 20 dni (σ): słaby wzrost",
+   "Dolar od 18:00: mocno w dół"
   ],
   "har": null,
   "opex": false,
@@ -487,40 +487,40 @@
   }
  },
  "market": {
-  "NQ": 28329.5,
-  "US10Y": 5.034,
+  "NQ": 28267.25,
+  "US10Y": 5.028,
   "US2Y": 4.82,
-  "VIX": 14.98,
+  "VIX": 14.82,
   "Stopa Fed (ZQ)": "4.17%",
-  "ZN od wczoraj": "-0.10%",
-  "DX od wczoraj": "-0.26%",
-  "Ropa": "-0.2%",
-  "HYG/LQD": "+0.19%",
+  "ZN od wczoraj": "-0.09%",
+  "DX od wczoraj": "-0.27%",
+  "Ropa": "-0.9%",
+  "HYG/LQD": "+0.20%",
   "Fear&Greed": "54"
  },
  "levels": [
   {
    "name": "Call wall (gamma)",
-   "price": 28459.0,
+   "price": 28308.5,
    "kind": "gex",
-   "dist": 129.5,
+   "dist": 41.25,
    "side": "nad ceną",
    "with_bias": true
+  },
+  {
+   "name": "Put wall (gamma)",
+   "price": 28266.75,
+   "kind": "gex",
+   "dist": -0.5,
+   "side": "pod ceną",
+   "with_bias": false
   },
   {
    "name": "High Azja",
    "price": 28257.25,
    "kind": "liq",
    "zebrany": "2026-12-24T09:30:00-05:00",
-   "dist": -72.25,
-   "side": "pod ceną",
-   "with_bias": false
-  },
-  {
-   "name": "Put wall (gamma)",
-   "price": 28251.5,
-   "kind": "gex",
-   "dist": -78.0,
+   "dist": -10.0,
    "side": "pod ceną",
    "with_bias": false
   },
@@ -528,7 +528,7 @@
    "name": "Open RTH 9:30",
    "price": 28208.5,
    "kind": "ref",
-   "dist": -121.0,
+   "dist": -58.75,
    "side": "pod ceną",
    "with_bias": false
   },
@@ -536,7 +536,7 @@
    "name": "Open tygodnia",
    "price": 28195.0,
    "kind": "ref",
-   "dist": -134.5,
+   "dist": -72.25,
    "side": "pod ceną",
    "with_bias": false
   },
@@ -545,7 +545,7 @@
    "price": 28165.75,
    "kind": "liq",
    "zebrany": "2026-12-23T16:00:00-05:00",
-   "dist": -163.75,
+   "dist": -101.5,
    "side": "pod ceną",
    "with_bias": false
   },
@@ -553,7 +553,7 @@
    "name": "Zamknięcie wczoraj 16:00",
    "price": 28142.5,
    "kind": "ref",
-   "dist": -187.0,
+   "dist": -124.75,
    "side": "pod ceną",
    "with_bias": false
   },
@@ -562,15 +562,7 @@
    "price": 28057.75,
    "kind": "liq",
    "zebrany": null,
-   "dist": -271.75,
-   "side": "pod ceną",
-   "with_bias": false
-  },
-  {
-   "name": "Gamma flip",
-   "price": 27934.5,
-   "kind": "gex",
-   "dist": -395.0,
+   "dist": -209.5,
    "side": "pod ceną",
    "with_bias": false
   },
@@ -578,7 +570,15 @@
    "name": "POC wczoraj",
    "price": 27927.5,
    "kind": "vol",
-   "dist": -402.0,
+   "dist": -339.75,
+   "side": "pod ceną",
+   "with_bias": false
+  },
+  {
+   "name": "Gamma flip",
+   "price": 27841.75,
+   "kind": "gex",
+   "dist": -425.5,
    "side": "pod ceną",
    "with_bias": false
   },
@@ -587,7 +587,7 @@
    "price": 27701.0,
    "kind": "liq",
    "zebrany": null,
-   "dist": -628.5,
+   "dist": -566.25,
    "side": "pod ceną",
    "with_bias": false
   }
@@ -595,10 +595,10 @@
  "gamma": {
   "positive": true,
   "qqq": {
-   "spot": 681.88,
-   "call_wall": 685.0,
+   "spot": 680.01,
+   "call_wall": 681.0,
    "put_wall": 680.0,
-   "flip": 672.37
+   "flip": 669.78
   }
  },
  "events": [],
@@ -746,7 +746,7 @@
  },
  "sentiment": {
   "fng": {
-   "score": 54.5,
+   "score": 54.3,
    "rating": "neutral",
    "prev_week": 37.4
   },
@@ -824,12 +824,12 @@
    }
   },
   "rates_model": {
-   "b_zn": -1.7104606793279076,
-   "b_dx": -0.7035563619315958,
-   "t_zn": -3.2705597445554386,
-   "t_dx": -1.3738544782577229,
-   "r2": 0.08429610487133266,
-   "sd": 1.7446163622752635,
+   "b_zn": -1.7078907391543956,
+   "b_dx": -0.69937558539805,
+   "t_zn": -3.265197597613729,
+   "t_dx": -1.3659375205549333,
+   "r2": 0.08400580455313056,
+   "sd": 1.7440508103007777,
    "n": 120
   }
  },
@@ -1141,8 +1141,8 @@
   ]
  },
  "lv2": {
-  "asof": "2026-12-24T12:25:00-05:00",
-  "px": 28329.5,
+  "asof": "2026-12-24T13:05:00-05:00",
+  "px": 28267.25,
   "em": 347.5,
   "vix": 15.68,
   "em_hi": 28489.97,
@@ -1150,62 +1150,6 @@
   "o18": 28218.0,
   "o0": null,
   "k": [
-   [
-    28234.25,
-    28234.75,
-    28168.5,
-    28191.5,
-    "2026-12-23T23:35:00Z"
-   ],
-   [
-    28193.0,
-    28229.0,
-    28170.0,
-    28192.25,
-    "2026-12-23T23:40:00Z"
-   ],
-   [
-    28195.75,
-    28210.75,
-    28187.75,
-    28197.5,
-    "2026-12-23T23:45:00Z"
-   ],
-   [
-    28196.5,
-    28202.25,
-    28187.75,
-    28191.0,
-    "2026-12-23T23:50:00Z"
-   ],
-   [
-    28189.25,
-    28191.75,
-    28176.0,
-    28182.5,
-    "2026-12-23T23:55:00Z"
-   ],
-   [
-    28182.0,
-    28193.5,
-    28170.0,
-    28188.0,
-    "2026-12-24T00:00:00Z"
-   ],
-   [
-    28189.75,
-    28199.25,
-    28177.5,
-    28177.5,
-    "2026-12-24T00:05:00Z"
-   ],
-   [
-    28177.5,
-    28182.0,
-    28152.75,
-    28157.5,
-    "2026-12-24T00:10:00Z"
-   ],
    [
     28157.75,
     28172.75,
@@ -1846,23 +1790,69 @@
    [
     28322.75,
     28335.25,
-    28322.5,
-    28329.5,
+    28315.75,
+    28326.25,
     "2026-12-24T17:20:00Z"
+   ],
+   [
+    28325.25,
+    28338.25,
+    28320.75,
+    28329.75,
+    "2026-12-24T17:25:00Z"
+   ],
+   [
+    28330.0,
+    28332.5,
+    28287.5,
+    28300.25,
+    "2026-12-24T17:30:00Z"
+   ],
+   [
+    28300.75,
+    28306.0,
+    28275.5,
+    28279.5,
+    "2026-12-24T17:35:00Z"
+   ],
+   [
+    28279.75,
+    28280.25,
+    28242.0,
+    28258.75,
+    "2026-12-24T17:40:00Z"
+   ],
+   [
+    28259.0,
+    28277.75,
+    28244.0,
+    28276.75,
+    "2026-12-24T17:45:00Z"
+   ],
+   [
+    28275.0,
+    28294.25,
+    28244.5,
+    28273.25,
+    "2026-12-24T17:50:00Z"
+   ],
+   [
+    28273.75,
+    28294.75,
+    28216.5,
+    28277.0,
+    "2026-12-24T17:55:00Z"
+   ],
+   [
+    28273.75,
+    28305.0,
+    28265.0,
+    28267.25,
+    "2026-12-24T18:00:00Z"
    ]
   ],
   "boxes": [],
   "touched": [
-   {
-    "t": "2026-12-24T04:05:00Z",
-    "mid": 28152.73,
-    "h": 8.0
-   },
-   {
-    "t": "2026-12-24T04:20:00Z",
-    "mid": 28167.5,
-    "h": 8.0
-   },
    {
     "t": "2026-12-24T04:35:00Z",
     "mid": 28150.0,
@@ -1904,18 +1894,28 @@
     "h": 8.0
    },
    {
-    "t": "2026-12-24T16:35:00Z",
-    "mid": 28342.5,
+    "t": "2026-12-24T17:00:00Z",
+    "mid": 28347.5,
     "h": 8.0
    },
    {
-    "t": "2026-12-24T17:00:00Z",
-    "mid": 28352.5,
+    "t": "2026-12-24T17:30:00Z",
+    "mid": 28300.0,
+    "h": 8.0
+   },
+   {
+    "t": "2026-12-24T17:40:00Z",
+    "mid": 28250.0,
+    "h": 8.0
+   },
+   {
+    "t": "2026-12-24T18:00:00Z",
+    "mid": 28300.0,
     "h": 8.0
    }
   ],
   "do": "22:00",
-  "pusto": "Dziś skrócona sesja w USA. Szanse są sprawdzone tylko dla pełnych dni, więc ich nie pokazuję.",
+  "pusto": "Rynek jest zamknięty. Levele i szanse wrócą z nowymi świecami.",
   "jak": [
    "Procent mówi, czy cena dojdzie do levela do 22:00 (16:00 NY). Nie mówi, czy się od niego odbije.",
    "Sprawdzone na 50 dniach prawdziwego NQ: przy prognozie średnio 81% cena doszła w 80% przypadków.",
@@ -1991,12 +1991,12 @@
  },
  "scen": {
   "v": 1,
-  "asof": "2026-12-24T17:25:00+00:00",
+  "asof": "2026-12-24T18:05:00+00:00",
   "wazne_do": null,
   "wiek": {
-   "stan": "aktualne",
-   "min": 6,
-   "txt": "Świece do 18:25, sprzed 6 min."
+   "stan": "historyczne",
+   "min": 26,
+   "txt": "Rynek jest zamknięty. Ostatnia świeca: 19:05."
   },
   "sesja": null,
   "aktualny": null,
@@ -2006,8 +2006,8 @@
    "bias": null,
    "dlaczego": null,
    "plynnosc": [],
-   "stalo": "NQ: 28329,5 o 18:25.",
-   "czekamy": "Dziś nie ma już sesji do oceny (skrócony dzień w USA).",
+   "stalo": "Ostatnia znana cena NQ: 28267,25 o 19:05.",
+   "czekamy": "Czekam na otwarcie rynku.",
    "wzrost": null,
    "spadek": null,
    "uniewaznia": null,
@@ -2015,23 +2015,19 @@
   }
  },
  "teraz": {
-  "asof": "2026-12-24T17:25:00+00:00",
+  "asof": "2026-12-24T18:05:00+00:00",
   "date": "2026-12-24",
-  "head": "Bez wyraźnego kierunku: −38 pkt w ostatnią godzinę",
+  "head": "Rynek zamknięty",
+  "brak_swiec": false,
   "czemu": [
-   "Nic szczególnego: przez 15 min tylko 22 pkt, mniej niż zwykle o tej porze."
+   "Rynek jest zamknięty. Komentarz, stan sesji i szanse wrócą z nowymi świecami."
   ],
   "manip": {
-   "label": "Powrót po dłuższym wybiciu",
+   "label": "Bez oceny",
    "cls": "",
-   "text": "Cena wyszła nad high pierwszych 15 min NY (28342,25) 3 h temu, najdalej o 47 pkt, a wróciła pod ten level dopiero 15 min temu. To za długo na klasyczną manipulację, wybicie po prostu się nie utrzymało."
+   "text": ""
   },
-  "szukaj": [
-   "Short przy powrocie do 28342,25 (FVG lub OB przy levelu). Scenariusz psuje zamknięcie 5m z powrotem nad tym levelem.",
-   "Dziś skrócona sesja w USA (koniec ok. 13:15 NY, 19:15 u Ciebie). Obroty są małe."
-  ],
-  "ses_nazwa": null,
-  "ses_koniec": null,
+  "szukaj": [],
   "log": [
    {
     "t": "2026-12-24T14:40:00+00:00",
@@ -2052,12 +2048,17 @@
     "t": "2026-12-24T16:40:00+00:00",
     "k": "High OR30|góra|2026-12-24T15:05:00+00:00|akceptacja",
     "txt": "Wybicie nad high pierwszych 30 min NY (28360,5) się utrzymuje."
+   },
+   {
+    "t": "2026-12-24T17:46:00+00:00",
+    "k": "ruch|dół|2026-12-24T17",
+    "txt": "Wyraźnie spada: −83 pkt od 18:00. NVDA −0,9% w tym samym czasie, to odpowiada za ok. 35% ruchu NQ."
    }
   ]
  },
  "plan": {
   "date": "2026-12-24",
-  "asof": "2026-12-24T17:31:21.382797+00:00",
+  "asof": "2026-12-24T18:31:23.895213+00:00",
   "krotki": true,
   "cel": null,
   "ses": {},
