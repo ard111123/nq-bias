@@ -34,8 +34,6 @@ A.addEventListener("error",()=>{err=true;q("small").textContent="Nie udało się
 function play(){want=true;if(err)load(n);A.muted=false;setVol();const p=A.play();if(p)p.catch(e=>{if(e.name==="NotAllowedError")arm();});}
 // bez klikniecia przegladarka nie pusci dzwieku: wtedy rusza przy pierwszym kliknieciu
 function arm(){if(wait)return;wait=true;q("small").textContent="Kliknij gdziekolwiek, żeby włączyć";const go=e=>{if(!e.isTrusted)return;["pointerup","keydown"].forEach(x=>removeEventListener(x,go,true));wait=false;q("small").textContent=now().by;if(!S.off&&!box.contains(e.target))play();};["pointerup","keydown"].forEach(x=>addEventListener(x,go,true));}
-// Safari: pierwsze dotkniecie na logowaniu odblokowuje dzwiek, zeby zagralo zaraz po "Wejdz"
-function prime(){const go=()=>{["pointerup","keydown"].forEach(x=>removeEventListener(x,go,true));if(want)return;A.muted=true;const p=A.play();if(p)p.then(()=>{if(!want){A.pause();start();}A.muted=false;}).catch(()=>{A.muted=false;});};["pointerup","keydown"].forEach(x=>addEventListener(x,go,true));}
 const ui=()=>{const on=!A.paused&&want;q(".pl").innerHTML=on?PAUSE:PLAY;q(".pl").setAttribute("aria-label",on?"Zatrzymaj":"Odtwórz");};
 ["play","pause","playing"].forEach(e=>A.addEventListener(e,ui));
 A.addEventListener("ended",()=>{if(SONGS.length>1)load(n+1);else start();play();});
@@ -49,5 +47,5 @@ q(".x").onclick=()=>{S.off=true;save();want=false;A.pause();show();};
 pill.onclick=()=>{S.off=false;save();show();play();};
 window.nqMusic=()=>{if(!S.off)play();};
 setVol();show();load(0);
-if(!document.documentElement.classList.contains("gate"))nqMusic();else if(!S.off)prime(); // na logowaniu tylko sie wczytuje, gra po "Wejdz"
+if(!document.documentElement.classList.contains("gate"))nqMusic(); // na logowaniu tylko sie wczytuje, gra po "Wejdz"
 })();

@@ -50,13 +50,14 @@ document.addEventListener("DOMContentLoaded",()=>{
     :'<p>Wpisz swój kod, żeby wejść.</p><label class="t1" for="gk">Kod dostępu</label><input id="gk" type="text" placeholder="NQ-XXXX-XXXX" maxlength="16" autocapitalize="characters" spellcheck="false" aria-describedby="ge"><div class="er" id="ge" role="alert"></div><label class="rm"><input type="checkbox" checked>Zapamiętaj mnie</label><button class="go">Wejdź</button>')+'</form>';
   document.body.append(g);
   const q=s=>g.querySelector(s),form=q("form"),inp=q("#gk"),btn=q(".go");(inp||btn).focus({preventScroll:true});
-  if(known)q(".no").onclick=out;
+  if(known)q(".no").onclick=out;let pk="",ph="";const cl=v=>v.toUpperCase().replace(/[^A-Z0-9]/g,""); // kod sprawdzany juz przy wpisywaniu, zeby po "Wejdz" telefon od razu puscil dzwiek
+  if(inp)inp.addEventListener("input",async()=>{const v=cl(inp.value);if(v.length<10||v===pk)return;try{const h=await hash(v);if(cl(inp.value)===v){pk=v;ph=h;}}catch(x){}});
   form.onsubmit=async e=>{e.preventDefault();if(btn.disabled)return;
-    if(!known){btn.disabled=true;g.classList.remove("bad");let h="";try{h=await hash(inp.value);}catch(x){}
+    if(!known){btn.disabled=true;g.classList.remove("bad");let h="";try{h=pk&&pk===cl(inp.value)?ph:await hash(inp.value);}catch(x){}
       if(!ok(h)){btn.disabled=false;q(".er").textContent=inp.value.trim()?"Ten kod nie działa. Sprawdź, czy nie ma literówki.":"Najpierw wpisz kod.";void g.offsetWidth;g.classList.add("bad");inp.focus();return;}
       put(sessionStorage,h);if(q(".rm input").checked)put(localStorage,h);}
     else{btn.disabled=true;put(sessionStorage,get(localStorage));}
-    if(window.nqMusic)window.nqMusic();
+    if(window.nqMusic)window.nqMusic();if(inp)inp.blur();
     enter();};
   // --- swiece w tle i animacja wejscia ---
   const cv=q("canvas"),x=cv.getContext("2d"),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
