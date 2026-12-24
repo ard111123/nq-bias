@@ -33,7 +33,7 @@ function play(){want=true;pre=false;if(rdy){P.setVolume(S.vol);P.unMute();P.play
 function arm(){if(wait)return;wait=true;if(!tried&&!bad){tried=pre=true;P.mute();P.playVideo();}if(!bad)info("Kliknij gdziekolwiek, żeby włączyć");const go=e=>{if(!e.isTrusted)return;["pointerup","keydown"].forEach(x=>removeEventListener(x,go,true));wait=false;if(!S.off&&!box.contains(e.target))play();};["pointerup","keydown"].forEach(x=>addEventListener(x,go,true));}
 function make(){if(P||document.getElementById("ytapi"))return;const s=document.createElement("script");s.id="ytapi";s.src="https://www.youtube.com/iframe_api";s.onerror=()=>info("YouTube jest zablokowany");document.head.appendChild(s);}
 window.onYouTubeIframeAPIReady=function(){P=new YT.Player("musv",{width:200,height:200,videoId:SONGS[0],playerVars:{start:t0(),playsinline:1,controls:0,rel:0},events:{
-  onReady(){rdy=true;P.setVolume(S.vol);if(want){P.playVideo();setTimeout(()=>{if(![1,3].includes(P.getPlayerState()))arm();},1500);}},
+  onReady(){rdy=true;P.setVolume(S.vol);if(want){P.playVideo();setTimeout(()=>{if(![1,3].includes(P.getPlayerState()))arm();},1500);}else if(!bad){tried=pre=true;P.mute();P.playVideo();}},
   onAutoplayBlocked:arm,
   onStateChange(e){if(pre){if(e.data===1){P.pauseVideo();P.seekTo(t0(),true);}return;}const on=e.data===1;q(".pl").innerHTML=on||e.data===3?PAUSE:PLAY;q(".pl").setAttribute("aria-label",on?"Zatrzymaj":"Odtwórz");
     if(on){bad=false;skips=0;const d=P.getVideoData()||{};if(d.title)q("b").textContent=d.title;info((d.author||"YouTube").replace(/ - Topic$/,""));}
@@ -48,5 +48,5 @@ vol.oninput=()=>{S.vol=+vol.value;save();if(rdy){P.unMute();P.setVolume(S.vol);}
 q(".x").onclick=()=>{S.off=true;save();want=false;if(rdy)P.pauseVideo();show();};
 pill.onclick=()=>{S.off=false;save();show();play();};
 setInterval(()=>{if(rdy&&!S.off){const d=P.getDuration();if(d)q(".p i").style.width=100*P.getCurrentTime()/d+"%";}},500);
-window.nqMusic=()=>{if(!S.off)play();};show();nqMusic(); // laduje sie od razu; dzwiek od pierwszego klikniecia
+window.nqMusic=()=>{if(!S.off)play();};show();if(!document.documentElement.classList.contains("gate"))nqMusic();else if(!S.off)make(); // na logowaniu laduje sie po cichu, gra po "Wejdz"
 })();
