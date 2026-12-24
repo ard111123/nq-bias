@@ -60,7 +60,7 @@ document.addEventListener("DOMContentLoaded",()=>{
     enter();};
   // --- swiece w tle i animacja wejscia ---
   const cv=q("canvas"),x=cv.getContext("2d"),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
-  let W=0,Ht=0,off=0,t0=0,last=0,mid=0,C=[],open=false;const CW=26,UP="#22c55e",DN="#f43f5e";
+  let W=0,Ht=0,off=0,t0=0,last=0,mid=0,C=[],open=false;const CW=26,UP="#14532d",DN="#6b1330";
   const size=()=>{const d=Math.min(2,devicePixelRatio||1);W=innerWidth;Ht=innerHeight;cv.width=W*d;cv.height=Ht*d;x.setTransform(d,0,0,d,0,0);fill();if(calm)draw(0,0);};
   let price=0;const add=b=>{const o=price,c=o+(Math.random()-.5+b)*46;price=c;C.push({o,c,h:Math.max(o,c)+Math.random()*20,l:Math.min(o,c)-Math.random()*20});};
   const fill=()=>{while(C.length<W/CW+4)add(.03);};
@@ -72,14 +72,14 @@ document.addEventListener("DOMContentLoaded",()=>{
     x.globalAlpha=1;x.fillStyle="#0a0b0d";x.fillRect(0,0,W,Ht);
     const y=v=>Ht*(W<620?.86-.36*run:.5)-(v-mid)*(1+run*.25);
     for(let i=0;i<n;i++){const k=C[i],px=W-(n-i-1)*CW-off+CW,up=k.c>=k.o;
-      const a=.10+.5*Math.pow(Math.max(0,px/W),2.2);x.globalAlpha=Math.min(1,a+run*.6);x.fillStyle=up?UP:DN;
+      const a=.30+.7*Math.pow(Math.max(0,px/W),2.2);x.globalAlpha=Math.min(1,a+run*.6);x.fillStyle=up?UP:DN;
       x.fillRect(px+7,y(k.h),2,y(k.l)-y(k.h));const a1=y(Math.max(k.o,k.c));x.fillRect(px,a1,16,Math.max(2,y(Math.min(k.o,k.c))-a1));}
     x.globalAlpha=1;
     if(t0&&T>.95){const N=W<620?7:14,w=W/N;
       for(let i=0;i<N;i++){const d=i/N*.3+(i*7%5)*.018,a=ez((T-.95-d)/.5),b=ez((T-1.95-d)/.6),top=Ht*(1-a),bot=Ht*(1-b),X=Math.floor(i*w),X2=Math.ceil((i+1)*w);
         if(b>0)x.clearRect(X,0,X2-X,Ht);
         if(bot>top){x.fillStyle=[3,8,11].includes(i)?DN:UP;x.globalAlpha=1;x.fillRect(X,top,X2-X,bot-top);x.fillStyle="rgba(10,11,13,"+(.10+(i%3)*.10)+")";x.fillRect(X,top,X2-X,bot-top);}
-        if(a>0&&a<1){x.fillStyle="#fff";x.fillRect(X+w/2-1,top-60,2,60);}
+        if(a>0&&a<1){x.fillStyle="#3f7a57";x.fillRect(X+w/2-1,top-60,2,60);}
       }}
   }
   const unlock=()=>{if(open)return;open=true;R.classList.remove("gate");scrollTo(0,0);};
