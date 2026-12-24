@@ -1,13 +1,13 @@
 {
- "generated_utc": "2026-12-24T16:31:34.287588+00:00",
+ "generated_utc": "2026-12-24T17:31:21.382797+00:00",
  "date": "2026-12-24",
  "dane": {
   "stan": "ok",
-  "do": "2026-12-24T16:25:00+00:00",
+  "do": "2026-12-24T17:25:00+00:00",
   "wiek_min": 6,
   "krotki": true,
-  "cena": 28361.5,
-  "cena_t": "2026-12-24T16:25:00+00:00",
+  "cena": 28329.5,
+  "cena_t": "2026-12-24T17:25:00+00:00",
   "cena_zrodlo": "swieca"
  },
  "sessions": [
@@ -63,7 +63,7 @@
    "range": {
     "typical": 311,
     "p75": 440,
-    "today": 228,
+    "today": 229,
     "scale": 0.73,
     "so_far": 200
    },
@@ -150,7 +150,7 @@
    "status": "done",
    "live_bias": null,
    "quant": {
-    "sigma_pts": 89.1,
+    "sigma_pts": 89.0,
     "q_pts": {
      "0.05": -147,
      "0.1": -105,
@@ -163,12 +163,12 @@
     "range_pts": {
      "0.1": 82,
      "0.25": 96,
-     "0.5": 123,
+     "0.5": 122,
      "0.75": 163,
-     "0.9": 205
+     "0.9": 204
     },
-    "up_pts": 71,
-    "dn_pts": 76,
+    "up_pts": 70,
+    "dn_pts": 75,
     "p_up_base": 0.5338,
     "touch_up": [
      0.946,
@@ -225,19 +225,13 @@
   {
    "id": "nyam",
    "name": "NY AM",
-   "status": "live",
-   "live_bias": {
-    "p_state": 0.9562,
-    "p_rest": 0.5261,
-    "n": 555,
-    "reason": "ny_am 11:31: stan sesji byczy 96% (ruch +0.41 typ., pozycja 86% zakresu, nad open); dalszy ruch: brak przewagi, baza 53%",
-    "od_pl": "15:00"
-   },
+   "status": "done",
+   "live_bias": null,
    "quant": null,
    "zamk": false,
    "brak": false,
    "stare": false,
-   "realized_pts": 153,
+   "realized_pts": 127,
    "start": "2026-12-24T09:30:00-05:00",
    "end": "2026-12-24T12:00:00-05:00",
    "bias": "bull",
@@ -247,11 +241,11 @@
    "rowno": true,
    "wstepny": false,
    "strength": 0,
-   "realized": 0.542,
+   "realized": 0.45,
    "range": {
     "typical": 449,
     "p75": 566,
-    "today": 329,
+    "today": 330,
     "scale": 0.73,
     "so_far": 204
    },
@@ -293,42 +287,6 @@
      "cls": "n"
     },
     {
-     "sc": -0.4,
-     "txt": "Oczekiwana stopa Fed (ZQ) +10.3 pb → 4.17%",
-     "sub": "rynek wycenia mniej cięć stóp — presja na tech",
-     "pin": false,
-     "g": "fed",
-     "cls": "n",
-     "ctx": true
-    },
-    {
-     "sc": 0.144,
-     "txt": "Dolar (DX) -0.22% od wczoraj",
-     "sub": "słabszy dolar luzuje warunki finansowe · model: NQ -0.71% na każdy 1% DX (t=-1.4)",
-     "pin": false,
-     "g": "dollar",
-     "cls": "p",
-     "ctx": true
-    },
-    {
-     "sc": 0.121,
-     "txt": "Spready kredytowe (HYG/LQD) +0.15%",
-     "sub": "obligacje śmieciowe drożeją względem bezpiecznych — apetyt na ryzyko",
-     "pin": false,
-     "g": "credit",
-     "cls": "p",
-     "ctx": true
-    },
-    {
-     "sc": 0.116,
-     "txt": "Obligacje 10Y (ZN) -0.07% od wczoraj ≈ rentowności +1.1 pb",
-     "sub": "uwaga: ostatnio NQ rośnie razem z rentownościami (rynek gra wzrost gospodarczy, nie stopy), więc ten ruch wspiera NQ · model: NQ -1.71% na każdy 1% ZN (t=-3.3, 120 dni)",
-     "pin": false,
-     "g": "rates",
-     "cls": "p",
-     "ctx": true
-    },
-    {
      "sc": 0.097,
      "txt": "Momentum 20 dni: +6.9% (+0.81σ), cena nad EMA50",
      "sub": "trend dzienny (time-series momentum) — przewaga po stronie trendu",
@@ -345,24 +303,6 @@
      "g": "markov",
      "cls": "n",
      "ctx": true
-    },
-    {
-     "sc": 0.019,
-     "txt": "COT (CFTC, 2026-12-21): pozycje dużych graczy na NQ",
-     "sub": "asset managerowie dokładają longi (+1.6 pp OI w 4 tyg.)",
-     "pin": false,
-     "g": "sent",
-     "cls": "w",
-     "ctx": true
-    },
-    {
-     "sc": 0,
-     "txt": "Gamma dealerów dodatnia (opcje QQQ)",
-     "sub": "dealerzy tłumią ruchy — częstsze odbicia od leveli, mniejsze rozszerzenia",
-     "pin": false,
-     "g": "vol",
-     "cls": "w",
-     "ctx": true
     }
    ],
    "model": true,
@@ -375,21 +315,7 @@
     "edge": false
    },
    "first": null,
-   "pred": {
-    "exp": {
-     "p": 0.509,
-     "hist": {
-      "hit": 0.5462,
-      "n": 119,
-      "lo": 0.457,
-      "hi": 0.633,
-      "base": 0.5546,
-      "edge": false
-     },
-     "typical": 449,
-     "partial": false
-    }
-   }
+   "pred": {}
   },
   {
    "id": "nypm",
@@ -404,12 +330,12 @@
    "start": "2026-12-24T13:30:00-05:00",
    "end": "2026-12-24T16:00:00-05:00",
    "bias": "bull",
-   "p_up": 0.519,
+   "p_up": 0.56,
    "vol": "normalna",
    "note": null,
-   "rowno": true,
-   "wstepny": true,
-   "strength": 0,
+   "rowno": false,
+   "wstepny": false,
+   "strength": 1,
    "realized": null,
    "range": {
     "typical": 217,
@@ -418,6 +344,15 @@
     "scale": 0.73
    },
    "why": [
+    {
+     "sc": 0.266,
+     "txt": "Otwarcie w zakresie poprzedniej sesji: dolna 1/3",
+     "plain": "otwarcie w zakresie poprzedniej sesji: dolna 1/3",
+     "sub": "cecha z modelu statystycznego (2 lata danych, sprawdzony poza próbką)",
+     "pin": false,
+     "g": "model",
+     "cls": "p"
+    },
     {
      "sc": 0.248,
      "txt": "Dolar od 18:00: mocno w dół",
@@ -446,15 +381,6 @@
      "cls": "p"
     },
     {
-     "sc": -0.213,
-     "txt": "Kierunek poprzedniej sesji: w górę",
-     "plain": "kierunek poprzedniej sesji: w górę",
-     "sub": "cecha z modelu statystycznego (2 lata danych, sprawdzony poza próbką)",
-     "pin": false,
-     "g": "model",
-     "cls": "n"
-    },
-    {
      "sc": -0.32,
      "txt": "Oczekiwana stopa Fed (ZQ) +10.3 pb → 4.17%",
      "sub": "rynek wycenia mniej cięć stóp — presja na tech",
@@ -464,8 +390,8 @@
      "ctx": true
     },
     {
-     "sc": -0.183,
-     "txt": "Statystyka sesji: łańcuch z NY AM (P wzrostu poprzedniej 72%) → 44% dla NY PM",
+     "sc": -0.169,
+     "txt": "Statystyka sesji: gdy NY AM rosła, NY PM rosła w 10/23 dni (43%)",
      "sub": "łańcuch Markowa na 47 dniach danych 5m · bazowo NY PM rośnie w 43% dni",
      "pin": false,
      "g": "markov",
@@ -473,29 +399,29 @@
      "ctx": true
     },
     {
-     "sc": 0.115,
-     "txt": "Dolar (DX) -0.22% od wczoraj",
-     "sub": "słabszy dolar luzuje warunki finansowe · model: NQ -0.71% na każdy 1% DX (t=-1.4)",
+     "sc": 0.132,
+     "txt": "Dolar (DX) -0.26% od wczoraj",
+     "sub": "słabszy dolar luzuje warunki finansowe · model: NQ -0.70% na każdy 1% DX (t=-1.4)",
      "pin": false,
      "g": "dollar",
      "cls": "p",
      "ctx": true
     },
     {
-     "sc": 0.097,
-     "txt": "Spready kredytowe (HYG/LQD) +0.15%",
-     "sub": "obligacje śmieciowe drożeją względem bezpiecznych — apetyt na ryzyko",
+     "sc": 0.13,
+     "txt": "Obligacje 10Y (ZN) -0.10% od wczoraj ≈ rentowności +1.6 pb",
+     "sub": "uwaga: ostatnio NQ rośnie razem z rentownościami (rynek gra wzrost gospodarczy, nie stopy), więc ten ruch wspiera NQ · model: NQ -1.71% na każdy 1% ZN (t=-3.3, 120 dni)",
      "pin": false,
-     "g": "credit",
+     "g": "rates",
      "cls": "p",
      "ctx": true
     },
     {
-     "sc": 0.092,
-     "txt": "Obligacje 10Y (ZN) -0.07% od wczoraj ≈ rentowności +1.1 pb",
-     "sub": "uwaga: ostatnio NQ rośnie razem z rentownościami (rynek gra wzrost gospodarczy, nie stopy), więc ten ruch wspiera NQ · model: NQ -1.71% na każdy 1% ZN (t=-3.3, 120 dni)",
+     "sc": 0.119,
+     "txt": "Spready kredytowe (HYG/LQD) +0.19%",
+     "sub": "obligacje śmieciowe drożeją względem bezpiecznych — apetyt na ryzyko",
      "pin": false,
-     "g": "rates",
+     "g": "credit",
      "cls": "p",
      "ctx": true
     },
@@ -529,11 +455,11 @@
    ],
    "model": true,
    "hist": {
-    "hit": 0.55,
-    "n": 60,
-    "lo": 0.425,
-    "hi": 0.669,
-    "base": 0.5667,
+    "hit": 0.5373,
+    "n": 67,
+    "lo": 0.419,
+    "hi": 0.651,
+    "base": 0.5075,
     "edge": false
    },
    "first": null,
@@ -546,8 +472,8 @@
   "rowno": true,
   "drivers": [
    "Obligacje 10Y od 18:00: w dół",
-   "Trend 20 dni (σ): słaby wzrost",
-   "Dolar od 18:00: mocno w dół"
+   "Otwarcie w zakresie poprzedniej sesji: dolna 1/3",
+   "Trend 20 dni (σ): słaby wzrost"
   ],
   "har": null,
   "opex": false,
@@ -561,23 +487,23 @@
   }
  },
  "market": {
-  "NQ": 28361.5,
-  "US10Y": 5.028,
+  "NQ": 28329.5,
+  "US10Y": 5.034,
   "US2Y": 4.82,
-  "VIX": 14.96,
+  "VIX": 14.98,
   "Stopa Fed (ZQ)": "4.17%",
-  "ZN od wczoraj": "-0.07%",
-  "DX od wczoraj": "-0.22%",
-  "Ropa": "-0.4%",
-  "HYG/LQD": "+0.15%",
+  "ZN od wczoraj": "-0.10%",
+  "DX od wczoraj": "-0.26%",
+  "Ropa": "-0.2%",
+  "HYG/LQD": "+0.19%",
   "Fear&Greed": "54"
  },
  "levels": [
   {
    "name": "Call wall (gamma)",
-   "price": 28437.5,
+   "price": 28459.0,
    "kind": "gex",
-   "dist": 76.0,
+   "dist": 129.5,
    "side": "nad ceną",
    "with_bias": true
   },
@@ -586,15 +512,15 @@
    "price": 28257.25,
    "kind": "liq",
    "zebrany": "2026-12-24T09:30:00-05:00",
-   "dist": -104.25,
+   "dist": -72.25,
    "side": "pod ceną",
    "with_bias": false
   },
   {
    "name": "Put wall (gamma)",
-   "price": 28230.0,
+   "price": 28251.5,
    "kind": "gex",
-   "dist": -131.5,
+   "dist": -78.0,
    "side": "pod ceną",
    "with_bias": false
   },
@@ -602,7 +528,7 @@
    "name": "Open RTH 9:30",
    "price": 28208.5,
    "kind": "ref",
-   "dist": -153.0,
+   "dist": -121.0,
    "side": "pod ceną",
    "with_bias": false
   },
@@ -610,7 +536,7 @@
    "name": "Open tygodnia",
    "price": 28195.0,
    "kind": "ref",
-   "dist": -166.5,
+   "dist": -134.5,
    "side": "pod ceną",
    "with_bias": false
   },
@@ -619,7 +545,7 @@
    "price": 28165.75,
    "kind": "liq",
    "zebrany": "2026-12-23T16:00:00-05:00",
-   "dist": -195.75,
+   "dist": -163.75,
    "side": "pod ceną",
    "with_bias": false
   },
@@ -627,7 +553,7 @@
    "name": "Zamknięcie wczoraj 16:00",
    "price": 28142.5,
    "kind": "ref",
-   "dist": -219.0,
+   "dist": -187.0,
    "side": "pod ceną",
    "with_bias": false
   },
@@ -636,7 +562,15 @@
    "price": 28057.75,
    "kind": "liq",
    "zebrany": null,
-   "dist": -303.75,
+   "dist": -271.75,
+   "side": "pod ceną",
+   "with_bias": false
+  },
+  {
+   "name": "Gamma flip",
+   "price": 27934.5,
+   "kind": "gex",
+   "dist": -395.0,
    "side": "pod ceną",
    "with_bias": false
   },
@@ -644,15 +578,7 @@
    "name": "POC wczoraj",
    "price": 27927.5,
    "kind": "vol",
-   "dist": -434.0,
-   "side": "pod ceną",
-   "with_bias": false
-  },
-  {
-   "name": "Gamma flip",
-   "price": 27904.0,
-   "kind": "gex",
-   "dist": -457.5,
+   "dist": -402.0,
    "side": "pod ceną",
    "with_bias": false
   },
@@ -661,7 +587,7 @@
    "price": 27701.0,
    "kind": "liq",
    "zebrany": null,
-   "dist": -660.5,
+   "dist": -628.5,
    "side": "pod ceną",
    "with_bias": false
   }
@@ -669,17 +595,17 @@
  "gamma": {
   "positive": true,
   "qqq": {
-   "spot": 683.17,
+   "spot": 681.88,
    "call_wall": 685.0,
    "put_wall": 680.0,
-   "flip": 672.15
+   "flip": 672.37
   }
  },
  "events": [],
  "learning": {
-  "n": 2215,
+  "n": 2216,
   "n_bt": 2211,
-  "n_live": 4,
+  "n_live": 5,
   "mult": {
    "markov": 1.0,
    "trend": 1.0,
@@ -820,7 +746,7 @@
  },
  "sentiment": {
   "fng": {
-   "score": 54.2,
+   "score": 54.5,
    "rating": "neutral",
    "prev_week": 37.4
   },
@@ -888,7 +814,7 @@
    },
    "nyam": {
     "hit": 1.0,
-    "n": 1,
+    "n": 2,
     "brak": 0
    },
    "nypm": {
@@ -898,12 +824,12 @@
    }
   },
   "rates_model": {
-   "b_zn": -1.7097053957842598,
-   "b_dx": -0.7066112447003613,
-   "t_zn": -3.2670529575776626,
-   "t_dx": -1.3776544447161985,
-   "r2": 0.08413965850169958,
-   "sd": 1.745019649321249,
+   "b_zn": -1.7104606793279076,
+   "b_dx": -0.7035563619315958,
+   "t_zn": -3.2705597445554386,
+   "t_dx": -1.3738544782577229,
+   "r2": 0.08429610487133266,
+   "sd": 1.7446163622752635,
    "n": 120
   }
  },
@@ -1215,8 +1141,8 @@
   ]
  },
  "lv2": {
-  "asof": "2026-12-24T11:25:00-05:00",
-  "px": 28361.5,
+  "asof": "2026-12-24T12:25:00-05:00",
+  "px": 28329.5,
   "em": 347.5,
   "vix": 15.68,
   "em_hi": 28489.97,
@@ -1224,90 +1150,6 @@
   "o18": 28218.0,
   "o0": null,
   "k": [
-   [
-    28178.5,
-    28190.5,
-    28178.5,
-    28188.75,
-    "2026-12-23T21:35:00Z"
-   ],
-   [
-    28188.25,
-    28205.0,
-    28186.0,
-    28198.0,
-    "2026-12-23T21:40:00Z"
-   ],
-   [
-    28197.5,
-    28202.75,
-    28189.25,
-    28191.5,
-    "2026-12-23T21:45:00Z"
-   ],
-   [
-    28192.5,
-    28194.75,
-    28177.5,
-    28178.0,
-    "2026-12-23T21:50:00Z"
-   ],
-   [
-    28178.5,
-    28200.75,
-    28176.5,
-    28198.5,
-    "2026-12-23T21:55:00Z"
-   ],
-   [
-    28218.0,
-    28218.0,
-    28176.5,
-    28187.5,
-    "2026-12-23T23:00:00Z"
-   ],
-   [
-    28189.0,
-    28218.0,
-    28187.5,
-    28218.0,
-    "2026-12-23T23:05:00Z"
-   ],
-   [
-    28215.0,
-    28251.75,
-    28212.25,
-    28236.5,
-    "2026-12-23T23:10:00Z"
-   ],
-   [
-    28235.0,
-    28256.25,
-    28232.0,
-    28244.25,
-    "2026-12-23T23:15:00Z"
-   ],
-   [
-    28243.5,
-    28250.0,
-    28236.75,
-    28245.5,
-    "2026-12-23T23:20:00Z"
-   ],
-   [
-    28246.5,
-    28257.25,
-    28233.5,
-    28235.5,
-    "2026-12-23T23:25:00Z"
-   ],
-   [
-    28236.0,
-    28240.25,
-    28219.25,
-    28236.25,
-    "2026-12-23T23:30:00Z"
-   ],
    [
     28234.25,
     28234.75,
@@ -1920,23 +1762,97 @@
    [
     28368.25,
     28370.25,
-    28359.0,
-    28361.5,
+    28355.75,
+    28367.0,
     "2026-12-24T16:20:00Z"
+   ],
+   [
+    28367.25,
+    28379.0,
+    28360.5,
+    28362.5,
+    "2026-12-24T16:25:00Z"
+   ],
+   [
+    28363.25,
+    28373.5,
+    28362.5,
+    28366.25,
+    "2026-12-24T16:30:00Z"
+   ],
+   [
+    28366.75,
+    28368.0,
+    28326.75,
+    28329.5,
+    "2026-12-24T16:35:00Z"
+   ],
+   [
+    28329.75,
+    28335.5,
+    28320.0,
+    28323.5,
+    "2026-12-24T16:40:00Z"
+   ],
+   [
+    28322.5,
+    28331.75,
+    28305.0,
+    28323.75,
+    "2026-12-24T16:45:00Z"
+   ],
+   [
+    28323.25,
+    28343.0,
+    28322.0,
+    28341.0,
+    "2026-12-24T16:50:00Z"
+   ],
+   [
+    28341.5,
+    28341.75,
+    28331.75,
+    28335.5,
+    "2026-12-24T16:55:00Z"
+   ],
+   [
+    28335.5,
+    28361.25,
+    28335.5,
+    28358.0,
+    "2026-12-24T17:00:00Z"
+   ],
+   [
+    28357.5,
+    28359.0,
+    28341.25,
+    28351.75,
+    "2026-12-24T17:05:00Z"
+   ],
+   [
+    28353.0,
+    28354.5,
+    28306.5,
+    28319.75,
+    "2026-12-24T17:10:00Z"
+   ],
+   [
+    28319.5,
+    28329.5,
+    28317.0,
+    28322.25,
+    "2026-12-24T17:15:00Z"
+   ],
+   [
+    28322.75,
+    28335.25,
+    28322.5,
+    28329.5,
+    "2026-12-24T17:20:00Z"
    ]
   ],
   "boxes": [],
   "touched": [
-   {
-    "t": "2026-12-24T03:10:00Z",
-    "mid": 28167.5,
-    "h": 8.0
-   },
-   {
-    "t": "2026-12-24T03:45:00Z",
-    "mid": 28116.12,
-    "h": 8.0
-   },
    {
     "t": "2026-12-24T04:05:00Z",
     "mid": 28152.73,
@@ -1985,6 +1901,16 @@
    {
     "t": "2026-12-24T15:15:00Z",
     "mid": 28350.0,
+    "h": 8.0
+   },
+   {
+    "t": "2026-12-24T16:35:00Z",
+    "mid": 28342.5,
+    "h": 8.0
+   },
+   {
+    "t": "2026-12-24T17:00:00Z",
+    "mid": 28352.5,
     "h": 8.0
    }
   ],
@@ -2065,103 +1991,47 @@
  },
  "scen": {
   "v": 1,
-  "asof": "2026-12-24T16:25:00+00:00",
-  "wazne_do": "2026-12-24T16:45:00+00:00",
+  "asof": "2026-12-24T17:25:00+00:00",
+  "wazne_do": null,
   "wiek": {
    "stan": "aktualne",
    "min": 6,
-   "txt": "Świece do 17:25, sprzed 6 min."
+   "txt": "Świece do 18:25, sprzed 6 min."
   },
-  "sesja": {
-   "id": "nyam",
-   "nazwa": "NY AM",
-   "trwa": true
-  },
-  "aktualny": true,
+  "sesja": null,
+  "aktualny": null,
   "przewaga": "Kierunek nie ma potwierdzonej przewagi. To plan na oba warianty, a nie sygnał.",
+  "liczby": {},
   "pola": {
-   "bias": "NY AM: lekko byczy (prawie remis).",
-   "dlaczego": "Nie ma mocnego powodu. Model widzi prawie remis.",
-   "plynnosc": [
-    {
-     "cena": 28185.25,
-     "nazwa": "low pierwszych 15 min NY",
-     "strona": "pod",
-     "zebrany": false,
-     "kiedy": null,
-     "p": null,
-     "txt": "28185,25 low pierwszych 15 min NY: niezebrane, 176 pkt pod ceną."
-    },
-    {
-     "cena": 28057.75,
-     "nazwa": "low Azji",
-     "strona": "pod",
-     "zebrany": false,
-     "kiedy": null,
-     "p": null,
-     "txt": "28057,75 low Azji: niezebrane, 304 pkt pod ceną."
-    },
-    {
-     "cena": 28360.5,
-     "nazwa": "high pierwszych 30 min NY",
-     "strona": "pod",
-     "zebrany": true,
-     "kiedy": "2026-12-24T15:05:00+00:00",
-     "p": null,
-     "txt": "28360,5 high pierwszych 30 min NY: przebite o 16:05, jeszcze bez rozstrzygnięcia."
-    },
-    {
-     "cena": 28257.25,
-     "nazwa": "high Azji",
-     "strona": "pod",
-     "zebrany": true,
-     "kiedy": "2026-12-24T14:30:00+00:00",
-     "p": null,
-     "txt": "28257,25 high Azji: przebite o 15:30, cena trzyma się nad levelem."
-    }
-   ],
-   "stalo": "Od otwarcia sesji (28208,5) NQ urósł o 153 pkt. W tej sesji przebite: high pierwszych 30 min NY o 16:05, high Azji o 15:30.",
-   "czekamy": "Rozstrzygnięcie przy 28360,5: utrzymanie nad levelem albo powrót.",
-   "wzrost": "Cena utrzymuje się nad 28360,5 (high pierwszych 30 min NY). Dalej nie ma niezebranego levela w zasięgu tej sesji. Zgodny z biasem.",
-   "spadek": "Zamknięcie 5m pod 28360,5 (high pierwszych 30 min NY). Następny cel: 28185,25 (low pierwszych 15 min NY). Przeciw biasowi.",
-   "uniewaznia": "Zamknięcie 5m pod 28116. Po nim sesja zwykle nie kończy się już po stronie biasu.",
-   "obserwuj": "Koniec NY AM o 18:00. Dziś skrócona sesja w USA, koniec ok. 19:15. Szans dojścia nie podaję, bo byłyby zawyżone."
-  },
-  "liczby": {
-   "px": 28361.5,
-   "open": 28208.5,
-   "inv": 28116.0,
-   "typ": 369.875,
-   "bias": "bull",
-   "prog_up": 28360.5,
-   "cel_up": null,
-   "prog_dn": 28360.5,
-   "cel_dn": 28185.25,
-   "p_state": null,
-   "t_uniew": null,
-   "t_powrot": null
+   "bias": null,
+   "dlaczego": null,
+   "plynnosc": [],
+   "stalo": "NQ: 28329,5 o 18:25.",
+   "czekamy": "Dziś nie ma już sesji do oceny (skrócony dzień w USA).",
+   "wzrost": null,
+   "spadek": null,
+   "uniewaznia": null,
+   "obserwuj": null
   }
  },
  "teraz": {
-  "asof": "2026-12-24T16:25:00+00:00",
+  "asof": "2026-12-24T17:25:00+00:00",
   "date": "2026-12-24",
-  "head": "Bez wyraźnego kierunku: +15 pkt w ostatnią godzinę",
+  "head": "Bez wyraźnego kierunku: −38 pkt w ostatnią godzinę",
   "czemu": [
-   "Nic szczególnego: przez 15 min tylko 9 pkt, mniej niż zwykle o tej porze."
+   "Nic szczególnego: przez 15 min tylko 22 pkt, mniej niż zwykle o tej porze."
   ],
   "manip": {
-   "label": "Nierozstrzygnięte, cena miele level",
-   "cls": "uw",
-   "text": "Cena 80 min temu wyszła nad high pierwszych 30 min NY (28360,5), najdalej o 29 pkt, i od tego czasu przechodzi przez ten level w obie strony. Nie widać ani czystego zebrania stopów, ani wybicia."
+   "label": "Powrót po dłuższym wybiciu",
+   "cls": "",
+   "text": "Cena wyszła nad high pierwszych 15 min NY (28342,25) 3 h temu, najdalej o 47 pkt, a wróciła pod ten level dopiero 15 min temu. To za długo na klasyczną manipulację, wybicie po prostu się nie utrzymało."
   },
   "szukaj": [
-   "Short dopiero po zamknięciu 5m z powrotem pod 28360,5. Scenariusz psuje wyjście nad 28389,5 (29 pkt od levela).",
-   "Long, jeśli cena utrzyma się nad 28360,5 i przetestuje go z drugiej strony.",
-   "Bias sesji NY AM: byczy 52%, więc long jest z nim zgodny.",
+   "Short przy powrocie do 28342,25 (FVG lub OB przy levelu). Scenariusz psuje zamknięcie 5m z powrotem nad tym levelem.",
    "Dziś skrócona sesja w USA (koniec ok. 13:15 NY, 19:15 u Ciebie). Obroty są małe."
   ],
-  "ses_nazwa": "NY AM",
-  "ses_koniec": "2026-12-24T12:00:00-05:00",
+  "ses_nazwa": null,
+  "ses_koniec": null,
   "log": [
    {
     "t": "2026-12-24T14:40:00+00:00",
@@ -2177,12 +2047,17 @@
     "t": "2026-12-24T15:10:00+00:00",
     "k": "High OR30|góra|2026-12-24T15:05:00+00:00|zebranie",
     "txt": "Zebranie stopów nad high pierwszych 30 min NY (28360,5), cena wróciła."
+   },
+   {
+    "t": "2026-12-24T16:40:00+00:00",
+    "k": "High OR30|góra|2026-12-24T15:05:00+00:00|akceptacja",
+    "txt": "Wybicie nad high pierwszych 30 min NY (28360,5) się utrzymuje."
    }
   ]
  },
  "plan": {
   "date": "2026-12-24",
-  "asof": "2026-12-24T16:31:34.287588+00:00",
+  "asof": "2026-12-24T17:31:21.382797+00:00",
   "krotki": true,
   "cel": null,
   "ses": {},
