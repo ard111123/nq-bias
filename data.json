@@ -1,11 +1,11 @@
 {
- "generated_utc": "2026-12-24T20:31:23.291926+00:00",
- "date": "2026-12-24",
+ "generated_utc": "2026-12-24T21:35:29.241788+00:00",
+ "date": "2026-12-28",
  "dane": {
   "stan": "zamkniete",
   "do": "2026-12-24T18:05:00+00:00",
   "wiek_min": null,
-  "krotki": true,
+  "krotki": false,
   "cena": 28267.25,
   "cena_t": "2026-12-24T18:05:00+00:00",
   "cena_zrodlo": "swieca"
@@ -14,28 +14,28 @@
   {
    "id": "asia",
    "name": "Azja",
-   "status": "done",
+   "status": "next",
    "live_bias": null,
    "quant": {
-    "sigma_pts": 133.5,
+    "sigma_pts": 111.5,
     "q_pts": {
-     "0.05": -224,
-     "0.1": -146,
-     "0.25": -67,
+     "0.05": -187,
+     "0.1": -122,
+     "0.25": -56,
      "0.5": 4,
-     "0.75": 82,
-     "0.9": 154,
-     "0.95": 201
+     "0.75": 68,
+     "0.9": 128,
+     "0.95": 168
     },
     "range_pts": {
-     "0.1": 99,
-     "0.25": 133,
-     "0.5": 175,
-     "0.75": 237,
-     "0.9": 336
+     "0.1": 86,
+     "0.25": 116,
+     "0.5": 152,
+     "0.75": 206,
+     "0.9": 292
     },
-    "up_pts": 97,
-    "dn_pts": 109,
+    "up_pts": 81,
+    "dn_pts": 91,
     "p_up_base": 0.5123,
     "touch_up": [
      0.946,
@@ -49,29 +49,28 @@
    "zamk": false,
    "brak": false,
    "stare": false,
-   "realized_pts": -66,
-   "start": "2026-12-23T18:00:00-05:00",
-   "end": "2026-12-24T00:00:00-05:00",
+   "realized_pts": null,
+   "start": "2026-12-27T18:00:00-05:00",
+   "end": "2026-12-28T00:00:00-05:00",
    "bias": "bull",
-   "p_up": 0.523,
+   "p_up": 0.528,
    "vol": "normalna",
-   "note": "prognoza sprzed startu sesji",
+   "note": null,
    "rowno": false,
    "wstepny": false,
    "strength": 0,
-   "realized": -0.234,
+   "realized": null,
    "range": {
     "typical": 311,
     "p75": 440,
     "today": 226,
-    "scale": 0.73,
-    "so_far": 200
+    "scale": 0.73
    },
    "why": [
     {
-     "sc": 0.156,
-     "txt": "Otwarcie vs wczorajszy RTH: nad RTH",
-     "plain": "otwarcie vs wczorajszy RTH: nad RTH",
+     "sc": 0.177,
+     "txt": "Dzień tygodnia: pon",
+     "plain": "dzień tygodnia: pon",
      "sub": "cecha z modelu statystycznego (2 lata danych, sprawdzony poza próbką)",
      "pin": false,
      "g": "model",
@@ -96,29 +95,56 @@
      "cls": "n"
     },
     {
-     "sc": -0.107,
-     "txt": "Zamknięcie poprzedniej w zakresie: przy high",
-     "plain": "zamknięcie poprzedniej w zakresie: przy high",
+     "sc": 0.055,
+     "txt": "VIX (percentyl 1 rok): niski",
+     "plain": "VIX (percentyl 1 rok): niski",
      "sub": "cecha z modelu statystycznego (2 lata danych, sprawdzony poza próbką)",
      "pin": false,
      "g": "model",
-     "cls": "n"
+     "cls": "p"
     },
     {
-     "sc": -0.483,
-     "txt": "Statystyka sesji: gdy NY PM (wczoraj) rosła, Azja rosła w 6/19 dni (32%)",
-     "sub": "łańcuch Markowa na 46 dniach danych 5m · bazowo Azja rośnie w 39% dni",
+     "sc": -0.2,
+     "txt": "Oczekiwana stopa Fed (ZQ) +10.3 pb → 4.17%",
+     "sub": "rynek wycenia mniej cięć stóp — presja na tech",
      "pin": false,
-     "g": "markov",
+     "g": "fed",
      "cls": "n",
      "ctx": true
     },
     {
-     "sc": 0.121,
-     "txt": "Momentum 20 dni: +6.9% (+0.81σ), cena nad EMA50",
+     "sc": 0.142,
+     "txt": "Momentum 20 dni: +8.0% (+0.95σ), cena nad EMA50",
      "sub": "trend dzienny (time-series momentum) — przewaga po stronie trendu",
      "pin": false,
      "g": "trend",
+     "cls": "p",
+     "ctx": true
+    },
+    {
+     "sc": 0.085,
+     "txt": "Dolar (DX) -0.27% od wczoraj",
+     "sub": "słabszy dolar luzuje warunki finansowe · model: NQ -0.70% na każdy 1% DX (t=-1.4)",
+     "pin": false,
+     "g": "dollar",
+     "cls": "p",
+     "ctx": true
+    },
+    {
+     "sc": 0.085,
+     "txt": "Spready kredytowe (HYG/LQD) +0.21%",
+     "sub": "obligacje śmieciowe drożeją względem bezpiecznych — apetyt na ryzyko",
+     "pin": false,
+     "g": "credit",
+     "cls": "p",
+     "ctx": true
+    },
+    {
+     "sc": 0.069,
+     "txt": "Obligacje 10Y (ZN) -0.09% od wczoraj ≈ rentowności +1.4 pb",
+     "sub": "uwaga: ostatnio NQ rośnie razem z rentownościami (rynek gra wzrost gospodarczy, nie stopy), więc ten ruch wspiera NQ · model: NQ -1.71% na każdy 1% ZN (t=-3.3, 120 dni)",
+     "pin": false,
+     "g": "rates",
      "cls": "p",
      "ctx": true
     },
@@ -129,6 +155,15 @@
      "pin": false,
      "g": "vol",
      "cls": "p",
+     "ctx": true
+    },
+    {
+     "sc": 0.009,
+     "txt": "COT (CFTC, 2026-12-21): pozycje dużych graczy na NQ",
+     "sub": "asset managerowie dokładają longi (+1.6 pp OI w 4 tyg.)",
+     "pin": false,
+     "g": "sent",
+     "cls": "w",
      "ctx": true
     }
    ],
@@ -142,55 +177,40 @@
     "edge": false
    },
    "first": null,
-   "pred": {}
+   "pred": {
+    "exp": {
+     "p": 0.499,
+     "hist": {
+      "hit": 0.5462,
+      "n": 119,
+      "lo": 0.457,
+      "hi": 0.633,
+      "base": 0.5546,
+      "edge": false
+     },
+     "typical": 311,
+     "partial": false
+    }
+   }
   },
   {
    "id": "lon",
    "name": "Londyn",
-   "status": "done",
+   "status": "next",
    "live_bias": null,
-   "quant": {
-    "sigma_pts": 88.8,
-    "q_pts": {
-     "0.05": -146,
-     "0.1": -105,
-     "0.25": -48,
-     "0.5": 10,
-     "0.75": 62,
-     "0.9": 102,
-     "0.95": 122
-    },
-    "range_pts": {
-     "0.1": 81,
-     "0.25": 96,
-     "0.5": 122,
-     "0.75": 163,
-     "0.9": 204
-    },
-    "up_pts": 70,
-    "dn_pts": 75,
-    "p_up_base": 0.5338,
-    "touch_up": [
-     0.946,
-     0.957
-    ],
-    "touch_dn": [
-     0.94,
-     1.016
-    ]
-   },
+   "quant": null,
    "zamk": false,
-   "brak": true,
+   "brak": false,
    "stare": false,
    "realized_pts": null,
-   "start": "2026-12-24T02:00:00-05:00",
-   "end": "2026-12-24T05:00:00-05:00",
-   "bias": "bear",
-   "p_up": 0.498,
+   "start": "2026-12-28T02:00:00-05:00",
+   "end": "2026-12-28T05:00:00-05:00",
+   "bias": "bull",
+   "p_up": 0.528,
    "vol": "normalna",
-   "note": "prognoza sprzed startu sesji",
-   "rowno": true,
-   "wstepny": false,
+   "note": null,
+   "rowno": false,
+   "wstepny": true,
    "strength": 0,
    "realized": null,
    "range": {
@@ -201,64 +221,158 @@
    },
    "why": [
     {
-     "sc": 0.243,
-     "txt": "Statystyka sesji: gdy Azja spadała, Londyn rosła w 16/27 dni (59%)",
-     "sub": "łańcuch Markowa na 46 dniach danych 5m · bazowo Londyn rośnie w 61% dni",
+     "sc": 0.144,
+     "txt": "Dzień tygodnia: pon",
+     "plain": "dzień tygodnia: pon",
+     "sub": "cecha z modelu statystycznego (2 lata danych, sprawdzony poza próbką)",
      "pin": false,
-     "g": "markov",
+     "g": "model",
      "cls": "p"
     },
     {
-     "sc": 0.097,
-     "txt": "Momentum 20 dni: +6.9% (+0.81σ), cena nad EMA50",
-     "sub": "trend dzienny (time-series momentum) — przewaga po stronie trendu",
-     "pin": false,
-     "g": "trend",
-     "cls": "p"
-    }
-   ],
-   "model": false,
-   "hist": null,
-   "first": null,
-   "pred": {}
-  },
-  {
-   "id": "nyam",
-   "name": "NY AM",
-   "status": "done",
-   "live_bias": null,
-   "quant": null,
-   "zamk": false,
-   "brak": false,
-   "stare": false,
-   "realized_pts": 127,
-   "start": "2026-12-24T09:30:00-05:00",
-   "end": "2026-12-24T12:00:00-05:00",
-   "bias": "bull",
-   "p_up": 0.518,
-   "vol": "normalna",
-   "note": "prognoza sprzed startu sesji",
-   "rowno": true,
-   "wstepny": false,
-   "strength": 0,
-   "realized": 0.45,
-   "range": {
-    "typical": 449,
-    "p75": 566,
-    "today": 326,
-    "scale": 0.73,
-    "so_far": 204
-   },
-   "why": [
-    {
-     "sc": -0.51,
-     "txt": "Obligacje 10Y od 18:00: w dół",
-     "plain": "obligacje 10Y od 18:00: w dół",
+     "sc": -0.13,
+     "txt": "VIX (percentyl 1 rok): niski",
+     "plain": "VIX (percentyl 1 rok): niski",
      "sub": "cecha z modelu statystycznego (2 lata danych, sprawdzony poza próbką)",
      "pin": false,
      "g": "model",
      "cls": "n"
     },
+    {
+     "sc": -0.111,
+     "txt": "Trend 20 dni (σ): słaby wzrost",
+     "plain": "trend 20 dni (σ): słaby wzrost",
+     "sub": "cecha z modelu statystycznego (2 lata danych, sprawdzony poza próbką)",
+     "pin": false,
+     "g": "model",
+     "cls": "n"
+    },
+    {
+     "sc": -0.095,
+     "txt": "Ostatnie 5 dni: mocno w górę",
+     "plain": "ostatnie 5 dni: mocno w górę",
+     "sub": "cecha z modelu statystycznego (2 lata danych, sprawdzony poza próbką)",
+     "pin": false,
+     "g": "model",
+     "cls": "n"
+    },
+    {
+     "sc": 0.293,
+     "txt": "Statystyka sesji: łańcuch z Azja (P wzrostu poprzedniej 53%) → 60% dla Londyn",
+     "sub": "łańcuch Markowa na 46 dniach danych 5m · bazowo Londyn rośnie w 61% dni",
+     "pin": false,
+     "g": "markov",
+     "cls": "p",
+     "ctx": true
+    },
+    {
+     "sc": -0.28,
+     "txt": "Oczekiwana stopa Fed (ZQ) +10.3 pb → 4.17%",
+     "sub": "rynek wycenia mniej cięć stóp — presja na tech",
+     "pin": false,
+     "g": "fed",
+     "cls": "n",
+     "ctx": true
+    },
+    {
+     "sc": 0.119,
+     "txt": "Dolar (DX) -0.27% od wczoraj",
+     "sub": "słabszy dolar luzuje warunki finansowe · model: NQ -0.70% na każdy 1% DX (t=-1.4)",
+     "pin": false,
+     "g": "dollar",
+     "cls": "p",
+     "ctx": true
+    },
+    {
+     "sc": 0.119,
+     "txt": "Spready kredytowe (HYG/LQD) +0.21%",
+     "sub": "obligacje śmieciowe drożeją względem bezpiecznych — apetyt na ryzyko",
+     "pin": false,
+     "g": "credit",
+     "cls": "p",
+     "ctx": true
+    },
+    {
+     "sc": 0.114,
+     "txt": "Momentum 20 dni: +8.0% (+0.95σ), cena nad EMA50",
+     "sub": "trend dzienny (time-series momentum) — przewaga po stronie trendu",
+     "pin": false,
+     "g": "trend",
+     "cls": "p",
+     "ctx": true
+    },
+    {
+     "sc": 0.097,
+     "txt": "Obligacje 10Y (ZN) -0.09% od wczoraj ≈ rentowności +1.4 pb",
+     "sub": "uwaga: ostatnio NQ rośnie razem z rentownościami (rynek gra wzrost gospodarczy, nie stopy), więc ten ruch wspiera NQ · model: NQ -1.71% na każdy 1% ZN (t=-3.3, 120 dni)",
+     "pin": false,
+     "g": "rates",
+     "cls": "p",
+     "ctx": true
+    },
+    {
+     "sc": 0.013,
+     "txt": "COT (CFTC, 2026-12-21): pozycje dużych graczy na NQ",
+     "sub": "asset managerowie dokładają longi (+1.6 pp OI w 4 tyg.)",
+     "pin": false,
+     "g": "sent",
+     "cls": "w",
+     "ctx": true
+    }
+   ],
+   "model": true,
+   "hist": {
+    "hit": 0.5758,
+    "n": 66,
+    "lo": 0.456,
+    "hi": 0.688,
+    "base": 0.5758,
+    "edge": false
+   },
+   "first": null,
+   "pred": {
+    "exp": {
+     "p": 0.361,
+     "hist": {
+      "hit": 0.7662,
+      "n": 231,
+      "lo": 0.708,
+      "hi": 0.816,
+      "base": 0.5801,
+      "edge": true
+     },
+     "typical": 171,
+     "partial": true
+    }
+   }
+  },
+  {
+   "id": "nyam",
+   "name": "NY AM",
+   "status": "next",
+   "live_bias": null,
+   "quant": null,
+   "zamk": false,
+   "brak": false,
+   "stare": false,
+   "realized_pts": null,
+   "start": "2026-12-28T09:30:00-05:00",
+   "end": "2026-12-28T12:00:00-05:00",
+   "bias": "bull",
+   "p_up": 0.508,
+   "vol": "normalna",
+   "note": null,
+   "rowno": true,
+   "wstepny": true,
+   "strength": 0,
+   "realized": null,
+   "range": {
+    "typical": 449,
+    "p75": 566,
+    "today": 326,
+    "scale": 0.73
+   },
+   "why": [
     {
      "sc": -0.264,
      "txt": "Trend 20 dni (σ): słaby wzrost",
@@ -269,13 +383,13 @@
      "cls": "n"
     },
     {
-     "sc": -0.185,
-     "txt": "Luka do wczorajszego zamknięcia (ATR): mała w górę",
-     "plain": "luka do wczorajszego zamknięcia (ATR): mała w górę",
+     "sc": 0.206,
+     "txt": "Dzień tygodnia: pon",
+     "plain": "dzień tygodnia: pon",
      "sub": "cecha z modelu statystycznego (2 lata danych, sprawdzony poza próbką)",
      "pin": false,
      "g": "model",
-     "cls": "n"
+     "cls": "p"
     },
     {
      "sc": -0.141,
@@ -287,8 +401,53 @@
      "cls": "n"
     },
     {
-     "sc": 0.097,
-     "txt": "Momentum 20 dni: +6.9% (+0.81σ), cena nad EMA50",
+     "sc": -0.128,
+     "txt": "Wczorajszy zakres vs ATR20: kompresja",
+     "plain": "wczorajszy zakres vs ATR20: kompresja",
+     "sub": "cecha z modelu statystycznego (2 lata danych, sprawdzony poza próbką)",
+     "pin": false,
+     "g": "model",
+     "cls": "n"
+    },
+    {
+     "sc": -0.4,
+     "txt": "Oczekiwana stopa Fed (ZQ) +10.3 pb → 4.17%",
+     "sub": "rynek wycenia mniej cięć stóp — presja na tech",
+     "pin": false,
+     "g": "fed",
+     "cls": "n",
+     "ctx": true
+    },
+    {
+     "sc": 0.171,
+     "txt": "Spready kredytowe (HYG/LQD) +0.21%",
+     "sub": "obligacje śmieciowe drożeją względem bezpiecznych — apetyt na ryzyko",
+     "pin": false,
+     "g": "credit",
+     "cls": "p",
+     "ctx": true
+    },
+    {
+     "sc": 0.17,
+     "txt": "Dolar (DX) -0.27% od wczoraj",
+     "sub": "słabszy dolar luzuje warunki finansowe · model: NQ -0.70% na każdy 1% DX (t=-1.4)",
+     "pin": false,
+     "g": "dollar",
+     "cls": "p",
+     "ctx": true
+    },
+    {
+     "sc": 0.139,
+     "txt": "Obligacje 10Y (ZN) -0.09% od wczoraj ≈ rentowności +1.4 pb",
+     "sub": "uwaga: ostatnio NQ rośnie razem z rentownościami (rynek gra wzrost gospodarczy, nie stopy), więc ten ruch wspiera NQ · model: NQ -1.71% na każdy 1% ZN (t=-3.3, 120 dni)",
+     "pin": false,
+     "g": "rates",
+     "cls": "p",
+     "ctx": true
+    },
+    {
+     "sc": 0.114,
+     "txt": "Momentum 20 dni: +8.0% (+0.95σ), cena nad EMA50",
      "sub": "trend dzienny (time-series momentum) — przewaga po stronie trendu",
      "pin": false,
      "g": "trend",
@@ -296,12 +455,30 @@
      "ctx": true
     },
     {
-     "sc": -0.029,
-     "txt": "Statystyka sesji: łańcuch z Londyn (P wzrostu poprzedniej 58%) → 49% dla NY AM",
+     "sc": -0.045,
+     "txt": "Statystyka sesji: łańcuch z Londyn (P wzrostu poprzedniej 53%) → 48% dla NY AM",
      "sub": "łańcuch Markowa na 47 dniach danych 5m · bazowo NY AM rośnie w 49% dni",
      "pin": false,
      "g": "markov",
      "cls": "n",
+     "ctx": true
+    },
+    {
+     "sc": 0.019,
+     "txt": "COT (CFTC, 2026-12-21): pozycje dużych graczy na NQ",
+     "sub": "asset managerowie dokładają longi (+1.6 pp OI w 4 tyg.)",
+     "pin": false,
+     "g": "sent",
+     "cls": "w",
+     "ctx": true
+    },
+    {
+     "sc": 0,
+     "txt": "Gamma dealerów dodatnia (opcje QQQ)",
+     "sub": "dealerzy tłumią ruchy — częstsze odbicia od leveli, mniejsze rozszerzenia",
+     "pin": false,
+     "g": "vol",
+     "cls": "w",
      "ctx": true
     }
    ],
@@ -315,26 +492,60 @@
     "edge": false
    },
    "first": null,
-   "pred": {}
+   "pred": {
+    "exp": {
+     "p": 0.356,
+     "hist": {
+      "hit": 0.6555,
+      "n": 238,
+      "lo": 0.593,
+      "hi": 0.713,
+      "base": 0.5504,
+      "edge": true
+     },
+     "typical": 449,
+     "partial": true
+    },
+    "gap": {
+     "p": 0.881,
+     "hist": {
+      "hit": 0.881,
+      "n": 160
+     },
+     "lvl": 28277.0,
+     "done": false,
+     "dist": 10,
+     "atr": 0.02,
+     "pre": true
+    },
+    "vixr": {
+     "p": 0.323,
+     "hist": null,
+     "n_raw": 158,
+     "ratio": 0.79,
+     "big": false,
+     "scope": "day"
+    }
+   }
   },
   {
    "id": "nypm",
    "name": "NY PM",
-   "status": "live",
+   "status": "next",
    "live_bias": null,
    "quant": null,
-   "zamk": true,
+   "zamk": false,
    "brak": false,
    "stare": false,
    "realized_pts": null,
-   "start": "2026-12-24T13:30:00-05:00",
-   "end": "2026-12-24T16:00:00-05:00",
+   "start": "2026-12-28T13:30:00-05:00",
+   "end": "2026-12-28T16:00:00-05:00",
    "bias": "bull",
-   "p_up": 0.546,
+   "p_up": 0.548,
    "vol": "normalna",
-   "note": "wyliczona w trakcie sesji",
+   "note": null,
    "rowno": false,
-   "wstepny": false,
+   "wstepny": true,
    "strength": 0,
    "realized": null,
    "range": {
@@ -345,24 +556,6 @@
    },
    "why": [
     {
-     "sc": 0.248,
-     "txt": "Dolar od 18:00: mocno w dół",
-     "plain": "dolar od 18:00: mocno w dół",
-     "sub": "cecha z modelu statystycznego (2 lata danych, sprawdzony poza próbką)",
-     "pin": false,
-     "g": "model",
-     "cls": "p"
-    },
-    {
-     "sc": 0.239,
-     "txt": "Otwarcie vs wczorajszy RTH: nad RTH",
-     "plain": "otwarcie vs wczorajszy RTH: nad RTH",
-     "sub": "cecha z modelu statystycznego (2 lata danych, sprawdzony poza próbką)",
-     "pin": false,
-     "g": "model",
-     "cls": "p"
-    },
-    {
      "sc": 0.231,
      "txt": "Ostatnie 5 dni: mocno w górę",
      "plain": "ostatnie 5 dni: mocno w górę",
@@ -372,13 +565,31 @@
      "cls": "p"
     },
     {
-     "sc": 0.196,
-     "txt": "Kierunek poprzedniej sesji: w dół",
-     "plain": "kierunek poprzedniej sesji: w dół",
+     "sc": 0.139,
+     "txt": "Wczorajszy zakres vs ATR20: kompresja",
+     "plain": "wczorajszy zakres vs ATR20: kompresja",
      "sub": "cecha z modelu statystycznego (2 lata danych, sprawdzony poza próbką)",
      "pin": false,
      "g": "model",
      "cls": "p"
+    },
+    {
+     "sc": 0.103,
+     "txt": "Dzień tygodnia: pon",
+     "plain": "dzień tygodnia: pon",
+     "sub": "cecha z modelu statystycznego (2 lata danych, sprawdzony poza próbką)",
+     "pin": false,
+     "g": "model",
+     "cls": "p"
+    },
+    {
+     "sc": -0.086,
+     "txt": "VIX (percentyl 1 rok): niski",
+     "plain": "VIX (percentyl 1 rok): niski",
+     "sub": "cecha z modelu statystycznego (2 lata danych, sprawdzony poza próbką)",
+     "pin": false,
+     "g": "model",
+     "cls": "n"
     },
     {
      "sc": -0.32,
@@ -390,8 +601,8 @@
      "ctx": true
     },
     {
-     "sc": -0.169,
-     "txt": "Statystyka sesji: gdy NY AM rosła, NY PM rosła w 10/23 dni (43%)",
+     "sc": -0.193,
+     "txt": "Statystyka sesji: łańcuch z NY AM (P wzrostu poprzedniej 51%) → 43% dla NY PM",
      "sub": "łańcuch Markowa na 47 dniach danych 5m · bazowo NY PM rośnie w 43% dni",
      "pin": false,
      "g": "markov",
@@ -426,8 +637,8 @@
      "ctx": true
     },
     {
-     "sc": 0.081,
-     "txt": "Momentum 20 dni: +6.9% (+0.81σ), cena nad EMA50",
+     "sc": 0.095,
+     "txt": "Momentum 20 dni: +8.0% (+0.95σ), cena nad EMA50",
      "sub": "trend dzienny (time-series momentum) — przewaga po stronie trendu",
      "pin": false,
      "g": "trend",
@@ -463,21 +674,68 @@
     "edge": false
    },
    "first": null,
-   "pred": {}
+   "pred": {
+    "exp": {
+     "p": 0.32,
+     "hist": {
+      "hit": 0.684,
+      "n": 250,
+      "lo": 0.624,
+      "hi": 0.738,
+      "base": 0.536,
+      "edge": true
+     },
+     "typical": 217,
+     "partial": true
+    },
+    "vixr": {
+     "p": 0.323,
+     "hist": null,
+     "n_raw": 158,
+     "ratio": 0.79,
+     "big": false,
+     "scope": "day"
+    }
+   }
   }
  ],
  "day": {
   "bias": "bull",
-  "p_up": 0.518,
-  "rowno": true,
+  "p_up": 0.533,
+  "rowno": false,
   "drivers": [
-   "Obligacje 10Y od 18:00: w dół",
    "Trend 20 dni (σ): słaby wzrost",
-   "Dolar od 18:00: mocno w dół"
+   "Ostatnie 5 dni: mocno w górę",
+   "Dzień tygodnia: pon"
   ],
-  "har": null,
+  "har": {
+   "pts": 400,
+   "pct": 1.42,
+   "typ_pts": 382,
+   "big": true,
+   "acc": 0.712,
+   "r2": 0.592,
+   "adj": [
+    {
+     "k": "nr7",
+     "label": "wczoraj najwęższy dzień z 7 (NR7)",
+     "hit": 0.4147,
+     "base": 0.4896,
+     "n": 1430,
+     "up": false
+    },
+    {
+     "k": "v9_lo",
+     "label": "VIX9D/VIX nisko (spokój na krótko)",
+     "hit": 0.3183,
+     "base": 0.3962,
+     "n": 619,
+     "up": false
+    }
+   ]
+  },
   "opex": false,
-  "vix_ts": 0.818,
+  "vix_ts": 0.792,
   "live_bias": null,
   "gap_test": null,
   "gex": {
@@ -500,10 +758,35 @@
  },
  "levels": [
   {
+   "name": "High wczoraj (RTH)",
+   "price": 28389.5,
+   "kind": "liq",
+   "zebrany": null,
+   "dist": 122.25,
+   "side": "nad ceną",
+   "with_bias": true
+  },
+  {
+   "name": "POC wczoraj",
+   "price": 28342.5,
+   "kind": "vol",
+   "dist": 75.25,
+   "side": "nad ceną",
+   "with_bias": true
+  },
+  {
    "name": "Call wall (gamma)",
    "price": 28308.5,
    "kind": "gex",
    "dist": 41.25,
+   "side": "nad ceną",
+   "with_bias": true
+  },
+  {
+   "name": "Zamknięcie wczoraj 13:00",
+   "price": 28277.0,
+   "kind": "ref",
+   "dist": 9.75,
    "side": "nad ceną",
    "with_bias": true
   },
@@ -516,23 +799,6 @@
    "with_bias": false
   },
   {
-   "name": "High Azja",
-   "price": 28257.25,
-   "kind": "liq",
-   "zebrany": "2026-12-24T09:30:00-05:00",
-   "dist": -10.0,
-   "side": "pod ceną",
-   "with_bias": false
-  },
-  {
-   "name": "Open RTH 9:30",
-   "price": 28208.5,
-   "kind": "ref",
-   "dist": -58.75,
-   "side": "pod ceną",
-   "with_bias": false
-  },
-  {
    "name": "Open tygodnia",
    "price": 28195.0,
    "kind": "ref",
@@ -541,53 +807,19 @@
    "with_bias": false
   },
   {
-   "name": "High wczoraj (RTH)",
-   "price": 28165.75,
-   "kind": "liq",
-   "zebrany": "2026-12-23T16:00:00-05:00",
-   "dist": -101.5,
-   "side": "pod ceną",
-   "with_bias": false
-  },
-  {
-   "name": "Zamknięcie wczoraj 16:00",
-   "price": 28142.5,
-   "kind": "ref",
-   "dist": -124.75,
-   "side": "pod ceną",
-   "with_bias": false
-  },
-  {
-   "name": "Low Azja",
-   "price": 28057.75,
+   "name": "Low wczoraj (RTH)",
+   "price": 28185.25,
    "kind": "liq",
    "zebrany": null,
-   "dist": -209.5,
+   "dist": -82.0,
    "side": "pod ceną",
    "with_bias": false
   },
   {
    "name": "Gamma flip",
-   "price": 27933.25,
+   "price": 27933.5,
    "kind": "gex",
-   "dist": -334.0,
-   "side": "pod ceną",
-   "with_bias": false
-  },
-  {
-   "name": "POC wczoraj",
-   "price": 27927.5,
-   "kind": "vol",
-   "dist": -339.75,
-   "side": "pod ceną",
-   "with_bias": false
-  },
-  {
-   "name": "Low wczoraj (RTH)",
-   "price": 27701.0,
-   "kind": "liq",
-   "zebrany": null,
-   "dist": -566.25,
+   "dist": -333.75,
    "side": "pod ceną",
    "with_bias": false
   }
@@ -824,10 +1056,10 @@
    }
   },
   "rates_model": {
-   "b_zn": -1.7077456195124796,
-   "b_dx": -0.699156207908559,
-   "t_zn": -3.264744704592653,
-   "t_dx": -1.364656057284602,
+   "b_zn": -1.7077456195124803,
+   "b_dx": -0.6991562079085591,
+   "t_zn": -3.2647447045926543,
+   "t_dx": -1.3646560572846023,
    "r2": 0.08397883884249824,
    "sd": 1.7440508103007777,
    "n": 120
@@ -1995,7 +2227,7 @@
   "wazne_do": null,
   "wiek": {
    "stan": "historyczne",
-   "min": 146,
+   "min": 210,
    "txt": "Rynek jest zamknięty. Ostatnia świeca: 19:05."
   },
   "sesja": null,
@@ -2016,7 +2248,7 @@
  },
  "teraz": {
   "asof": "2026-12-24T18:05:00+00:00",
-  "date": "2026-12-24",
+  "date": "2026-12-28",
   "head": "Rynek zamknięty",
   "brak_swiec": false,
   "czemu": [
@@ -2028,40 +2260,47 @@
    "text": ""
   },
   "szukaj": [],
-  "log": [
-   {
-    "t": "2026-12-24T14:40:00+00:00",
-    "k": "High Azji|góra|2026-12-24T14:30:00+00:00|zebranie",
-    "txt": "Zebranie stopów nad high Azji (28257,25), cena wróciła."
-   },
-   {
-    "t": "2026-12-24T14:55:00+00:00",
-    "k": "High OR15|góra|2026-12-24T14:50:00+00:00|zebranie",
-    "txt": "Zebranie stopów nad high pierwszych 15 min NY (28342,25), cena wróciła."
-   },
-   {
-    "t": "2026-12-24T15:10:00+00:00",
-    "k": "High OR30|góra|2026-12-24T15:05:00+00:00|zebranie",
-    "txt": "Zebranie stopów nad high pierwszych 30 min NY (28360,5), cena wróciła."
-   },
-   {
-    "t": "2026-12-24T16:40:00+00:00",
-    "k": "High OR30|góra|2026-12-24T15:05:00+00:00|akceptacja",
-    "txt": "Wybicie nad high pierwszych 30 min NY (28360,5) się utrzymuje."
-   },
-   {
-    "t": "2026-12-24T17:46:00+00:00",
-    "k": "ruch|dół|2026-12-24T17",
-    "txt": "Wyraźnie spada: −83 pkt od 18:00. NVDA −0,9% w tym samym czasie, to odpowiada za ok. 35% ruchu NQ."
-   }
-  ]
+  "log": []
  },
  "plan": {
-  "date": "2026-12-24",
-  "asof": "2026-12-24T20:31:23.291926+00:00",
-  "krotki": true,
+  "date": "2026-12-28",
+  "asof": "2026-12-24T21:35:29.241788+00:00",
+  "krotki": false,
   "cel": null,
-  "ses": {},
+  "ses": {
+   "asia": {
+    "kons": 0.54,
+    "duzy": 0.14,
+    "txt": "raczej spokojna",
+    "wczesny": true,
+    "test": true,
+    "powody": []
+   },
+   "lon": {
+    "kons": 0.59,
+    "duzy": 0.12,
+    "txt": "raczej spokojna",
+    "wczesny": true,
+    "test": true,
+    "powody": []
+   },
+   "nyam": {
+    "kons": 0.72,
+    "duzy": 0.05,
+    "txt": "konsolidacja",
+    "wczesny": true,
+    "test": true,
+    "powody": []
+   },
+   "nypm": {
+    "kons": 0.72,
+    "duzy": 0.07,
+    "txt": "konsolidacja",
+    "wczesny": true,
+    "test": false,
+    "powody": []
+   }
+  },
   "fomc": false,
   "swieca": null
  }
