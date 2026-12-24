@@ -1,13 +1,13 @@
 {
- "generated_utc": "2026-12-24T10:41:05.499370+00:00",
+ "generated_utc": "2026-12-24T11:35:58.625247+00:00",
  "date": "2026-12-24",
  "dane": {
   "stan": "stare",
   "do": "2026-12-24T05:00:00+00:00",
-  "wiek_min": 341,
+  "wiek_min": 395,
   "krotki": true,
-  "cena": 28220.25,
-  "cena_t": "2026-12-24T10:31:17+00:00",
+  "cena": 28226.75,
+  "cena_t": "2026-12-24T11:25:54+00:00",
   "cena_zrodlo": "meta"
  },
  "sessions": [
@@ -157,7 +157,7 @@
      "0.25": -48,
      "0.5": 10,
      "0.75": 62,
-     "0.9": 101,
+     "0.9": 102,
      "0.95": 122
     },
     "range_pts": {
@@ -531,19 +531,19 @@
   }
  },
  "market": {
-  "NQ": 28220.25,
+  "NQ": 28226.75,
   "US10Y": 5.028,
   "US2Y": 4.82,
-  "VIX": 15.59,
+  "VIX": 15.6,
   "Stopa Fed (ZQ)": "4.36%",
-  "Ropa": "-0.2%",
+  "Ropa": "-0.3%",
   "HYG/LQD": "-0.00%",
   "Fear&Greed": "49"
  },
  "levels": [
   {
    "name": "Call wall (gamma)",
-   "price": 28301.75,
+   "price": 28308.25,
    "kind": "gex",
    "dist": 81.5,
    "side": "nad ceną",
@@ -554,7 +554,7 @@
    "price": 28257.25,
    "kind": "liq",
    "zebrany": null,
-   "dist": 37.0,
+   "dist": 30.5,
    "side": "nad ceną",
    "with_bias": true
   },
@@ -562,7 +562,7 @@
    "name": "Open tygodnia",
    "price": 28195.0,
    "kind": "ref",
-   "dist": -25.25,
+   "dist": -31.75,
    "side": "pod ceną",
    "with_bias": false
   },
@@ -571,7 +571,7 @@
    "price": 28165.75,
    "kind": "liq",
    "zebrany": "2026-12-23T16:00:00-05:00",
-   "dist": -54.5,
+   "dist": -61.0,
    "side": "pod ceną",
    "with_bias": false
   },
@@ -579,13 +579,13 @@
    "name": "Zamknięcie wczoraj 16:00",
    "price": 28143.5,
    "kind": "ref",
-   "dist": -76.75,
+   "dist": -83.25,
    "side": "pod ceną",
    "with_bias": false
   },
   {
    "name": "Put wall (gamma)",
-   "price": 28093.75,
+   "price": 28100.25,
    "kind": "gex",
    "dist": -126.5,
    "side": "pod ceną",
@@ -596,7 +596,7 @@
    "price": 28057.75,
    "kind": "liq",
    "zebrany": null,
-   "dist": -162.5,
+   "dist": -169.0,
    "side": "pod ceną",
    "with_bias": false
   },
@@ -604,13 +604,13 @@
    "name": "POC wczoraj",
    "price": 27927.5,
    "kind": "vol",
-   "dist": -292.75,
+   "dist": -299.25,
    "side": "pod ceną",
    "with_bias": false
   },
   {
    "name": "Gamma flip",
-   "price": 27843.75,
+   "price": 27850.25,
    "kind": "gex",
    "dist": -376.5,
    "side": "pod ceną",
@@ -621,7 +621,7 @@
    "price": 27701.0,
    "kind": "liq",
    "zebrany": null,
-   "dist": -519.25,
+   "dist": -525.75,
    "side": "pod ceną",
    "with_bias": false
   }
@@ -858,12 +858,12 @@
    }
   },
   "rates_model": {
-   "b_zn": -1.7044731602384098,
-   "b_dx": -0.692198770664185,
-   "t_zn": -3.2583107568209027,
-   "t_dx": -1.345637994561069,
-   "r2": 0.08360612120907662,
-   "sd": 1.7436883574549202,
+   "b_zn": -1.7056441030060625,
+   "b_dx": -0.6919316486630782,
+   "t_zn": -3.260529481681876,
+   "t_dx": -1.345495869084868,
+   "r2": 0.08370936560563513,
+   "sd": 1.7436514332173667,
    "n": 120
   }
  },
@@ -1949,7 +1949,7 @@
    }
   ],
   "do": "22:00",
-  "pusto": "Yahoo nie podaje świec NQ od 06:00. Znam tylko cenę: 28220,25 z 11:31. Levele i szanse wrócą z nowymi świecami.",
+  "pusto": "Yahoo nie podaje świec NQ od 06:00. Znam tylko cenę: 28226,75 z 12:25. Levele i szanse wrócą z nowymi świecami.",
   "jak": [
    "Procent mówi, czy cena dojdzie do levela do 22:00 (16:00 NY). Nie mówi, czy się od niego odbije.",
    "Sprawdzone na 50 dniach prawdziwego NQ: przy prognozie średnio 81% cena doszła w 80% przypadków.",
@@ -2029,7 +2029,7 @@
   "wazne_do": null,
   "wiek": {
    "stan": "historyczne",
-   "min": 341,
+   "min": 395,
    "txt": "Dane stoją od 06:00, a rynek działa. Nie używaj tego do wejścia."
   },
   "sesja": null,
@@ -2054,7 +2054,7 @@
   "head": "Brak świec NQ",
   "brak_swiec": true,
   "czemu": [
-   "Yahoo nie podaje świec NQ od 06:00. Znam tylko cenę: 28220,25 z 11:31. Komentarz, stan sesji i szanse wrócą z nowymi świecami."
+   "Yahoo nie podaje świec NQ od 06:00. Znam tylko cenę: 28226,75 z 12:25. Komentarz, stan sesji i szanse wrócą z nowymi świecami."
   ],
   "manip": {
    "label": "Bez oceny",
@@ -2066,7 +2066,7 @@
  },
  "plan": {
   "date": "2026-12-24",
-  "asof": "2026-12-24T10:41:05.499370+00:00",
+  "asof": "2026-12-24T11:35:58.625247+00:00",
   "krotki": true,
   "cel": null,
   "ses": {},
