@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-24T08:51:01.517214+00:00",
+ "generated_utc": "2026-12-24T09:46:04.601115+00:00",
  "date": "2026-12-24",
  "sessions": [
   {
@@ -49,7 +49,7 @@
     "typical": 311,
     "p75": 440,
     "today": 238,
-    "scale": 0.76,
+    "scale": 0.77,
     "so_far": 200
    },
    "why": [
@@ -134,10 +134,10 @@
    "name": "Londyn",
    "status": "live",
    "live_bias": {
-    "p_state": 0.5195,
-    "p_rest": 0.5287,
+    "p_state": 0.5051,
+    "p_rest": 0.4892,
     "n": 558,
-    "reason": "london 03:51: stan sesji byczy 52% (ruch +0.00 typ., pozycja 50% zakresu, pod open); dalszy ruch: brak przewagi, baza 53%"
+    "reason": "london 04:46: stan sesji byczy 51% (ruch +0.00 typ., pozycja 50% zakresu, pod open); dalszy ruch: brak przewagi, baza 49%"
    },
    "quant": {
     "sigma_pts": 88.4,
@@ -181,7 +181,7 @@
     "typical": 172,
     "p75": 241,
     "today": 132,
-    "scale": 0.76
+    "scale": 0.77
    },
    "why": [
     {
@@ -295,9 +295,9 @@
    },
    "pred": {
     "brk_hi": {
-     "p": 0.042,
+     "p": 0.01,
      "hist": {
-      "hit": 0.958,
+      "hit": 0.99,
       "n": 3395,
       "src": "quant"
      },
@@ -307,12 +307,12 @@
      "dist": 105,
      "p_open": 0.176,
      "live": true,
-     "min_left": 69
+     "min_left": 14
     },
     "brk_lo": {
-     "p": 0.085,
+     "p": 0.01,
      "hist": {
-      "hit": 0.915,
+      "hit": 0.99,
       "n": 3395,
       "src": "quant"
      },
@@ -322,7 +322,7 @@
      "dist": 94,
      "p_open": 0.447,
      "live": true,
-     "min_left": 69
+     "min_left": 14
     },
     "exp": {
      "p": 0.461,
@@ -367,7 +367,7 @@
     "typical": 427,
     "p75": 566,
     "today": 327,
-    "scale": 0.76
+    "scale": 0.77
    },
    "why": [
     {
@@ -534,7 +534,7 @@
     "typical": 217,
     "p75": 271,
     "today": 166,
-    "scale": 0.76
+    "scale": 0.77
    },
    "why": [
     {
@@ -712,11 +712,11 @@
   "NQ": 28152.0,
   "US10Y": 5.028,
   "US2Y": 4.82,
-  "VIX": 15.6,
+  "VIX": 15.61,
   "Stopa Fed (ZQ)": "4.36%",
   "ZN od wczoraj": "+0.00%",
   "DX od wczoraj": "-0.06%",
-  "Ropa": "-0.5%",
+  "Ropa": "-0.8%",
   "HYG/LQD": "-0.00%",
   "Fear&Greed": "49"
  },
@@ -1046,12 +1046,12 @@
    }
   },
   "rates_model": {
-   "b_zn": -1.7032218195011586,
-   "b_dx": -0.6901715017291016,
-   "t_zn": -3.2569777229323402,
-   "t_dx": -1.3412486902336178,
-   "r2": 0.08353074647997683,
-   "sd": 1.7435609332839581,
+   "b_zn": -1.7024550303189367,
+   "b_dx": -0.6899847923030674,
+   "t_zn": -3.2559061628807275,
+   "t_dx": -1.3408138310683169,
+   "r2": 0.08348031184831761,
+   "sd": 1.7435616516078467,
    "n": 120
   }
  },
