@@ -1,13 +1,13 @@
 {
- "generated_utc": "2026-12-24T13:31:39.103898+00:00",
+ "generated_utc": "2026-12-24T14:31:21.014076+00:00",
  "date": "2026-12-24",
  "dane": {
   "stan": "stare",
   "do": "2026-12-24T05:00:00+00:00",
-  "wiek_min": 511,
+  "wiek_min": 571,
   "krotki": true,
-  "cena": 28223.25,
-  "cena_t": "2026-12-24T13:21:44+00:00",
+  "cena": 28243.25,
+  "cena_t": "2026-12-24T14:21:26+00:00",
   "cena_zrodlo": "meta"
  },
  "sessions": [
@@ -63,8 +63,8 @@
    "range": {
     "typical": 311,
     "p75": 440,
-    "today": 238,
-    "scale": 0.77,
+    "today": 236,
+    "scale": 0.76,
     "so_far": 200
    },
    "why": [
@@ -105,9 +105,9 @@
      "cls": "n"
     },
     {
-     "sc": -0.338,
-     "txt": "Statystyka sesji: gdy NY PM (wczoraj) rosła, Azja rosła w 7/19 dni (37%)",
-     "sub": "łańcuch Markowa na 46 dniach danych 5m · bazowo Azja rośnie w 41% dni",
+     "sc": -0.429,
+     "txt": "Statystyka sesji: gdy NY PM (wczoraj) rosła, Azja rosła w 6/18 dni (33%)",
+     "sub": "łańcuch Markowa na 45 dniach danych 5m · bazowo Azja rośnie w 40% dni",
      "pin": false,
      "g": "markov",
      "cls": "n",
@@ -124,7 +124,7 @@
     },
     {
      "sc": 0.06,
-     "txt": "VIX 15.6, contango (0.82)",
+     "txt": "VIX 15.4, contango (0.81)",
      "sub": "spokojny reżim zmienności — lekki dryf w górę typowy dla risk-on",
      "pin": false,
      "g": "vol",
@@ -196,8 +196,8 @@
    "range": {
     "typical": 171,
     "p75": 241,
-    "today": 131,
-    "scale": 0.77
+    "today": 130,
+    "scale": 0.76
    },
    "why": [
     {
@@ -237,9 +237,9 @@
      "cls": "n"
     },
     {
-     "sc": 0.244,
+     "sc": 0.243,
      "txt": "Statystyka sesji: gdy Azja spadała, Londyn rosła w 16/27 dni (59%)",
-     "sub": "łańcuch Markowa na 47 dniach danych 5m · bazowo Londyn rośnie w 60% dni",
+     "sub": "łańcuch Markowa na 46 dniach danych 5m · bazowo Londyn rośnie w 61% dni",
      "pin": false,
      "g": "markov",
      "cls": "p",
@@ -270,19 +270,19 @@
   {
    "id": "nyam",
    "name": "NY AM",
-   "status": "next",
+   "status": "live",
    "live_bias": null,
    "quant": null,
    "zamk": false,
    "brak": false,
-   "stare": false,
+   "stare": true,
    "realized_pts": null,
    "start": "2026-12-24T09:30:00-05:00",
    "end": "2026-12-24T12:00:00-05:00",
    "bias": "bull",
    "p_up": 0.518,
    "vol": "normalna",
-   "note": "prognoza z ostatnich świeżych świec",
+   "note": "prognoza sprzed startu sesji",
    "rowno": true,
    "wstepny": false,
    "strength": 0,
@@ -290,8 +290,8 @@
    "range": {
     "typical": 449,
     "p75": 566,
-    "today": 344,
-    "scale": 0.77
+    "today": 340,
+    "scale": 0.76
    },
    "why": [
     {
@@ -331,12 +331,30 @@
      "cls": "p"
     },
     {
+     "sc": -0.4,
+     "txt": "Oczekiwana stopa Fed (ZQ) +10.3 pb → 4.17%",
+     "sub": "rynek wycenia mniej cięć stóp — presja na tech",
+     "pin": false,
+     "g": "fed",
+     "cls": "n",
+     "ctx": true
+    },
+    {
      "sc": 0.097,
      "txt": "Momentum 20 dni: +6.9% (+0.81σ), cena nad EMA50",
      "sub": "trend dzienny (time-series momentum) — przewaga po stronie trendu",
      "pin": false,
      "g": "trend",
      "cls": "p",
+     "ctx": true
+    },
+    {
+     "sc": -0.054,
+     "txt": "Statystyka sesji: łańcuch z Londyn (P wzrostu poprzedniej 50%) → 48% dla NY AM",
+     "sub": "łańcuch Markowa na 47 dniach danych 5m · bazowo NY AM rośnie w 49% dni",
+     "pin": false,
+     "g": "markov",
+     "cls": "n",
      "ctx": true
     },
     {
@@ -354,15 +372,6 @@
      "sub": "asset managerowie dokładają longi (+1.6 pp OI w 4 tyg.)",
      "pin": false,
      "g": "sent",
-     "cls": "w",
-     "ctx": true
-    },
-    {
-     "sc": -0.018,
-     "txt": "Statystyka sesji: łańcuch z Londyn (P wzrostu poprzedniej 50%) → 49% dla NY AM",
-     "sub": "łańcuch Markowa na 48 dniach danych 5m · bazowo NY AM rośnie w 50% dni",
-     "pin": false,
-     "g": "markov",
      "cls": "w",
      "ctx": true
     },
@@ -411,8 +420,8 @@
    "range": {
     "typical": 217,
     "p75": 271,
-    "today": 166,
-    "scale": 0.77
+    "today": 164,
+    "scale": 0.76
    },
    "why": [
     {
@@ -452,9 +461,18 @@
      "cls": "n"
     },
     {
-     "sc": -0.162,
-     "txt": "Statystyka sesji: łańcuch z NY AM (P wzrostu poprzedniej 52%) → 44% dla NY PM",
-     "sub": "łańcuch Markowa na 48 dniach danych 5m · bazowo NY PM rośnie w 44% dni",
+     "sc": -0.32,
+     "txt": "Oczekiwana stopa Fed (ZQ) +10.3 pb → 4.17%",
+     "sub": "rynek wycenia mniej cięć stóp — presja na tech",
+     "pin": false,
+     "g": "fed",
+     "cls": "n",
+     "ctx": true
+    },
+    {
+     "sc": -0.192,
+     "txt": "Statystyka sesji: łańcuch z NY AM (P wzrostu poprzedniej 52%) → 43% dla NY PM",
+     "sub": "łańcuch Markowa na 47 dniach danych 5m · bazowo NY PM rośnie w 43% dni",
      "pin": false,
      "g": "markov",
      "cls": "n",
@@ -531,21 +549,21 @@
   }
  },
  "market": {
-  "NQ": 28223.25,
-  "US10Y": 5.028,
+  "NQ": 28243.25,
+  "US10Y": 5.03,
   "US2Y": 4.82,
-  "VIX": 15.62,
-  "Stopa Fed (ZQ)": "4.36%",
-  "Ropa": "-0.7%",
+  "VIX": 15.45,
+  "Stopa Fed (ZQ)": "4.17%",
+  "Ropa": "-0.8%",
   "HYG/LQD": "-0.00%",
   "Fear&Greed": "53"
  },
  "levels": [
   {
    "name": "Call wall (gamma)",
-   "price": 28304.75,
+   "price": 28325.0,
    "kind": "gex",
-   "dist": 81.5,
+   "dist": 81.75,
    "side": "nad ceną",
    "with_bias": true
   },
@@ -554,7 +572,7 @@
    "price": 28257.25,
    "kind": "liq",
    "zebrany": null,
-   "dist": 34.0,
+   "dist": 14.0,
    "side": "nad ceną",
    "with_bias": true
   },
@@ -562,7 +580,7 @@
    "name": "Open tygodnia",
    "price": 28195.0,
    "kind": "ref",
-   "dist": -28.25,
+   "dist": -48.25,
    "side": "pod ceną",
    "with_bias": false
   },
@@ -571,7 +589,7 @@
    "price": 28165.75,
    "kind": "liq",
    "zebrany": "2026-12-23T16:00:00-05:00",
-   "dist": -57.5,
+   "dist": -77.5,
    "side": "pod ceną",
    "with_bias": false
   },
@@ -579,15 +597,15 @@
    "name": "Zamknięcie wczoraj 16:00",
    "price": 28142.5,
    "kind": "ref",
-   "dist": -80.75,
+   "dist": -100.75,
    "side": "pod ceną",
    "with_bias": false
   },
   {
    "name": "Put wall (gamma)",
-   "price": 28096.75,
+   "price": 28116.5,
    "kind": "gex",
-   "dist": -126.5,
+   "dist": -126.75,
    "side": "pod ceną",
    "with_bias": false
   },
@@ -596,7 +614,15 @@
    "price": 28057.75,
    "kind": "liq",
    "zebrany": null,
-   "dist": -165.5,
+   "dist": -185.5,
+   "side": "pod ceną",
+   "with_bias": false
+  },
+  {
+   "name": "Gamma flip",
+   "price": 27948.5,
+   "kind": "gex",
+   "dist": -294.75,
    "side": "pod ceną",
    "with_bias": false
   },
@@ -604,15 +630,7 @@
    "name": "POC wczoraj",
    "price": 27927.5,
    "kind": "vol",
-   "dist": -295.75,
-   "side": "pod ceną",
-   "with_bias": false
-  },
-  {
-   "name": "Gamma flip",
-   "price": 27925.5,
-   "kind": "gex",
-   "dist": -297.75,
+   "dist": -315.75,
    "side": "pod ceną",
    "with_bias": false
   },
@@ -621,7 +639,7 @@
    "price": 27701.0,
    "kind": "liq",
    "zebrany": null,
-   "dist": -522.25,
+   "dist": -542.25,
    "side": "pod ceną",
    "with_bias": false
   }
@@ -632,7 +650,7 @@
    "spot": 678.04,
    "call_wall": 680.0,
    "put_wall": 675.0,
-   "flip": 670.89
+   "flip": 670.96
   }
  },
  "events": [],
@@ -780,7 +798,7 @@
  },
  "sentiment": {
   "fng": {
-   "score": 52.8,
+   "score": 52.9,
    "rating": "neutral",
    "prev_week": 37.4
   },
@@ -799,20 +817,20 @@
  "validation": {
   "walk_forward": {
    "asia": {
-    "hit": 0.5555555555555556,
-    "n": 27
+    "hit": 0.5769230769230769,
+    "n": 26
    },
    "lon": {
-    "hit": 0.4583333333333333,
-    "n": 24
+    "hit": 0.48,
+    "n": 25
    },
    "nyam": {
-    "hit": 0.3684210526315789,
-    "n": 19
+    "hit": 0.3888888888888889,
+    "n": 18
    },
    "nypm": {
-    "hit": 0.5,
-    "n": 28
+    "hit": 0.48148148148148145,
+    "n": 27
    }
   },
   "walk_forward_note": "stary predyktor Markov+momentum — NIE model, który daje bias",
@@ -858,12 +876,12 @@
    }
   },
   "rates_model": {
-   "b_zn": -1.7066677801384587,
-   "b_dx": -0.6918363994763856,
-   "t_zn": -3.263023006163106,
-   "t_dx": -1.346413441198377,
-   "r2": 0.08383330176951342,
-   "sd": 1.7436682606899345,
+   "b_zn": -1.7066388795302672,
+   "b_dx": -0.692156046617673,
+   "t_zn": -3.2631557256039234,
+   "t_dx": -1.3487013054334775,
+   "r2": 0.08384845970263621,
+   "sd": 1.7436580623958562,
    "n": 120
   }
  },
@@ -1949,7 +1967,7 @@
    }
   ],
   "do": "22:00",
-  "pusto": "Yahoo nie podaje świec NQ od 06:00. Znam tylko cenę: 28223,25 z 14:21. Levele i szanse wrócą z nowymi świecami.",
+  "pusto": "Yahoo nie podaje świec NQ od 06:00. Znam tylko cenę: 28243,25 z 15:21. Levele i szanse wrócą z nowymi świecami.",
   "jak": [
    "Procent mówi, czy cena dojdzie do levela do 22:00 (16:00 NY). Nie mówi, czy się od niego odbije.",
    "Sprawdzone na 50 dniach prawdziwego NQ: przy prognozie średnio 81% cena doszła w 80% przypadków.",
@@ -2029,7 +2047,7 @@
   "wazne_do": null,
   "wiek": {
    "stan": "historyczne",
-   "min": 511,
+   "min": 571,
    "txt": "Dane stoją od 06:00, a rynek działa. Nie używaj tego do wejścia."
   },
   "sesja": null,
@@ -2054,7 +2072,7 @@
   "head": "Brak świec NQ",
   "brak_swiec": true,
   "czemu": [
-   "Yahoo nie podaje świec NQ od 06:00. Znam tylko cenę: 28223,25 z 14:21. Komentarz, stan sesji i szanse wrócą z nowymi świecami."
+   "Yahoo nie podaje świec NQ od 06:00. Znam tylko cenę: 28243,25 z 15:21. Komentarz, stan sesji i szanse wrócą z nowymi świecami."
   ],
   "manip": {
    "label": "Bez oceny",
@@ -2066,7 +2084,7 @@
  },
  "plan": {
   "date": "2026-12-24",
-  "asof": "2026-12-24T13:31:39.103898+00:00",
+  "asof": "2026-12-24T14:31:21.014076+00:00",
   "krotki": true,
   "cel": null,
   "ses": {},
