@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-24T06:58:34.876212+00:00",
+ "generated_utc": "2026-12-24T07:55:48.202712+00:00",
  "date": "2026-12-24",
  "sessions": [
   {
@@ -132,8 +132,13 @@
   {
    "id": "lon",
    "name": "Londyn",
-   "status": "next",
-   "live_bias": null,
+   "status": "live",
+   "live_bias": {
+    "p_state": 0.5093,
+    "p_rest": 0.5287,
+    "n": 558,
+    "reason": "london 02:55: stan sesji byczy 51% (ruch +0.00 typ., pozycja 50% zakresu, pod open); dalszy ruch: brak przewagi, baza 53%"
+   },
    "quant": {
     "sigma_pts": 88.4,
     "q_pts": {
@@ -169,7 +174,7 @@
    "bias": "bear",
    "p_up": 0.498,
    "vol": "normalna",
-   "note": null,
+   "note": "prognoza sprzed startu sesji",
    "strength": 0,
    "realized": null,
    "range": {
@@ -263,7 +268,7 @@
     {
      "sc": -0.0,
      "txt": "Obligacje 10Y (ZN) 0.00% od wczoraj ≈ rentowności -0.0 pb",
-     "sub": "uwaga: ostatnio NQ rośnie razem z rentownościami (rynek gra wzrost gospodarczy, nie stopy), więc ten ruch obciąża NQ · model: NQ -1.71% na każdy 1% ZN (t=-3.3, 120 dni)",
+     "sub": "uwaga: ostatnio NQ rośnie razem z rentownościami (rynek gra wzrost gospodarczy, nie stopy), więc ten ruch obciąża NQ · model: NQ -1.70% na każdy 1% ZN (t=-3.3, 120 dni)",
      "pin": false,
      "g": "rates",
      "cls": "w",
@@ -290,9 +295,9 @@
    },
    "pred": {
     "brk_hi": {
-     "p": 0.202,
+     "p": 0.127,
      "hist": {
-      "hit": 0.798,
+      "hit": 0.873,
       "n": 3395,
       "src": "quant"
      },
@@ -301,13 +306,13 @@
      "partial": false,
      "dist": 105,
      "p_open": 0.176,
-     "live": false,
-     "min_left": null
+     "live": true,
+     "min_left": 124
     },
     "brk_lo": {
-     "p": 0.276,
+     "p": 0.194,
      "hist": {
-      "hit": 0.724,
+      "hit": 0.806,
       "n": 3395,
       "src": "quant"
      },
@@ -316,8 +321,8 @@
      "partial": false,
      "dist": 94,
      "p_open": 0.447,
-     "live": false,
-     "min_left": null
+     "live": true,
+     "min_left": 124
     },
     "exp": {
      "p": 0.461,
@@ -449,7 +454,7 @@
     {
      "sc": -0.0,
      "txt": "Obligacje 10Y (ZN) 0.00% od wczoraj ≈ rentowności -0.0 pb",
-     "sub": "uwaga: ostatnio NQ rośnie razem z rentownościami (rynek gra wzrost gospodarczy, nie stopy), więc ten ruch obciąża NQ · model: NQ -1.71% na każdy 1% ZN (t=-3.3, 120 dni)",
+     "sub": "uwaga: ostatnio NQ rośnie razem z rentownościami (rynek gra wzrost gospodarczy, nie stopy), więc ten ruch obciąża NQ · model: NQ -1.70% na każdy 1% ZN (t=-3.3, 120 dni)",
      "pin": false,
      "g": "rates",
      "cls": "w",
@@ -616,7 +621,7 @@
     {
      "sc": -0.0,
      "txt": "Obligacje 10Y (ZN) 0.00% od wczoraj ≈ rentowności -0.0 pb",
-     "sub": "uwaga: ostatnio NQ rośnie razem z rentownościami (rynek gra wzrost gospodarczy, nie stopy), więc ten ruch obciąża NQ · model: NQ -1.71% na każdy 1% ZN (t=-3.3, 120 dni)",
+     "sub": "uwaga: ostatnio NQ rośnie razem z rentownościami (rynek gra wzrost gospodarczy, nie stopy), więc ten ruch obciąża NQ · model: NQ -1.70% na każdy 1% ZN (t=-3.3, 120 dni)",
      "pin": false,
      "g": "rates",
      "cls": "w",
@@ -711,7 +716,7 @@
   "Stopa Fed (ZQ)": "4.36%",
   "ZN od wczoraj": "+0.00%",
   "DX od wczoraj": "-0.06%",
-  "Ropa": "-0.6%",
+  "Ropa": "-0.5%",
   "HYG/LQD": "-0.00%",
   "Fear&Greed": "49"
  },
@@ -819,7 +824,7 @@
    "spot": 678.04,
    "call_wall": 680.0,
    "put_wall": 675.0,
-   "flip": 668.98
+   "flip": 668.99
   }
  },
  "events": [],
@@ -1041,12 +1046,12 @@
    }
   },
   "rates_model": {
-   "b_zn": -1.7051378301409483,
-   "b_dx": -0.6905824465642056,
-   "t_zn": -3.2603659367814126,
-   "t_dx": -1.343029169920663,
-   "r2": 0.08368543842950449,
-   "sd": 1.7434975933745416,
+   "b_zn": -1.704997402184855,
+   "b_dx": -0.6907008593305949,
+   "t_zn": -3.260114899427301,
+   "t_dx": -1.3431533980563293,
+   "r2": 0.08367483505254902,
+   "sd": 1.7435010906943074,
    "n": 120
   }
  },
