@@ -7,6 +7,8 @@ import sys
 
 import pandas as pd
 
+import dodatki as DOD
+import kalendarz as KAL
 import predict_levels as pl
 import sweep_live as sw
 import why_live as wl
@@ -16,6 +18,9 @@ NAZWY = {"Low OR15": "low pierwszych 15 min NY", "High OR15": "high pierwszych 1
          "High OR30": "high pierwszych 30 min NY", "Otwarcie 18:00": "otwarcie dnia (18:00 NY)", "Otwarcie 0:00": "otwarcie o północy NY",
          "Low RTH wczoraj": "low wczorajszej sesji NY", "High RTH wczoraj": "high wczorajszej sesji NY",
          "Low dnia wczoraj": "low wczoraj", "High dnia wczoraj": "high wczoraj"}
+
+
+SWIEZE_MIN = 60        # zebranie, po którym cena wróciła dawniej, nie jest już bieżącym scenariuszem
 
 
 def nm(p):
@@ -88,10 +93,8 @@ def koniec(now):
 
 
 def krotka(now):
-    """Skrócona sesja CME: Wigilia, dzień po Święcie Dziękczynienia, 3 lipca (gdy to dni robocze)."""
-    d = (pd.Timestamp(now).tz_convert("America/New_York") + pd.Timedelta(hours=6)).date()
-    dz = d.month == 11 and d.weekday() == 4 and 23 <= d.day <= 29
-    return d.weekday() < 5 and ((d.month, d.day) in ((12, 24), (7, 3)) or dz)
+    """Skrócony dzień CME (Wigilia, 3 lipca, dzień po Święcie Dziękczynienia, święta USA)."""
+    return KAL.krotki((pd.Timestamp(now).tz_convert("America/New_York") + pd.Timedelta(hours=6)).date())
 
 
 def manip(S, now):
@@ -122,10 +125,13 @@ def manip(S, now):
     if e["stan"] == "zebranie":
         if n.startswith("otwarcie"):
             return {"label": "Powrót przez otwarcie", "cls": "", "text": f"Cena była {gdzie} {ins(n)} ({ce}) i wróciła {wroc} nie. To nie jest high ani low, więc nie nazywam tego zebraniem stopów."}, e
+        if ms > SWIEZE_MIN:
+            return {"label": "Starsze zebranie, nic świeżego", "cls": "", "text": f"Cena wyszła {gdzie} {n} ({ce}) {ile} i wróciła {temu(ms)} temu. "
+                    f"To już historia, a nie bieżący sygnał."}, None
         if m - ms >= 30:
             return {"label": "Powrót po dłuższym wybiciu", "cls": "", "text": f"Cena wyszła {gdzie} {n} ({ce}) {ile}, najdalej o {e['glebokosc']:.0f} pkt, a wróciła {wroc} ten level dopiero {temu(ms)} temu. To za długo na klasyczną manipulację, wybicie po prostu się nie utrzymało."}, e
         return {"label": "Wygląda na manipulację: stopy zebrane", "cls": "up" if dn else "dn",
-                "text": f"Cena wyszła {gdzie} {n} ({ce}) o {e['glebokosc']:.0f} pkt i szybko zamknęła się z powrotem {wroc} nim. Tak wygląda zebranie stopów. "
+                "text": f"Cena {ile} wyszła {gdzie} {n} ({ce}) o {e['glebokosc']:.0f} pkt i szybko zamknęła się z powrotem {wroc} nim. Tak wygląda zebranie stopów. "
                         f"To opis, a nie sygnał: po takim powrocie cena szła dalej w tę stronę tylko w ok. 48% przypadków."}, e
     t = f"Cena trzyma się {gdzie} {ins(n)} ({ce}) od {temu(ms)}, więc to wygląda na prawdziwe wybicie, a nie na fałszywy ruch."
     if e.get("p_powrot") is not None and e.get("do"):
@@ -167,7 +173,7 @@ def szukaj(W, S, e, V, ses, now):
     if nb and nb.get("za_min") is not None and 0 <= nb["za_min"] <= 90:
         o.append(f"Za {nb['za_min']} min dane: {nb['tytul']} ({nb['pl']}). Przed publikacją łatwo o fałszywe ruchy.")
     if krotka(now):
-        o.append("Dziś skrócona sesja w USA (koniec ok. 13:15 NY). Obroty są małe, a szanse dojścia do leveli zawyżone.")
+        o.append("Dziś skrócona sesja w USA (koniec ok. 13:15 NY, 19:15 u Ciebie). Obroty są małe.")
     return o
 
 
@@ -192,12 +198,13 @@ def dziennik(prev, date, asof, W, e, M, H):
     return log[-40:]
 
 
-def lv2(V, nq5, tab, now, stare):
+def lv2(V, nq5, tab, now, stare, info=""):
     d, _ = pl.clean_bars(nq5, now, 100)
     d.index = d.index.tz_convert("UTC")
     iso = lambda t: t.strftime("%Y-%m-%dT%H:%M:%SZ")
     k = [[float(r.Open), float(r.High), float(r.Low), float(r.Close), iso(t)] for t, r in d.iterrows()]
-    B = [] if stare else V["boxes"]
+    kr = krotka(now)
+    B = [] if stare or kr else V["boxes"]
     g = 2 * abs(B[0]["mid"] - B[0]["lo"]) if B else 8.0
     out = {x: V[x] for x in ("asof", "px", "em", "vix", "em_hi", "em_lo", "o18", "o0")}
     out["k"] = k
@@ -207,12 +214,18 @@ def lv2(V, nq5, tab, now, stare):
     dn = max((b for b in B if b["side"] == "dn"), key=lambda b: b["mid"], default=None)
     if up and dn and up["p_first"] is not None and dn["p_first"] is not None:
         a, b = (up, dn) if up["p_first"] >= dn["p_first"] else (dn, up)
-        out["pierwszy"] = f"Co pierwsze? Częściej {c(q4(a['mid']))} ({pc(a['p_first'])}) niż {c(q4(b['mid']))} ({pc(b['p_first'])}). Zwykle wygrywa po prostu bliższy level."
+        k_ = max(1.0, a["p_first"] + b["p_first"])          # tylko jeden może być pierwszy, więc razem najwyżej 100%
+        pa = int(100 * a["p_first"] / k_ + 0.5)
+        pb = min(100 - pa, int(100 * b["p_first"] / k_ + 0.5))
+        for x_, v_ in ((a, pa), (b, pb)):
+            next(y for y in out["boxes"] if y["side"] == x_["side"] and y["mid"] == q4(x_["mid"]))["p_first"] = v_ / 100
+        out["pierwszy"] = f"Co pierwsze? Częściej {c(q4(a['mid']))} ({pa}%) niż {c(q4(b['mid']))} ({pb}%). Zwykle wygrywa po prostu bliższy level."
     ny = pd.Timestamp(now).tz_convert("America/New_York")
     kon, mi = koniec(now), ny.hour * 60 + ny.minute
     out["do"] = kon
     if not B:
-        out["pusto"] = ("Rynek jest zamknięty albo dane nie przychodzą. Levele wrócą z nowymi świecami." if stare else
+        out["pusto"] = (f"{info} Levele i szanse wrócą z nowymi świecami." if stare else
+                        "Dziś skrócona sesja w USA. Szanse są sprawdzone tylko dla pełnych dni, więc ich nie pokazuję." if kr else
                         "Brak danych VIX, a bez nich nie da się policzyć szans." if V["em"] is None else
                         "Po 15:45 NY indykator nie rysuje nowych leveli. Wrócą po otwarciu o 18:00 NY." if 945 <= mi < 1080 else
                         "Teraz żaden level nie ma co najmniej 60% szans.")
@@ -234,28 +247,55 @@ def attach(out, data, now, prev=None, inne=None):
     V, now = None, pd.Timestamp(now)
     ost = pd.DatetimeIndex(nq.index)
     ost = (ost.tz_localize("UTC") if ost.tz is None else ost.tz_convert("UTC")).max() + pd.Timedelta(minutes=5)
-    stare = now - ost > pd.Timedelta(minutes=40)       # Yahoo ma ok. 10–15 min opóźnienia
+    SW = KAL.stan_swiec(nq.index, now)
+    stare = SW["stan"] != "ok"
+    pl_ = lambda t: pd.Timestamp(t).tz_convert("Europe/Warsaw").strftime("%H:%M")
+    if SW["stan"] == "stare":
+        dn, cena = out.get("dane") or {}, ""
+        if dn.get("cena_zrodlo") == "meta":
+            cena = f" Znam tylko cenę: {c(dn['cena'])} z {pl_(dn['cena_t'])}."
+        info = f"Yahoo nie podaje świec NQ od {pl_(ost)}.{cena}"
+        tyt = "Brak świec NQ"
+    else:
+        info, tyt = "Rynek jest zamknięty.", "Rynek zamknięty"
     try:
         V = pl.predict_levels(nq, data.get("vixD"), None, now, P["levele"])
         if V.get("asof"):
-            out["lv2"] = lv2(V, nq, P.get("tab"), now, stare)
+            out["lv2"] = lv2(V, nq, P.get("tab"), now, stare, info)
     except Exception as ex:
         print(f"[warn] levele predict: {ex!r}", file=sys.stderr)
+    P["fomc"] = DOD.fomc(out.get("events"))
+    if P["fomc"] and out.get("lv2") and not stare:
+        out["lv2"]["jak"].insert(0, "Dziś decyzja Fed. Te szanse nie znają siły ruchu po 20:00, więc mogą być za niskie.")
+    try:                                               # scenariusze: 9 pól, wiek danych, czy bias jest aktualny
+        import scenario_live
+        out["scen"] = scenario_live.scenario(out, nq, now, V, sw.sweep_state(nq, now, P["sweep"]), P)
+    except Exception as ex:
+        print(f"[warn] scenariusz: {ex!r}", file=sys.stderr)
+    try:                                               # cichy test nowych szans: tylko zapis
+        import scenario_live as sl
+        d_, _ = pl.clean_bars(nq, now, 400)
+        if not stare and not krotka(now) and d_ is not None and len(d_):
+            m_ = d_.index[-1].hour * 60 + d_.index[-1].minute
+            out["cien"] = DOD.cien(out, d_, now, lambda cena, px: sl._szansa(cena, px, V, {**P, "fomc": False}, m_, now))
+    except Exception as ex:
+        print(f"[warn] cichy test: {ex!r}", file=sys.stderr)
     if stare:
         log = dziennik(prev, out["date"], ost.isoformat(), {"sila": ""}, None, {}, "")
-        out["teraz"] = {"asof": ost.isoformat(), "date": out["date"], "head": "Rynek zamknięty albo brak świeżych danych",
-                        "czemu": ["Komentarz wróci z nowymi świecami. Scenariuszy ze starych danych nie pokazuję."],
+        out["teraz"] = {"asof": ost.isoformat(), "date": out["date"], "head": tyt, "brak_swiec": SW["stan"] == "stare",
+                        "czemu": [info + " Komentarz, stan sesji i szanse wrócą z nowymi świecami."],
                         "manip": {"label": "Bez oceny", "cls": "", "text": ""}, "szukaj": [], "log": log}
         return
     try:
         S = sw.sweep_state(nq, now, P["sweep"])
         W = wl.why_move(nq, inne if inne is not None else fetch5(wl.SYMBOLE), data.get("events") or [], now, P["czemu"])
-        ses = next((s for s in out["sessions"] if s.get("status") == "live"), None) or next((s for s in out["sessions"] if s.get("status") not in ("live", "done")), None)
+        ses = next((s for s in out["sessions"] if s.get("status") == "live"), None) or next((s for s in out["sessions"] if s.get("status") not in ("live", "done") and not s.get("zamk")), None)
         M, e = manip(S, now)
         H = head(W, S.get("cena"))
         czemu = [p["tekst"] for p in sorted(W["przyczyny"], key=lambda p: -p["waga"])][:3]
         asof = pd.Timestamp(W.get("dane_do") or now).isoformat()
-        out["teraz"] = {"asof": asof, "date": out["date"], "head": H, "czemu": czemu, "manip": M, "szukaj": szukaj(W, S, e, V, ses, now),
+        out["teraz"] = {"asof": asof, "date": out["date"], "head": H, "czemu": czemu, "manip": M, "szukaj": szukaj(W, S, e, None if krotka(now) else V, ses, now),
+                        "ses_nazwa": ses["name"] if ses else None, "ses_koniec": ses["end"] if ses else None,
                         "log": dziennik(prev, out["date"], asof, W, e, M, H)}
     except Exception as ex:
         print(f"[warn] komentarz: {ex!r}", file=sys.stderr)

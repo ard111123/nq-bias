@@ -356,7 +356,7 @@ def live_bias(session_id, now_ny, bars, levels, params):
                          es_typ=lv.get("es_typ") or S.get("es_typ_fallback"), zn=zn,
                          zn_typ=lv.get("zn_typ") or S.get("zn_typ_fallback"), vixr=lv.get("vixr"))
     if f is None:
-        return {"p_state": S["base_state"], "p_rest": S["base_state"], "n": 0, "reason": "brak zamkniętych barów"}
+        return {"p_state": None, "p_rest": None, "n": 0, "reason": "brak zamkniętych barów"}
     cps = sorted(S["checkpoints"].values(), key=lambda c: c["m"])
     # interpolacja (A) między sąsiednimi checkpointami
     prev = [c for c in cps if c["m"] <= now_m]
@@ -401,7 +401,7 @@ def live_bias(session_id, now_ny, bars, levels, params):
     side = "byczy" if p_state >= 0.5 else "niedźwiedzi"
     reason = (f"{session_id} {hh:02d}:{int(now_m % 60):02d}: stan sesji {side} {max(p_state, 1 - p_state) * 100:.0f}% "
               f"(ruch {f['move']:+.2f} typ., pozycja {f['pos'] * 100:.0f}% zakresu, "
-              f"{'nad' if f['move'] > 0 else 'pod'} open)")
+              f"{'nad' if f['move'] > 0 else 'pod' if f['move'] < 0 else 'równo z'} open)")
     if why:
         reason += f"; dalszy ruch w górę {p_rest * 100:.0f}% — " + why[0]
     else:

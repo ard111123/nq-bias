@@ -81,6 +81,37 @@ def fetch_all(be):
             setattr(be, n, f)
 
 
+def meta_ok(m, nq5, now, max_min=30):
+    """Cena bieżąca z metadanych Yahoo → {"px", "t"} albo None (gdy starsza niż świece, stara lub oderwana od rynku)."""
+    try:
+        px, t = float(m["regularMarketPrice"]), m["regularMarketTime"]
+        t = pd.Timestamp(t, unit="s", tz="UTC") if isinstance(t, (int, float)) else pd.Timestamp(t).tz_convert("UTC")
+        now = pd.Timestamp(now)
+        if not px > 0 or t > now + pd.Timedelta(minutes=2) or now - t > pd.Timedelta(minutes=max_min):
+            return None
+        if nq5 is not None and len(nq5):
+            if t <= nq5.index[-1] or abs(px / float(nq5["Close"].iloc[-1]) - 1) > 0.08:
+                return None
+        return {"px": px, "t": t.isoformat()}
+    except Exception:
+        return None
+
+
+def cena_meta(nq5, now, sym="NQ=F"):
+    """Awaria świec (np. Yahoo nie daje 5m od 00:00 do 9:30 NY w dni skrócone): sama cena z odpowiedzi chart → meta."""
+    try:
+        import yfinance as yf
+        t = yf.Ticker(sym)
+        t.history(period="1d", interval="5m", prepost=True)
+        m = dict(t.get_history_metadata() or {})
+    except Exception as e:
+        print(f"[warn] cena z meta: {e}", file=sys.stderr)
+        return None
+    r = meta_ok(m, nq5, now)
+    print(f"[warn] świece {sym} stoją; meta: {m.get('regularMarketPrice')} z {m.get('regularMarketTime')}, użyta: {bool(r)}", file=sys.stderr)
+    return r
+
+
 def should_notify(state, k, old, new, now_utc):
     """Pierwszy bias sesji → od razu. Zmiana → dopiero po HOLD_MIN minutach w nowym kierunku."""
     pend = state.setdefault("pend", {})

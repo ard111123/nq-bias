@@ -36,7 +36,7 @@ import numpy as np
 import pandas as pd
 
 from features import build_rows as feat_rows, apply_model, calib_lookup, to_research_bars
-import quant_live as QL; import live_io
+import quant_live as QL; import live_io; import kalendarz as KAL; import dodatki as DOD
 try:
     from live_rule import live_bias as LIVE_BIAS
 except Exception:  # pragma: no cover
@@ -419,16 +419,40 @@ def target_date(now_ny: dt.datetime) -> dt.date:
     d = now_ny.date()
     if now_ny.hour >= 16:
         d += dt.timedelta(days=1)
-    while d.weekday() >= 5:
+    while d.weekday() >= 5 or KAL.zamkniete(d):
         d += dt.timedelta(days=1)
     return d
 
 
 def prev_trading_day(d: dt.date) -> dt.date:
     p = d - dt.timedelta(days=1)
-    while p.weekday() >= 5:
+    while p.weekday() >= 5 or KAL.zamkniete(p) or KAL.swieto_usa(p):
         p -= dt.timedelta(days=1)
     return p
+
+
+def rozlicz(history: dict, nq5: pd.DataFrame, now: dt.datetime) -> None:
+    """Wynik każdej zapisanej sesji, gdy jej świece są pełne. Także z poprzednich dni: NY PM kończy się o 16:00,
+    a wtedy strona przechodzi już na następny dzień i wcześniej NY PM nigdy nie dostawała wyniku.
+    Sesja bez pełnych świec dostaje brak=True i jest liczona osobno, a nie po cichu pomijana."""
+    if nq5.empty:
+        return
+    for k, v in history.items():
+        d_, sid = k.split("|")
+        d = dt.date.fromisoformat(d_)
+        if (now.date() - d).days > 45:
+            continue
+        s, e = next((w[2], w[3]) for w in windows(d) if w[0] == sid)
+        if now < e:
+            continue
+        x = seg(nq5, s, e)
+        if KAL.pelna(x, s, e):
+            r = seg_return(nq5, s, e)
+            if v.get("realized") is None or (now - e) < dt.timedelta(hours=30):   # świeże wyniki poprawiamy razem z Yahoo
+                v["realized"] = round(r, 3)
+            v.pop("brak", None)
+        elif v.get("realized") is None and now - e > dt.timedelta(minutes=30):
+            v["brak"] = True
 
 
 def windows(d: dt.date) -> list:
@@ -706,28 +730,37 @@ def key_levels(nq5: pd.DataFrame, d: dt.date, now: dt.datetime) -> list:
     if nq5.empty:
         return []
     pd_ = prev_trading_day(d)
+    k_rth = KAL.koniec_rth(pd_)
     L = []
 
-    def add(name, price, kind):
-        if price is not None and not (isinstance(price, float) and math.isnan(price)):
-            L.append({"name": name, "price": round(float(price) * 4) / 4, "kind": kind})
+    def add(name, price, kind, od=None):
+        if price is None or (isinstance(price, float) and math.isnan(price)):
+            return
+        it = {"name": name, "price": round(float(price) * 4) / 4, "kind": kind}
+        if od is not None:                       # kiedy cena pierwszy raz przeszła przez high/low po jego powstaniu
+            y = nq5[nq5.index >= od]
+            h = y[y["High"] > float(price)] if name.startswith("High") else y[y["Low"] < float(price)]
+            it["zebrany"] = h.index[0].isoformat() if len(h) else None
+        L.append(it)
 
-    rth = seg(nq5, dt.datetime(pd_.year, pd_.month, pd_.day, 9, 30, tzinfo=NY), dt.datetime(pd_.year, pd_.month, pd_.day, 16, 0, tzinfo=NY))
+    rth = seg(nq5, dt.datetime(pd_.year, pd_.month, pd_.day, 9, 30, tzinfo=NY), dt.datetime(pd_.year, pd_.month, pd_.day, k_rth, 0, tzinfo=NY))
     if len(rth):
-        add("High wczoraj (RTH)", rth["High"].max(), "liq")
-        add("Low wczoraj (RTH)", rth["Low"].min(), "liq")
-        add("Zamknięcie wczoraj 16:00", rth["Close"].iloc[-1], "ref")
+        k_ = dt.datetime(pd_.year, pd_.month, pd_.day, k_rth, 0, tzinfo=NY)
+        add("High wczoraj (RTH)", rth["High"].max(), "liq", k_)
+        add("Low wczoraj (RTH)", rth["Low"].min(), "liq", k_)
+        add(f"Zamknięcie wczoraj {k_rth}:00", rth["Close"].iloc[-1], "ref")
     on_s = dt.datetime(pd_.year, pd_.month, pd_.day, 18, 0, tzinfo=NY) if pd_.weekday() < 4 else windows(d)[0][2]
     on_e = min(dt.datetime(d.year, d.month, d.day, 9, 30, tzinfo=NY), now)
     on = seg(nq5, on_s, on_e)
-    if len(on):
-        add("High nocy (ON)", on["High"].max(), "liq")
-        add("Low nocy (ON)", on["Low"].min(), "liq")
+    on0 = max(on_s, windows(d)[0][2])
+    if len(on) and len(on) >= 0.8 * (on_e - on0) / dt.timedelta(minutes=5) - 5:   # bez dziury w nocy (inaczej to nie jest zakres nocy)
+        add("High nocy (ON)", on["High"].max(), "liq", on_e)
+        add("Low nocy (ON)", on["Low"].min(), "liq", on_e)
     for sid, name, s, e in windows(d)[:2]:
         x = seg(nq5, s, min(e, now))
-        if len(x) and now >= e:
-            add(f"High {name}", x["High"].max(), "liq")
-            add(f"Low {name}", x["Low"].min(), "liq")
+        if now >= e and KAL.pelna(x, s, e):
+            add(f"High {name}", x["High"].max(), "liq", e)
+            add(f"Low {name}", x["Low"].min(), "liq", e)
     rth_o = seg(nq5, dt.datetime(d.year, d.month, d.day, 9, 30, tzinfo=NY), dt.datetime(d.year, d.month, d.day, 9, 35, tzinfo=NY))
     if len(rth_o):
         add("Open RTH 9:30", rth_o["Open"].iloc[0], "ref")
@@ -1052,7 +1085,7 @@ def r3_day_factors(data: dict, d: dt.date, EV: list, P3: dict) -> list:
     act = {}
     N = _upto(data.get("ndxD", pd.DataFrame()), d)
     N = N[N.index.date < d] if len(N) else N
-    if any(("FOMC" in e["title"] or "Federal Funds Rate" in e["title"]) for e in EV):
+    if DOD.fomc(EV):
         act["fomc"] = True
     if len(N) >= 8:
         H, L = N["High"].astype(float), N["Low"].astype(float)
@@ -1211,7 +1244,10 @@ def gap_pred(nq5: pd.DataFrame, d: dt.date, now: dt.datetime, status: str, P: di
     if nq5.empty or status == "done" or now >= dt.datetime(d.year, d.month, d.day, 16, 0, tzinfo=NY):
         return None
     pd_ = prev_trading_day(d)
-    pc_x = seg(nq5, dt.datetime(pd_.year, pd_.month, pd_.day, 15, 0, tzinfo=NY), dt.datetime(pd_.year, pd_.month, pd_.day, 16, 0, tzinfo=NY))
+    if KAL.krotki(d):                            # częstości liczone do 16:00, a dziś handel kończy się ok. 13:15
+        return None
+    kr = KAL.koniec_rth(pd_)
+    pc_x = seg(nq5, dt.datetime(pd_.year, pd_.month, pd_.day, kr - 1, 0, tzinfo=NY), dt.datetime(pd_.year, pd_.month, pd_.day, kr, 0, tzinfo=NY))
     if not len(pc_x):
         return None
     pc = float(pc_x["Close"].iloc[-1])
@@ -1260,17 +1296,23 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
     d = target_date(now)
     W = windows(d)
     nq5, nqD = data["nq5"], data["nqD"]
+    SW = KAL.stan_swiec(nq5.index if not nq5.empty else None, now)
+    STARE = SW["stan"] in ("stare", "brak")
+    KROTKI = KAL.krotki(d)
+    META = data.get("meta_nq") if STARE else None   # {"px", "t"}: sama cena, bez świec
+    rozlicz(history, nq5, now)
     T, RG = session_tables(nq5)
     MK = markov_tables(T) if len(T) >= 10 else None
     TR = trend_z(nqD, d)
     if data["dxD"].empty or data["dx5"].empty:  # zapas: indeks DXY zamiast kontraktu DX
         data["dxD"], data["dx5"] = data.get("dxyD", pd.DataFrame()), data.get("dxy5", pd.DataFrame())
     RM = rates_model(nqD, data["znD"], data["dxD"])
-    zn_now = last_vs_prev(data["zn5"], data["znD"], d)
-    dx_now = last_vs_prev(data["dx5"], data["dxD"], d)
+    ok_ = lambda x: not x.empty and KAL.stan_swiec(x.index, now, 60)["stan"] != "stare"
+    zn_now = last_vs_prev(data["zn5"], data["znD"], d) if ok_(data["zn5"]) else None
+    dx_now = last_vs_prev(data["dx5"], data["dxD"], d) if ok_(data["dx5"]) else None
     EV = events_for(data.get("events"), d)
     LW = learn_weights(history, data.get("bt"))
-    nq_last = float(nq5["Close"].iloc[-1]) if not nq5.empty else None
+    nq_last = float(META["px"]) if META else float(nq5["Close"].iloc[-1]) if not nq5.empty else None
     GX = gamma_levels(data.get("chain"), nq_last)
     XR = expected_ranges(RG, data["vixD"])
     P2 = r2_params(data.get("r2"))
@@ -1352,7 +1394,10 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
 
     for j, (sid, name, s, e) in enumerate(W):
         status = "done" if now >= e else "live" if now >= s else "next"
+        zamk = KROTKI and sid == "nypm"           # skrócony dzień: handel kończy się przed startem NY PM
         realized = seg_return(nq5, s, min(e, now + dt.timedelta(minutes=1))) if status != "next" else None
+        if status == "done" and not KAL.pelna(seg(nq5, s, e), s, e) or status == "live" and STARE:
+            realized = None
         rng_now = seg_range(nq5, s, min(e, now + dt.timedelta(minutes=1))) if status != "next" else None
         why, f = [], {g: 0.0 for g in GROUPS + ["cal"]}
         wk = [0.5, 0.7, 1.0, 0.8][j]
@@ -1538,6 +1583,9 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
             NEUTRAL = {"inny", "środek", "normalny", "brak", "płasko", "średni", "środek nocy"}
             for fn, cat, c in [x for x in contrib if abs(x[2]) >= 0.03 and x[1] not in NEUTRAL][:4]:
                 cat = cat.replace("P ", "poprzednia sesja ", 1) if cat.startswith("P ") else cat
+                if fn == "sweep poprzedniej sesji":   # to zdarzenie sprzed godzin, więc podajemy której sesji dotyczy i kiedy się skończyła
+                    pn, pe = ("NY PM wczoraj", None) if j == 0 else (W[j - 1][1], W[j - 1][3].astimezone(PL).strftime("%H:%M"))
+                    cat = cat.replace("poprzednia sesja", pn, 1) + (f" (sesja do {pe}, to nie jest świeże zebranie)" if pe else "")
                 why.append({"sc": round(c, 3), "txt": f"{fn[0].upper() + fn[1:]}: {cat}", "plain": f"{fn}: {cat}",
                             "sub": "cecha z modelu statystycznego (2 lata danych, sprawdzony poza próbką)", "pin": False, "g": "model",
                             "cls": "p" if c > 0.02 else "n" if c < -0.02 else "w"})
@@ -1589,6 +1637,10 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
                     it["done"] = bool(len(xs) and float(xs["Low"].min()) < P_["l"])
                 else:
                     it["typical"] = (XR.get(sid) or {}).get("typical")
+                if k != "exp" and j > 0:               # high/low poprzedniej sesji zebrany jeszcze przed startem tej sesji
+                    y = seg(nq5, W[j - 1][3], min(s, now + dt.timedelta(minutes=1)))
+                    y = y[y["High"] > P_["h"]] if k == "brk_hi" else y[y["Low"] < P_["l"]]
+                    it["zebrany"] = y.index[0].isoformat() if len(y) else None
                 it["partial"] = status == "next" and j > 0 and now < W[j - 1][3]  # AUDIT FIX: level poprzedniej sesji jeszcze się zmienia
                 preds[k] = it
         # 8b) NA ŻYWO: szansa dotknięcia levelu z aktualnej ceny i pozostałego czasu (model błądzenia losowego,
@@ -1604,7 +1656,11 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
                     continue
                 dist = (lvl - px_now) * sgn
                 it["dist"] = round(dist)
-                pq = QL.p_touch(QF.get(sid), dist, sgn > 0, r_left) if dist > 0 else None
+                Fq = QF.get(sid)
+                if Fq and sid == "nypm" and DOD.fomc(EV):   # decyzja Fed: zwykły wzór mocno zaniżał (26% vs 56%)
+                    Fq = {**Fq, "sigma_pts": Fq["sigma_pts"] * DOD.FOMC_SIGMA}
+                    it["fomc"] = True
+                pq = QL.p_touch(Fq, dist, sgn > 0, r_left) if dist > 0 else None
                 if pq is not None:  # v8: wzór agenta quant (σ z modelu HAR, Brier −5% vs stary; przy otwarciu stary zaniżał 44% vs 57%)
                     it["p_open"] = it["p"]
                     it["p"] = round(min(max(pq, 0.01), 0.97), 3)
@@ -1641,7 +1697,7 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
                     preds["gap"] = gp
             except Exception as ex:
                 print(f"[warn] gap: {ex}", file=sys.stderr)
-        if sid in ("nyam", "nypm") and status != "done" and VTS is not None:
+        if sid in ("nyam", "nypm") and status != "done" and VTS is not None and not KROTKI:
             if VTS > 1.0:
                 hit, n = P2["vix_bw"]
                 # AUDIT FIX: test dotyczył zasięgu CAŁEGO NY 9:00–16:00, próbki są skorelowane (n_eff≈21) → bez „trafności”
@@ -1667,26 +1723,30 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
         why.sort(key=lambda w: (not w["pin"], bool(w.get("ctx")), -abs(w["sc"])))
 
         key = f"{d.isoformat()}|{sid}"
-        if status == "next":
+        if STARE or zamk:                         # bez świeżych świec nie ma stanu sesji ani szans
+            preds, first = {}, None
+        if zamk:
+            history.pop(key, None)
+        elif status == "next" and not (STARE and key in history):   # stare świece nie nadpisują prognozy
             history[key] = {"bias": bias, "p_up": round(p_up, 3), "f": {g: round(v, 4) for g, v in f.items() if v}}
         frozen = history.get(key)
-        if frozen and status != "next":
+        if frozen and STARE and status == "next":
+            bias_show, p_show, note = frozen["bias"], frozen["p_up"], "prognoza z ostatnich świeżych świec"
+        elif frozen and status != "next":
             bias_show, p_show, note = frozen["bias"], frozen["p_up"], "prognoza sprzed startu sesji"
         else:
             bias_show, p_show, note = bias, round(p_up, 3), None if status == "next" else ("brak prognozy sprzed startu — przeliczone po fakcie, nie liczy się do trafności" if status == "done" else "wyliczona w trakcie sesji")
-        if status == "done" and realized is not None and frozen:
-            history[key]["realized"] = round(realized, 3)
 
         xr = XR.get(sid)
         if xr:
             xr = dict(xr)
             if vol_flag >= 3:
                 xr["today"] = round(xr["today"] * 1.15)
-            if rng_now is not None:
+            if rng_now is not None and not (status == "live" and STARE) and (status == "live" or realized is not None):
                 xr["so_far"] = round(rng_now)
 
         LBv = None
-        if LIVE_BIAS and status == "live" and LBARS is not None and LP.get("live"):
+        if LIVE_BIAS and status == "live" and not STARE and LBARS is not None and LP.get("live") and len(seg(nq5, s, e)):
             try:
                 lsid = LB_SID[sid]
                 lvv = {k_: v_ for k_, v_ in LLV.items() if not k_.startswith("_")}
@@ -1694,12 +1754,16 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
                 nn = now.astimezone(NY).replace(tzinfo=None)
                 LBv = LIVE_BIAS(lsid, nn, LBARS, lvv, LP["live"])
                 LBv.pop("features", None)
+                LBv["od_pl"] = {"nyam": s.replace(hour=9, minute=0), "nypm": s.replace(hour=13, minute=0)}.get(sid, s).astimezone(PL).strftime("%H:%M")
             except Exception as ex:
                 print(f"[warn] live bias {sid}: {ex}", file=sys.stderr)
         sessions.append({
-            "id": sid, "name": name, "status": status, "live_bias": LBv, "quant": QF.get(sid),
+            "id": sid, "name": name, "status": status, "live_bias": LBv, "quant": None if zamk else QF.get(sid),
+            "zamk": zamk, "brak": bool(status == "done" and realized is None), "stare": bool(STARE and status == "live"),
+            "realized_pts": None if realized is None else round(float(seg(nq5, s, e)["Close"].iloc[-1] - seg(nq5, s, e)["Open"].iloc[0])),
             "start": s.isoformat(), "end": e.isoformat(),
-            "bias": bias_show, "p_up": p_show, "vol": vol, "note": note,
+            "bias": bias_show, "p_up": p_show, "vol": vol, "note": note, "rowno": DOD.rowno(p_show),
+            "wstepny": bool(status == "next" and j > 0 and now < W[j - 1][3]),
             "strength": (0 if abs(p_show - 0.5) < 0.05 else 1 if abs(p_show - 0.5) < 0.08 else 2 if abs(p_show - 0.5) < 0.12 else 3),
             "realized": None if realized is None else round(realized, 3),
             "range": xr, "why": why[:12], "model": p_m is not None,
@@ -1717,11 +1781,11 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
 
     # dzień
     try:
-        HAR = har_forecast(data, d, P2, nq_last)
+        HAR = None if KROTKI else har_forecast(data, d, P2, nq_last)   # model liczony na pełnych dniach 9:30–16:00
         if HAR is not None:
             HAR["adj"] = r3_day_factors(data, d, EV, P3)
             # v8 (agent makro): FOMC — zasięg sesji kasowej ×1.25 prognozy HAR (n=95, z=5.0); dzień po FOMC ×1.25 (z=5.1)
-            is_f = lambda E_: any(("FOMC" in e_["title"] or "Federal Funds Rate" in e_["title"]) for e_ in E_)
+            is_f = DOD.fomc
             fm = "dzień FOMC" if is_f(EV) else "dzień po FOMC" if is_f(events_for(data.get("events"), prev_trading_day(d))) else None
             if fm:
                 HAR["pts_base"] = HAR["pts"]
@@ -1737,7 +1801,7 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
         print(f"[warn] gex: {ex}", file=sys.stderr); GEXS = None
     try:
         t9, t16 = dt.datetime(d.year, d.month, d.day, 9, 0, tzinfo=NY), dt.datetime(d.year, d.month, d.day, 16, 0, tzinfo=NY)
-        if LIVE_BIAS and LBARS is not None and LP.get("live") and t9 <= now < t16:
+        if LIVE_BIAS and LBARS is not None and LP.get("live") and t9 <= now < t16 and not STARE and not KROTKI:
             lvv = {k_: v_ for k_, v_ in LLV.items() if not k_.startswith("_")}
             lvv["typ_range"] = LLV.get("_typ", {}).get("ny_day")
             LB_DAY = LIVE_BIAS("ny_day", now.replace(tzinfo=None), LBARS, lvv, LP["live"])
@@ -1745,10 +1809,11 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
     except Exception as ex:
         print(f"[warn] live bias dzień: {ex}", file=sys.stderr)
     try:
-        GAPT = gap_test(nq5, d, now)
+        GAPT = None if STARE or KROTKI else gap_test(nq5, d, now)
     except Exception as ex:
         print(f"[warn] gap test: {ex}", file=sys.stderr)
     wts = [0.15, 0.2, 0.4, 0.25]
+    wts = [0 if s["zamk"] else w for w, s in zip(wts, sessions)]
     day_p = sigm(sum(w * logit(s["p_up"]) for w, s in zip(wts, sessions)) / sum(wts) * 1.3)
     drivers, seen = [], set()
     for w in sorted([w for s in sessions for w in s["why"]], key=lambda w: -abs(w["sc"])):
@@ -1776,6 +1841,7 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
 
     # trafność na żywo
     live = {k: [0, 0] for k in SIDS}
+    brak = {k: sum(1 for q, v in history.items() if q.endswith("|" + k) and v.get("brak")) for k in SIDS}
     for k, v in sorted(history.items())[-200:]:
         sid = k.split("|")[1]
         if v.get("realized") is not None and v["bias"] != "neu":
@@ -1799,14 +1865,16 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
     return {
         "generated_utc": now_utc.isoformat(),
         "date": d.isoformat(),
+        "dane": {**SW, "krotki": KROTKI, "cena": None if nq_last is None else round(nq_last, 2),
+                 "cena_t": (META["t"] if META else SW["do"]), "cena_zrodlo": "meta" if META else "swieca"},
         "sessions": sessions,
-        "day": {"bias": day_bias, "p_up": round(day_p, 3), "drivers": drivers, "har": HAR, "opex": OPEX, "vix_ts": None if VTS is None else round(VTS, 3),
+        "day": {"bias": day_bias, "p_up": round(day_p, 3), "rowno": DOD.rowno(round(day_p, 3)), "drivers": drivers, "har": HAR, "opex": OPEX, "vix_ts": None if VTS is None else round(VTS, 3),
                 "live_bias": LB_DAY, "gap_test": GAPT, "gex": GEXS},
         "market": market,
         "levels": lv,
         "gamma": None if not GX else {"positive": GX["positive"], "qqq": GX["qqq"]},
         "events": [{"title": e["title"], "time_pl": e["t"].astimezone(PL).strftime("%H:%M"), "t": e["t"].isoformat(),
-                    "impact": e["impact"], "forecast": e["fc_raw"], "actual": e["act_raw"],
+                    "impact": e["impact"], "forecast": e["fc_raw"], "actual": e["act_raw"], "ruch": DOD.ruch(e["title"], nq_last),
                     "dir": (None if not e["spec"] or e["act"] is None or e["fc"] is None or e["act"] == e["fc"] else
                             ("bull" if (e["spec"][1] > 0) == ((e["act"] < e["fc"]) if e["spec"][4] else (e["act"] > e["fc"])) else "bear"))}
                    for e in EV],
@@ -1819,39 +1887,43 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
         "validation": {"walk_forward": WF, "walk_forward_note": "stary predyktor Markov+momentum — NIE model, który daje bias",
                        "model_oos": {s_: v for s_, v in ((MDL.get("dir") or {}).get("by_session") or {}).items()},
                        "model_base": (MDL.get("dir") or {}).get("baseline_hit"),
-                       "live": {k: {"hit": (h / n if n else None), "n": n} for k, (h, n) in live.items()},
+                       "live": {k: {"hit": (h / n if n else None), "n": n, "brak": brak[k]} for k, (h, n) in live.items()},
                        "rates_model": RM},
     }
 
 
 # ═══════════════════════════ POWIADOMIENIA (Discord) ═══════════════════════════
-NAME_PL = {"bull": "BYCZY 🟢", "bear": "NIEDŹWIEDZI 🔴", "neu": "NEUTRALNY 🟡"}
+NAME_PL = {"bull": "BYCZY 🟢", "bear": "NIEDŹWIEDZI 🔴", "neu": "NEUTRALNY 🟡", "rowno": "PRAWIE 50/50 ⚪"}
 
 
 def build_messages(out: dict, state: dict, now_utc: dt.datetime) -> list:
     msgs = []
     d = out["date"]
     for s in out["sessions"]:
-        if s["status"] == "done":
+        if s["status"] == "done" or s.get("zamk"):
             continue
         k = f"{d}|{s['id']}"
         old = state.get("bias", {}).get(k)
-        if live_io.should_notify(state, k, old, s["bias"], now_utc):
+        nowy = "rowno" if s.get("rowno") else s["bias"]
+        if nowy == "rowno" and old:               # wejście w pas 48–52% to nie zmiana kierunku
+            nowy = old
+        if live_io.should_notify(state, k, old, nowy, now_utc):
             why = "; ".join(w["txt"] for w in s["why"][:3])
             rng = f" · typowy zasięg ±{s['range']['today'] // 2} pkt" if s.get("range") else ""
-            head = f"**{s['name']}** ({d}): bias {NAME_PL[s['bias']]} · P(wzrost) {round(s['p_up'] * 100)}%{rng}"
+            head = f"**{s['name']}** ({d}): bias {NAME_PL[nowy]}{' (wstępny)' if s.get('wstepny') else ''} · P(wzrost) {round(s['p_up'] * 100)}%{rng}"
             if old:
-                head = f"**Zmiana biasu {s['name']}**: {NAME_PL[old]} → {NAME_PL[s['bias']]} · P(wzrost) {round(s['p_up'] * 100)}%"
+                head = f"**Zmiana biasu {s['name']}**: {NAME_PL[old]} → {NAME_PL[nowy]} · P(wzrost) {round(s['p_up'] * 100)}%"
             msgs.append(f"{head}\n> {why}")
-            state.setdefault("bias", {})[k] = s["bias"]
+            state.setdefault("bias", {})[k] = nowy
     for e in out["events"]:
         if e["impact"] != "High":
             continue
         t = dt.datetime.fromisoformat(e["t"])
         k = f"{e['t']}|{e['title']}"
         mins = (t - now_utc).total_seconds() / 60
+        ile = f" NQ zwykle rusza się wtedy o ok. {e['ruch']['m5']} pkt w 5 min." if e.get("ruch") else ""
         if 0 < mins <= 40 and not state.get("pre", {}).get(k):
-            msgs.append(f"⏰ Za ~{round(mins)} min: **{e['title']}** ({e['time_pl']} PL), prognoza {e['forecast'] or '—'}. Nie otwieraj pozycji tuż przed publikacją.")
+            msgs.append(f"⏰ Za ~{round(mins)} min: **{e['title']}** ({e['time_pl']} PL), prognoza {e['forecast'] or '—'}.{ile} Nie otwieraj pozycji tuż przed publikacją.")
             state.setdefault("pre", {})[k] = 1
         if e["actual"] and not state.get("post", {}).get(k):
             dirtxt = {"bull": "byczo dla NQ 🟢", "bear": "niedźwiedzio dla NQ 🔴"}.get(e["dir"], "w linii z prognozą")
@@ -1937,6 +2009,8 @@ def main():
     data["r3"] = load(R3_PATH)
     data["lp"] = load(LP_PATH)
     archive_5m(data["nq5"])
+    if KAL.stan_swiec(data["nq5"].index if not data["nq5"].empty else None, now)["stan"] in ("stare", "brak"):
+        data["meta_nq"] = live_io.cena_meta(data["nq5"], now)
     out = build(data, now, history)
     if bt.get("samples"):
         out["backtest"] = {k: v for k, v in bt.items() if k != "samples"}
@@ -1945,6 +2019,7 @@ def main():
         now_live.attach(out, data, now, load(DATA_PATH))
     except Exception as e:
         print(f"[warn] now_live: {e!r}", file=sys.stderr)
+    DOD.dopisz(state, out.pop("cien", None) or [])
     json.dump(out, open(DATA_PATH, "w"), ensure_ascii=False, indent=1, default=str)
     keys = sorted(history)[-600:]
     json.dump({k: history[k] for k in keys}, open(HIST_PATH, "w"), indent=1)

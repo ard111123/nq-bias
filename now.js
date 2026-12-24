@@ -30,6 +30,8 @@ const tabs=document.createElement("div");tabs.className="tabs";tabs.setAttribute
 tabs.innerHTML='<button role="tab" id="tB">Bias</button><button role="tab" id="tL">Levele</button>';
 document.querySelector(".nav .logo").after(tabs);
 const nb=document.createElement("div");nb.className="c nb";nb.id="nowc";nb.setAttribute("aria-live","polite");$("ring").after(nb);
+const sb=document.createElement("div");sb.className="c nb";sb.id="scenc";sb.hidden=true;nb.after(sb);
+const rysScen=()=>{const h=scenBlock(D&&D.scen);sb.hidden=!h;sb.innerHTML=h;};
 const L=document.createElement("div");L.className="g";L.id="levg";
 L.innerHTML='<div class="c nb" id="nowl"></div><div class="c" id="lvch"></div><div class="c" id="lvbest"></div><div class="c" id="lvhow"></div><div class="c" id="lvst"></div>';
 g.after(L);
@@ -37,15 +39,30 @@ function view(v){document.body.dataset.view=v;$("tB").setAttribute("aria-selecte
 const route=()=>view(location.hash==="#levele"?"lev":"bias");
 $("tB").onclick=()=>{history.replaceState(null,"","#bias");route();};$("tL").onclick=()=>{history.replaceState(null,"","#levele");route();};
 addEventListener("hashchange",route);
+// scenariusz (D.scen z scenario_live.py); wiek liczymy tutaj jeszcze raz, bo karta bywa otwarta długo
+function scenBlock(C){
+  if(!C||!C.pola) return "";
+  const p=C.pola, w=C.wiek||{}, po=C.wazne_do&&Date.now()>Date.parse(C.wazne_do), st=po?"historyczne":w.stan;
+  const cls=st==="aktualne"?"up":st==="niepotwierdzone"?"uw":"dn", old=Math.round((Date.now()-Date.parse(C.asof))/60000);
+  const tx=po?`Świece do ${pl(C.asof)}, sprzed ${old>180?Math.round(old/60)+" h":old+" min"}. Scenariusze ukryte, czekam na nowe dane.`:w.txt;
+  const f=(t,v)=>v?`<div class="t" style="margin-top:14px">${t}</div><p>${esc(v)}</p>`:"";
+  const h=`<div style="grid-column:1/-1"><span class="sig ${cls}">Dane ${esc(st)}</span> <span class="t">${esc(tx||"")}</span></div>`;
+  if(po||st==="historyczne") return h+`<div>${f("Co już się stało",p.stalo)}</div><div>${po?"":f("Na co czekamy",p.czekamy)}</div>`;
+  const lv=(p.plynnosc||[]).length?`<div class="t" style="margin-top:14px">Płynność ważna dla tej sesji</div>${li(p.plynnosc.map(x=>`<li>${esc(x.txt)}</li>`))}`:"";
+  return h+`<div>${f("Bias"+(C.aktualny===false?" · nieaktualny":""),p.bias)}${f("Dlaczego",p.dlaczego)}${f("Co już się stało",p.stalo)}${lv}</div>
+    <div>${f("Na co czekamy",p.czekamy)}${f("Scenariusz wzrostowy",p.wzrost)}${f("Scenariusz spadkowy",p.spadek)}${f("Co unieważnia bias",p.uniewaznia)}${f("Co obserwować dalej",p.obserwuj)}<p class="t">${esc(C.przewaga||"")}</p></div>`;
+}
 const li=a=>`<ul class="nl">${a.join("")}</ul>`;
 function nowBlock(T,short){
   if(!T) return '<div><div class="t">Co się teraz dzieje</div><p style="margin-top:10px">Komentarz pojawi się po najbliższym przeliczeniu.</p></div>';
-  const old=Math.round((Date.now()-Date.parse(T.asof))/60000), m=T.manip||{};
-  const left=`<div><div class="t">Co się teraz dzieje · świece do <b>${pl(T.asof)}</b>${old>25?` (sprzed ${old>180?Math.round(old/60)+" h":old+" min"})`:""}</div>
+  const old=Math.round((Date.now()-Date.parse(T.asof))/60000), m={...(T.manip||{})};
+  const kon=T.ses_koniec&&Date.now()>=Date.parse(T.ses_koniec), bl=!T.brak_swiec&&old>40&&(T.szukaj||[]).length;
+  if(bl) T={...T,head:"Komentarz jest nieaktualny",czemu:[`Ostatni opis jest ze świec do ${pl(T.asof)}. Scenariuszy ze starych danych nie pokazuję.`],szukaj:[]},m.label="Bez oceny",m.cls="",m.text="";
+  else if(kon) T={...T,szukaj:(T.szukaj||[]).filter(x=>!x.startsWith("Bias sesji "))};   // sesja się skończyła, jej bias już nic nie znaczy
+  const left=`<div style="grid-column:1/-1"><div class="t">Co się teraz dzieje · świece do <b>${pl(T.asof)}</b>${old>25?` (sprzed ${old>180?Math.round(old/60)+" h":old+" min"})`:""}</div>
     <h3>${esc(T.head)}</h3>${(T.czemu||[]).map(x=>`<p>${esc(x)}</p>`).join("")}<div class="t" style="margin-top:16px">Czy to manipulacja?</div><div style="margin-top:8px"><span class="sig ${esc(m.cls||"")}">${esc(m.label||"Bez sygnału")}</span></div><p>${esc(m.text||"")}</p></div>`;
-  const right=!(T.szukaj||[]).length?"<div></div>":`<div><div class="t">Czego teraz szukać</div>${li((T.szukaj||[]).map(x=>`<li>${esc(x)}</li>`))}</div>`;
   const log=!short&&(T.log||[]).length?`<div style="grid-column:1/-1"><div class="t">Przebieg dnia</div>${li(T.log.slice(-6).reverse().map(e=>`<li><time>${pl(e.t)}</time>${esc(e.txt)}</li>`))}${T.log.length>6?`<details><summary>Wcześniej (${T.log.length-6})</summary>${li(T.log.slice(0,-6).reverse().map(e=>`<li><time>${pl(e.t)}</time>${esc(e.txt)}</li>`))}</details>`:""}</div>`:"";
-  return left+right+log;
+  return left+log;
 }
 function draw(){
   const V=D&&D.lv2, el=$("lvch"); if(!V||!V.k||!V.k.length){el.innerHTML='<div class="t">Levele przed ceną</div><div class="empty">Levele pojawią się po najbliższym przeliczeniu.</div>';return;}
@@ -74,8 +91,8 @@ function lev(){
   $("lvst").hidden=!T;draw();
 }
 const base=window.render;
-window.render=function(){base();if(!D)return;$("nowc").innerHTML=nowBlock(D.teraz);lev();};
+window.render=function(){base();if(!D)return;$("nowc").innerHTML=nowBlock(D.teraz);rysScen();lev();};
 let w0=0;new ResizeObserver(()=>{const w=wrap.clientWidth;if(w!==w0){w0=w;if(D&&document.body.dataset.view==="lev")draw();}}).observe(wrap);
-setInterval(()=>{if(D){$("nowc").innerHTML=nowBlock(D.teraz);$("nowl").innerHTML=nowBlock(D.teraz,1);}},60000);
+setInterval(()=>{if(D){$("nowc").innerHTML=nowBlock(D.teraz);rysScen();$("nowl").innerHTML=nowBlock(D.teraz,1);}},60000);
 route();if(D)window.render();
 })();

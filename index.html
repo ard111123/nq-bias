@@ -34,7 +34,9 @@ html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 var(--sf),
 .pill{display:inline-flex;align-items:center;gap:7px;font:600 13px var(--sf);padding:6px 12px;border-radius:999px;white-space:nowrap}
 .pill i{width:7px;height:7px;border-radius:50%;background:currentColor}
 .pill.sm{font-size:11.5px;padding:4px 9px}
-.pill.bull{background:var(--bullbg);color:#4ade80}.pill.bear{background:var(--bearbg);color:#fb7185}.pill.neu{background:var(--neubg);color:#facc15}
+.pill.bull{background:var(--bullbg);color:#4ade80}.pill.bear{background:var(--bearbg);color:#fb7185}.pill.neu{background:var(--neubg);color:#facc15}.pill.eq{background:var(--card2);color:#aeb3bc}
+@media(max-width:620px){#histc{overflow-x:auto;min-width:0}}
+#mban{margin:0 0 12px;padding:12px 16px;border-radius:14px;background:var(--neubg);color:#facc15;font-size:14.5px}
 #ring{grid-column:span 5;display:flex;align-items:center;justify-content:center;gap:28px;background:#0f1013}
 .rn{font:600 30px var(--sf);letter-spacing:-.03em;margin:4px 0 12px}
 .sbars{display:flex;gap:4px;width:150px;margin-bottom:6px}.sbars b{flex:1;height:5px;border-radius:3px;background:var(--line2)}
@@ -134,7 +136,7 @@ footer{margin-top:22px;color:var(--dim);font-size:12px;line-height:1.6}
 <script>
 
 const TZ_PL="Europe/Warsaw",TZ_NY="America/New_York";
-const NAME={bull:"Byczy",bear:"Niedźwiedzi",neu:"Neutralny"}, STR=["lekka","słaba","umiarkowana","wyraźna"];
+const NAME={bull:"Byczy",bear:"Niedźwiedzi",neu:"Neutralny",eq:"Prawie 50/50"}, STR=["lekka","słaba","umiarkowana","wyraźna"];
 const SIDS=["asia","lon","nyam","nypm"];
 const fmt=(ms,tz)=>new Intl.DateTimeFormat("pl-PL",{timeZone:tz,hour:"2-digit",minute:"2-digit"}).format(new Date(ms));
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -144,63 +146,97 @@ const num=(x,d=2)=>Number(x).toLocaleString("pl-PL",{minimumFractionDigits:d,max
 let D=null, H={};
 
 function stat(s){const now=Date.now(),st=Date.parse(s.start),en=Date.parse(s.end);return now>=en?"done":now>=st?"live":"next";}
-const COL={bull:"var(--bull)",bear:"var(--bear)",neu:"var(--neu)"};
-const HEX={bull:"#22c55e",bear:"#f43f5e",neu:"#eab308"};
+const COL={bull:"var(--bull)",bear:"var(--bear)",neu:"var(--neu)",eq:"#8b919c"};
+const HEX={bull:"#22c55e",bear:"#f43f5e",neu:"#eab308",eq:"#8b919c"};
+// 48–52% nie wskazuje strony: szary napis zamiast byczy/niedźwiedzi; kierunek i % zostają w opisie
+const rw=x=>!!x&&x.bias!=="neu"&&Math.abs(x.p_up-.5)<=.0201, kb=x=>rw(x)?"eq":x.bias;
+const lekko=x=>x.p_up>=.5?"lekko w górę":"lekko w dół", pw=x=>{const p=Math.round(x.p_up*100);return p===50?num(x.p_up*100,1):p;};
+const wst=s=>{const i=D.sessions.indexOf(s),a=D.sessions[i-1];return i>0&&stat(s)==="next"&&!s.zamk&&!a.zamk&&stat(a)!=="done";};
+const niewaz=s=>{const C=D.scen;return !!(C&&C.aktualny===false&&C.sesja&&C.sesja.id===s.id&&stat(s)==="live"&&Date.now()<Date.parse(C.wazne_do||0));};
+const zywo=s=>{const L=s.live_bias;return stat(s)==="live"&&!s.stare&&L&&L.p_state!=null?{up:L.p_state>=.5,p:Math.round(Math.max(L.p_state,1-L.p_state)*100),od:L.od_pl}:null;};
 const STN={live:"Teraz",done:"Zakończona",next:"Nadchodzi"};
 function headline(s,st){
+  if(s.zamk) return `${s.name}: dziś bez tej sesji`;
   if(st==="done") return s.realized!=null?`${s.name} zamknięta ${s.realized>0?"wzrostem":"spadkiem"} ${s.realized>0?"+":""}${s.realized.toFixed(2)}%`:`${s.name} zakończona`;
-  const p=Math.round(s.p_up*100);
+  const p=Math.round(s.p_up*100), z=zywo(s);
+  if(z) return z.p<55?`${s.name}: na razie bez strony`:`${s.name}: teraz przewaga ${z.up?"kupujących":"sprzedających"} (${z.p}%)`;
+  if(rw(s)) return `${s.name}: prawie 50/50 (${lekko(s)}, ${pw(s)}% na wzrost)`;
+  if(s.strength===0&&s.bias!=="neu") return `${s.name}: bez wyraźnej przewagi (lekko w ${s.bias==="bull"?"górę":"dół"}, ${s.bias==="bull"?p:100-p}%)`;
   return s.bias==="bull"?`${s.name}: przewaga w górę`:s.bias==="bear"?`${s.name}: przewaga w dół`:`${s.name}: kierunek na remis`;
 }
 function shortLead(s,st){
-  if(st==="done"){ if(s.realized==null) return "Sesja zakończona.";
+  if(s.zamk) return "Skrócony dzień: handel kończy się o 13:15 NY.";
+  if(st==="live"&&s.stare) return "Brak świec z tej sesji.";
+  if(st==="done"){ if(s.realized==null) return s.brak?"Brak świec, wyniku nie ma.":"Sesja zakończona.";
     const ok=s.bias==="neu"?null:(s.bias==="bull")===(s.realized>0);
-    return `Wynik ${s.realized>0?"+":""}${s.realized.toFixed(2)}%`+(ok===null?"":ok?" — zgodnie z biasem.":" — przeciw biasowi."); }
+    return `Wynik ${s.realized>0?"+":""}${s.realized.toFixed(2)}%${s.realized_pts!=null?` (${s.realized_pts>0?"+":""}${s.realized_pts} pkt)`:""}`+(ok===null?"":rw(s)?`. Bias był prawie 50/50 (${lekko(s)}).`:ok?" — zgodnie z biasem.":" — przeciw biasowi."); }
+  if(["stare","brak"].includes((D.dane||{}).stan)) return "Szanse wrócą z nowymi świecami.";
   const t=predList(s,st).find(p=>p.strong);
   return t?`${t.txt.replace(/ — .*$/,"")} · ${Math.min(95,Math.round(t.conf*100))}%`:"Brak mocnej prognozy poziomu — graj reakcje na levelach.";
 }
+// jeden komunikat o stanie danych: stare świece, cena bez świec albo strona bez nowych przeliczeń
+const hm=t=>t?fmt(Date.parse(t),TZ_PL):"";
+function banner(){
+  let b=document.getElementById("dban"); const X=D.dane||{}, w=(Date.now()-Date.parse(D.generated_utc))/60000; let t="";
+  if(w>25) t=`Strona nie dostała nowego przeliczenia od ${hm(D.generated_utc)}. Wszystko poniżej jest z tamtej chwili.`;
+  else if(X.stan==="stare"||X.stan==="brak") t=`Brak świec NQ${X.do?` od ${hm(X.do)}`:""} (przerwa po stronie Yahoo). `+(X.cena_zrodlo==="meta"?`Cena ${num(X.cena)} jest z ${hm(X.cena_t)}, reszta czeka na świece.`:`Ceny teraz nie znam, ostatnia to ${num(X.cena)}.`)+` Stanu sesji i szans nie pokazuję.`;
+  else if(X.krotki&&X.stan!=="zamkniete") t="Dziś skrócona sesja w USA: handel kończy się o 13:15 NY, sesji NY PM nie ma.";
+  if(!b){b=document.createElement("div");b.id="dban";b.setAttribute("role","status");b.style.cssText="margin:0 0 12px;padding:12px 16px;border-radius:14px;background:var(--neubg);color:#facc15;font-size:14.5px";const g=document.querySelector(".g");g.parentNode.insertBefore(b,g);}
+  b.textContent=t;b.hidden=!t;
+}
+// ostrzeżenie przed CPI/NFP/FOMC/PCE: ile NQ zwykle odchodzi (mediana z 12 ostatnich publikacji)
+function makro(){
+  let b=document.getElementById("mban"); const now=Date.now(), seen=new Set();
+  const E=(D.events||[]).filter(e=>{if(!e.ruch) return false; const t=Date.parse(e.t),k=e.ruch.typ; if(seen.has(k)||t<now-(k==="FOMC"?60:15)*60000||t>now+18*3600000) return false; seen.add(k); return true;});
+  if(!b){b=document.createElement("div");b.id="mban";b.setAttribute("role","status");const g=document.querySelector(".g");g.parentNode.insertBefore(b,g);}
+  b.innerHTML=E.map(e=>{const r=e.ruch,m=Math.round((Date.parse(e.t)-now)/60000);
+    return `<div><b>${esc(r.typ==="FOMC"?"Decyzja Fed (FOMC)":r.typ)} ${m<0?"wyszło o":"o"} ${hm(e.t)}</b>${m>=0&&m<=90?` (za ${m} min)`:""}. W 5 minut NQ zwykle rusza się o ok. ${r.m5} pkt, w godzinę o ok. ${r.h1}. W zwykły dzień o tej porze: ${r.zwykle} pkt w 5 minut.${r.obie?` W ok. ${Math.round(r.obie*100)}% przypadków cena idzie najpierw co najmniej 10 pkt w obie strony.`:""} <span class="t">Mediana z ${r.n} ostatnich publikacji.</span></div>`;}).join("");
+  b.hidden=!E.length;
+}
+const cenaOpis=()=>{const X=D.dane||{};return (X.cena_t?`Cena z ${hm(X.cena_t)}`:"Ostatnia znana cena")+(X.stan==="stare"&&X.cena_zrodlo!=="meta"?" (stara)":"");};
 function render(){
   if(!D) return;
   D.sessions.forEach(s=>s._st=stat(s));
-  const f=D.sessions.find(s=>s.id===FOC)||D.sessions.find(s=>s._st==="live")||D.sessions.find(s=>s._st==="next")||D.sessions[3];
+  const f=D.sessions.find(s=>s.id===FOC)||D.sessions.find(s=>s._st==="live"&&!s.zamk)||D.sessions.find(s=>s._st==="next"&&!s.zamk)||[...D.sessions].reverse().find(s=>!s.zamk)||D.sessions[3];
   const st=f._st, p=Math.round(f.p_up*100), M=D.market||{};
   document.getElementById("hdrDate").textContent=new Date(D.date+"T12:00:00Z").toLocaleDateString("pl-PL",{weekday:"long",day:"numeric",month:"long"});
   const chipKeys=["NQ","VIX","US10Y","DX od wczoraj","Fear&Greed"];
+  banner(); makro();
   document.getElementById("chips").innerHTML=chipKeys.filter(k=>M[k]!=null).map(k=>`<span class="chipn">${esc(k.replace(" od wczoraj",""))} <b>${esc(typeof M[k]==="number"?num(M[k]):M[k])}</b></span>`).join("");
   document.getElementById("mkt").innerHTML=Object.entries(M).map(([k,v])=>`<span>${esc(k)} <b>${esc(typeof v==="number"?num(v):v)}</b></span>`).join("");
   // hero
-  document.getElementById("hero").innerHTML=`<div><div class="row"><span class="stt st-${st}">${STN[st]} · ${esc(f.name)}</span><span class="t">${fmt(Date.parse(f.start),TZ_PL)}–${fmt(Date.parse(f.end),TZ_PL)} PL${f.note?` · ${esc(f.note)}`:""}</span></div>
+  document.getElementById("hero").innerHTML=`<div><div class="row"><span class="stt st-${st}">${STN[st]} · ${esc(f.name)}</span><span class="t">${fmt(Date.parse(f.start),TZ_PL)}–${fmt(Date.parse(f.end),TZ_PL)} PL${wst(f)?" · bias wstępny, może się zmienić do startu":f.note&&!zywo(f)?` · ${esc(f.note)}`:""}</span></div>
     <h2>${esc(headline(f,st))}</h2><div class="human" id="daySum">${human(f,st,D)}</div></div>
-    <div class="row wr">${pill(f.bias)}${f.range&&st!=="done"?`<span class="tg">Zasięg dziś ~${f.range.today} pkt${f.range.so_far!=null?` · zrobione ${f.range.so_far}`:""}</span>`:""}<span class="tg">Zmienność: ${esc(f.vol)}</span><span class="tg">Bias dnia: ${NAME[D.day.bias].toLowerCase()} · ${Math.round(D.day.p_up*100)}%</span></div>${liveBlk(f.live_bias,st)}${quantBlk(f.quant,st)}`;
+    <div class="row wr">${zywo(f)?`<span class="tg">Bias sprzed sesji: ${rw(f)?"prawie 50/50":NAME[f.bias].toLowerCase()} · ${p}% na wzrost</span>${niewaz(f)?'<span class="pill neu"><i></i>Bias już nieaktualny</span>':""}`:pill(kb(f))}${wst(f)?'<span class="tg">Wstępny</span>':""}${f.range&&st!=="done"?`<span class="tg">Zasięg dziś ~${f.range.today} pkt${f.range.so_far!=null?` · zrobione ${f.range.so_far}`:""}</span>`:""}<span class="tg">Zmienność: ${esc(f.vol)}</span><span class="tg">Bias dnia: ${NAME[kb(D.day)].toLowerCase()} · ${Math.round(D.day.p_up*100)}% na wzrost</span></div>${quantBlk(f.quant,st)}`;
   const C=2*Math.PI*78;
-  document.getElementById("ring").innerHTML=`<svg width="190" height="190" viewBox="0 0 190 190" role="img" aria-label="P(wzrost) ${p}%"><circle cx="95" cy="95" r="78" fill="none" stroke="#23262d" stroke-width="16"/><circle cx="95" cy="95" r="78" fill="none" stroke="${HEX[f.bias]}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${C*p/100} ${C}" transform="rotate(-90 95 95)"/><text x="95" y="106" text-anchor="middle" fill="#f3f4f6" font-family="Geist,Geist Sans,sans-serif" font-weight="600" font-size="48" letter-spacing="-2">${p}%</text></svg>
-    <div><div class="t">Szansa na wzrost</div><div class="rn">${esc(f.name)}</div>
-    <div class="sbars">${[1,2,3].map(n=>`<b style="${n<=f.strength?`background:${COL[f.bias]}`:""}"></b>`).join("")}</div><div class="t">siła: ${STR[f.strength]}</div>
+  document.getElementById("ring").innerHTML=`<svg width="190" height="190" viewBox="0 0 190 190" role="img" aria-label="P(wzrost) ${p}%"><circle cx="95" cy="95" r="78" fill="none" stroke="#23262d" stroke-width="16"/><circle cx="95" cy="95" r="78" fill="none" stroke="${HEX[kb(f)]}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${C*p/100} ${C}" transform="rotate(-90 95 95)"/><text x="95" y="106" text-anchor="middle" fill="#f3f4f6" font-family="Geist,Geist Sans,sans-serif" font-weight="600" font-size="48" letter-spacing="-2">${p}%</text></svg>
+    <div><div class="t">${st==="live"?"Szansa na wzrost, liczona przed sesją":"Szansa na wzrost"}</div><div class="rn">${esc(f.name)}</div>
+    <div class="sbars">${[1,2,3].map(n=>`<b style="${n<=f.strength?`background:${COL[kb(f)]}`:""}"></b>`).join("")}</div><div class="t">siła: ${rw(f)?"żadna":STR[f.strength]}</div>
     <div class="t" style="margin-top:12px">Trafność modelu na tej sesji (poza próbką)<br><b class="w">${f.hist?Math.round(f.hist.hit*100)+"%":"—"}</b>${f.hist?` <span class="t">(${f.hist.n} sesji${f.hist.lo!=null?`, 95%: ${Math.round(f.hist.lo*100)}–${Math.round(f.hist.hi*100)}%`:""}${f.hist.base!=null?` · „zawsze w górę”: ${Math.round(f.hist.base*100)}%`:""})</span>${f.hist.edge?"":`<br><span class="t">historycznie na poziomie bazy — traktuj jako lekką przewagę</span>`}`:""}</div></div>`;
   // predictions
   const PR=predList(f,st);
-  document.getElementById("preds").innerHTML=`<div class="t">Prognozy poziomów</div>`+(PR.length?PR.map(x=>`<div class="pr ${x.done?"hit":x.strong?"":"weak"}"><div><div class="a">${x.txt.replace(/ — .*$/,"")}</div><div class="b">${x.dist!=null&&!x.done?x.dist+" pkt od ceny · ":""}${x.live&&x.min_left!=null?`zostało ${x.min_left} min · `:""}trafność historyczna ${x.hist?Math.round(x.hist*100)+"%":"—"}${x.n&&x.n<30?` (mało danych)`:""}</div></div><div class="bar"><span style="width:${x.done?100:Math.round(x.conf*100)}%"></span></div><div class="v">${x.done?"✓":Math.min(95,Math.round(x.conf*100))+"%"}</div></div>`).join(""):`<div class="empty">${st==="done"?"Sesja zakończona — prognozy rozliczone.":"Brak prognoz poziomów dla tej sesji."}</div>`);
+  document.getElementById("preds").innerHTML=`<div class="t">Prognozy poziomów</div>`+(PR.length?PR.map(x=>`<div class="pr ${x.done?"hit":x.strong?"":"weak"}"><div><div class="a">${x.txt.replace(/ — .*$/,"")}</div><div class="b">${x.dist!=null&&!x.done?x.dist+" pkt od ceny · ":""}${x.live&&x.min_left!=null?`zostało ${x.min_left} min · `:""}${x.fomc?"dzień decyzji Fed, mała próba (30 dni) · ":""}trafność historyczna ${x.hist?Math.round(x.hist*100)+"%":"—"}${x.n&&x.n<30?` (mało danych)`:""}</div></div><div class="bar"><span style="width:${x.done?100:Math.round(x.conf*100)}%"></span></div><div class="v">${x.done?"✓":Math.min(95,Math.round(x.conf*100))+"%"}</div></div>`).join(""):`<div class="empty">${f.zamk?"Dziś nie ma tej sesji (skrócony dzień).":f.stare||["stare","brak"].includes((D.dane||{}).stan)?"Brak świec, więc nie liczę szans.":st==="done"?"Sesja zakończona — prognozy rozliczone.":"Brak prognoz poziomów dla tej sesji."}</div>`);
   // why
   const W=f.why||[], main=W.filter(w=>!w.ctx), ctx=W.filter(w=>w.ctx);
   document.getElementById("why").innerHTML=`<div class="t">Dlaczego</div><ul>${main.slice(0,6).map(w=>`<li class="${w.cls}"><b>${w.sc>0?"↑":w.sc<0?"↓":"•"}</b><span>${esc(w.txt)}${w.pin?`<small>${esc(w.sub||"")}</small>`:""}</span></li>`).join("")||'<li class="w"><b>•</b><span>Model nie widzi przewagi</span></li>'}</ul>`+
     (ctx.length?`<details><summary>Kontekst rynkowy (${ctx.length}) — nie zmienia P</summary><ul>${ctx.map(w=>`<li class="ctx"><b>${w.sc>0?"↑":w.sc<0?"↓":"•"}</b><span>${esc(w.txt)}<small>${esc(w.sub||"")}</small></span></li>`).join("")}</ul></details>`:"");
   // sessions
   document.getElementById("sess").innerHTML=D.sessions.map(s=>{const q=Math.round(s.p_up*100);return `<button class="c s ${s===f?"on":""} st-${s._st}" onclick="FOC='${s.id}';render()" aria-pressed="${s===f}">
-    <div class="h"><h3>${esc(s.name)}</h3>${pill(s.bias,1)}</div><div class="t">${fmt(Date.parse(s.start),TZ_PL)}–${fmt(Date.parse(s.end),TZ_PL)} · ${STN[s._st].toLowerCase()}</div>
-    <div class="n">${q}<small>%</small></div><div class="spark"><span style="width:${q}%;background:${COL[s.bias]}"></span></div><p>${esc(shortLead(s,s._st))}</p></button>`}).join("");
+    <div class="h"><h3>${esc(s.name)}</h3>${s.zamk?"":pill(kb(s),1)}</div><div class="t">${fmt(Date.parse(s.start),TZ_PL)}–${fmt(Date.parse(s.end),TZ_PL)} · ${s.zamk?"nie ma jej dziś":STN[s._st].toLowerCase()+(wst(s)?" · wstępny":niewaz(s)?" · bias nieaktualny":"")}</div>
+    <div class="n">${s.zamk?"—":q+"<small>%</small>"}</div><div class="spark"><span style="width:${s.zamk?0:q}%;background:${COL[kb(s)]}"></span></div><p>${esc(shortLead(s,s._st))}</p></button>`}).join("");
   // levels
   const px=M.NQ, lv=D.levels||[]; let rows="", put=false;
   [...lv].sort((a,b)=>b.price-a.price).forEach(l=>{
-    if(!put&&px&&l.price<px){rows+=`<div class="lr now"><span class="p">${num(px)}</span><span>Cena teraz</span><span class="d"></span></div>`;put=true;}
-    const tag=l.kind==="liq"?'<span class="tag liq">płynność</span>':l.kind==="gex"?'<span class="tag gex">gamma</span>':l.kind==="vol"?'<span class="tag vol">wolumen</span>':"";
+    if(!put&&px&&l.price<px){rows+=`<div class="lr now"><span class="p">${num(px)}</span><span>${cenaOpis()}</span><span class="d"></span></div>`;put=true;}
+    const tag=l.zebrany?`<span class="tag">zebrany ${hm(l.zebrany)}</span>`:l.kind==="liq"?'<span class="tag liq">płynność</span>':l.kind==="gex"?'<span class="tag gex">gamma</span>':l.kind==="vol"?'<span class="tag vol">wolumen</span>':"";
     rows+=`<div class="lr"><span class="p">${num(l.price)}</span><span>${esc(l.name)} ${tag}</span><span class="d" style="color:${l.dist>0?"var(--bull)":"var(--bear)"}">${l.dist>0?"+":""}${Math.round(l.dist)}</span></div>`;});
-  if(!put&&px) rows+=`<div class="lr now"><span class="p">${num(px)}</span><span>Cena teraz</span><span class="d"></span></div>`;
+  if(!put&&px) rows+=`<div class="lr now"><span class="p">${num(px)}</span><span>${cenaOpis()}</span><span class="d"></span></div>`;
   const g=D.gamma;
-  document.getElementById("lvls").innerHTML=`<div class="row sp"><span class="t">Kluczowe poziomy</span><span class="t">${g?(g.positive?"gamma dodatnia — częstsze odbicia":"gamma ujemna — częstsze wybicia"):""}</span></div>${rows||'<div class="empty">Brak danych</div>'}`;
+  document.getElementById("lvls").innerHTML=`<div class="row sp"><span class="t">Kluczowe poziomy</span><span class="t">${(D.dane||{}).stan==="stare"?`zebrania sprawdzone tylko do ${hm(D.dane.do)}`:g?(g.positive?"gamma dodatnia — częstsze odbicia":"gamma ujemna — częstsze wybicia"):""}</span></div>${rows||'<div class="empty">Brak danych</div>'}`;
   // calendar + validation
   const E=D.events||[];
   const v=D.validation||{}, wf=v.walk_forward||{}, lvv=v.live||{};
-  const pc=x=>x&&x.hit!=null&&x.n?`${Math.round(x.hit*100)}%<span class="t"> (${x.n})</span>`:'<span class="t">zbiera dane</span>';
+  const pc=x=>x&&x.hit!=null&&x.n?`${Math.round(x.hit*100)}%<span class="t"> (${x.n}${x.brak?`, bez wyniku ${x.brak}`:""})</span>`:'<span class="t">zbiera dane</span>';
   document.getElementById("cal").innerHTML=`<div class="t">Kalendarz makro</div>`+(E.length?E.map(e=>`<div class="er"><span class="tt">${esc(e.time_pl)}</span><div><div class="et">${esc(e.title)} ${e.impact==="High"?'<span class="tag hi">ważne</span>':""}</div><div class="t">prognoza ${esc(e.forecast)||"—"}${e.actual?` · wynik <b class="w">${esc(e.actual)}</b> ${e.dir?(e.dir==="bull"?'<span class="ok">▲</span>':'<span class="bad">▼</span>'):""}`:""}</div></div></div>`).join(""):'<div class="empty">Brak ważnych publikacji USA</div>')+
     `<div class="t" style="margin-top:22px">Trafność kierunku${v.model_base!=null?` · baza „zawsze w górę” ${Math.round(v.model_base*100)}%`:""}</div><div class="vt"><span></span><span class="t">model (poza próbką)</span><span class="t">na żywo</span>${D.sessions.map(s=>`<span>${esc(s.name)}</span><span class="m">${pc((v.model_oos||{})[s.id])}</span><span class="m">${pc(lvv[s.id])}</span>`).join("")}</div>`;
   // learning / weights
@@ -208,13 +244,13 @@ function render(){
   document.getElementById("learnNote").textContent=L.active?`uczenie aktywne · ${L.n} sesji`:`wagi ręczne · ${L.n||0} sesji w bazie`;
   document.getElementById("weights").innerHTML=Object.keys(G).map(k=>{const w=Mu[k]??1,pp=Math.min(100,Math.abs(w)/3*100);return `<div class="wbar"><span>${esc(G[k])}</span><div class="b"><span style="width:${pp}%;background:${w>=1?"var(--acc)":w>=0?"var(--neu)":"var(--bear)"}"></span></div><span class="m" style="text-align:right">×${num(w,2)}</span></div>`}).join("");
   const S=D.sentiment||{};
-  document.getElementById("side").innerHTML=`<div class="t">Dzień</div><div style="margin:12px 0 4px">${pill(D.day.bias)}</div><div class="t">${Math.round(D.day.p_up*100)}% szans na wzrost dnia</div><ul class="dr">${(D.day.drivers||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+  document.getElementById("side").innerHTML=`<div class="t">Dzień</div><div style="margin:12px 0 4px">${pill(kb(D.day))}</div><div class="t">${Math.round(D.day.p_up*100)}% szans na wzrost dnia</div><ul class="dr">${(D.day.drivers||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
     ${D.day.har?`<div class="dk"><div class="t">Prognoza zasięgu dnia (9:30–16:00)</div><div class="k">~${D.day.har.pts} pkt</div><div class="t">${D.day.har.big?"większy":"mniejszy"} niż typowe ${D.day.har.typ_pts} pkt · model HAR+VIX, R² ${D.day.har.r2!=null?D.day.har.r2:"—"} (poza próbką)</div>${D.day.gex&&D.day.gex.p?`<div class="t" style="margin-top:6px">${D.day.gex.big?"▲":"▼"} GEX ${D.day.gex.big?"nisko (dealerzy short gamma)":"wysoko (dealerzy long gamma)"}: zasięg NY ${D.day.gex.big?"powyżej":"poniżej"} mediany w ${Math.round(D.day.gex.p*100)}% takich dni (n=${D.day.gex.n})</div>`:""}${D.day.har.fomc?`<div class="t" style="margin-top:6px">▲ ${esc(D.day.har.fomc.label)}: prognoza ×${D.day.har.fomc.mult} (zasięg w takie dni ×1.25, n=${D.day.har.fomc.n})</div>`:""}${(D.day.har.adj||[]).map(a=>`<div class="t" style="margin-top:6px">${a.up?"▲":"▼"} ${esc(a.label)}: zasięg ${a.up?"większy":"mniejszy"} niż prognoza w ${Math.round((a.up?a.hit:1-a.hit)*100)}% dni (zwykle ${Math.round((a.up?a.base:1-a.base)*100)}%, n=${a.n})</div>`).join("")}</div>`:""}
     ${D.day.opex?`<div class="dk"><div class="t" style="color:#fb7185">Dzień wygaśnięcia opcji — od 1990 słabszy dzień dla Nasdaq-100 (zamknięcie do zamknięcia)</div></div>`:""}
     ${dayLive(D.day.live_bias)}${gapBlk(D.day.gap_test)}<div class="dk"><div class="t">VIX</div><div class="k">${M.VIX!=null?esc(M.VIX):"—"}</div></div><div class="dk"><div class="t">Fear &amp; Greed</div><div class="k">${S.fng?Math.round(S.fng.score):"—"}</div></div>`;
   renderLab();
   renderSent(); renderEarn(); renderBT(); renderHistory();
-  document.getElementById("upd").textContent="Ostatnia aktualizacja danych: "+new Date(D.generated_utc).toLocaleString("pl-PL",{timeZone:TZ_PL});
+  document.getElementById("upd").textContent="Ostatnie przeliczenie: "+new Date(D.generated_utc).toLocaleString("pl-PL",{timeZone:TZ_PL})+((D.dane||{}).do?" · świece NQ do "+hm(D.dane.do):"");
 }
 
 function renderLab(){
@@ -281,9 +317,9 @@ function renderHistory(){
   const days={};
   Object.entries(H||{}).forEach(([k,v])=>{const [d,s]=k.split("|"); (days[d]=days[d]||{})[s]=v;});
   const dates=Object.keys(days).sort();
-  let eq=0, pts=[0], hit=0, n=0;
+  let eq=0, pts=[0], hit=0, n=0; const bw=Object.values(H||{}).filter(v=>v.brak&&v.realized==null).length;
   dates.forEach(d=>SIDS.forEach(s=>{const v=days[d][s]; if(v&&v.realized!=null&&v.bias!=="neu"){const r=(v.bias==="bull"?1:-1)*v.realized; eq+=r; pts.push(eq); n++; if(r>0)hit++;}}));
-  document.getElementById("histNote").textContent=n?`${n} rozliczonych sesji · trafność ${Math.round(hit/n*100)}% · suma ${eq>0?"+":""}${eq.toFixed(2)}%`:"zbiera dane — pierwsze wyniki po zakończeniu sesji";
+  document.getElementById("histNote").textContent=n?`${n} rozliczonych sesji · trafność ${Math.round(hit/n*100)}% · suma ${eq>0?"+":""}${eq.toFixed(2)}%${bw?` · bez wyniku (brak świec) ${bw}`:""}`:"zbiera dane — pierwsze wyniki po zakończeniu sesji";
   const svg=document.getElementById("eq");
   if(pts.length>1){
     const mn=Math.min(...pts),mx=Math.max(...pts),sp=(mx-mn)||1;
@@ -319,11 +355,12 @@ function predList(s,status){
   const lvlTxt=(it,word,side)=>{
     const p=it.p, d=it.dist!=null&&it.dist>0?` — ${it.dist} pkt od ceny`:"";
     const t=it.live&&it.min_left!=null?`, zostało ${it.min_left} min`:"";
+    if(it.zebrany&&!it.done) return `${p>=.5?"Wróci do":"Nie wróci do"} ${side} ${esc(prev)} (${it.lvl}), zebranego już o ${hm(it.zebrany)}${d}${t}`;
     if(it.done) return `Wybiła ${side} ${esc(prev)} (${it.lvl})`;
     return `${p>=.5?"Dojdzie do":"Nie dojdzie do"} ${side} ${esc(prev)} (${it.lvl})${d}${t}`;
   };
   for(const [k,side] of [["brk_hi","high"],["brk_lo","low"]]){const it=P[k]; if(!it) continue;
-    const H=hh(it); out.push({k,side,p:it.p,conf:it.p>=.5?it.p:1-it.p,hist:H?H.hit:null,n:H?H.n:0,done:it.done,live:!!it.live,dist:it.dist,min_left:it.min_left,partial:!!it.partial,txt:lvlTxt(it,"",side)+(it.partial?" — poziom jeszcze się tworzy":"")});}
+    const H=hh(it); out.push({k,side,p:it.p,conf:it.p>=.5?it.p:1-it.p,hist:H?H.hit:null,n:H?H.n:0,done:it.done,live:!!it.live,zebrany:it.zebrany,fomc:!!it.fomc,dist:it.dist,min_left:it.min_left,partial:!!it.partial,txt:lvlTxt(it,"",side)+(it.partial?" — poziom jeszcze się tworzy":"")});}
   if(P.gap){const g=P.gap,p=g.p; out.push({k:"gap",p,conf:p>=.5?p:1-p,hist:g.hist?g.hist.hit:null,n:g.hist?g.hist.n:0,done:g.done,dist:g.dist,
     txt:g.done?`Domknęła lukę do zamknięcia wczoraj (${g.lvl})`:`${p>=.5?"Domknie":"Nie domknie"} luki do zamknięcia wczoraj (${g.lvl})${g.pre?" — jeśli otwarcie będzie tu":""}`});}
   if(P.vixr){const v=P.vixr,p=v.p; out.push({k:"vixr",p,conf:p>=.5?p:1-p,hist:v.hist?v.hist.hit:null,n:v.hist?v.hist.n:0,
@@ -331,7 +368,7 @@ function predList(s,status){
   if(P.asiaq){const a=P.asiaq,p=a.p; out.push({k:"asiaq",p,conf:1-p,hist:a.hist?a.hist.hit:null,n:a.hist?a.hist.n:0,
     txt:`Spokojny Londyn (wąska Azja ${a.asia_pts} pkt) — zasięg zwykle poniżej typowych ${a.typical} pkt`});}
   if(P.exp){const p=P.exp.p, t=P.exp.typical, H=hh(P.exp); out.push({k:"exp",p,conf:p>=.5?p:1-p,hist:H?H.hit:null,n:H?H.n:0,txt:p>=.5?`Duży zasięg — więcej niż typowe ${t||""} pkt`:`Spokojna sesja — zasięg poniżej typowych ${t||""} pkt`});}
-  out.forEach(o=>o.strong=!o.done&&!o.partial&&o.conf>=0.6&&o.hist!=null&&o.hist>=0.65&&o.n>=60);
+  out.forEach(o=>o.strong=!o.done&&!o.partial&&!o.zebrany&&o.conf>=0.6&&o.hist!=null&&o.hist>=0.65&&o.n>=60);
   return out.sort((a,b)=>(b.done?3:b.strong?1+b.conf:b.conf)-(a.done?3:a.strong?1+a.conf:a.conf));
 }
 
@@ -341,7 +378,7 @@ function liveBlk(L,st){ if(!L||st!=="live"||L.p_state==null) return "";
   const mm=(L.reason||"").match(/\(([^)]*)\)/), why=mm?mm[1].replace("typ.","× typowego zasięgu").replace("pod open","cena pod otwarciem").replace("nad open","cena nad otwarciem"):"";
   return `<div class="dk" style="margin-top:14px"><div class="t">Na żywo · stan sesji (kto ma kontrolę)</div>
     <div class="k" style="color:${b?"var(--bull)":"var(--bear)"}">${b?"Byczy":"Niedźwiedzi"} ${p}%</div>
-    <div class="t">${esc(why)} · szansa, że sesja zamknie się ${b?"nad":"pod"} otwarciem — odczyt sytuacji, nie prognoza dodatkowego zysku</div>
+    <div class="t">${esc(why)} · szansa, że sesja zamknie się ${b?"nad":"pod"} ${L.od_pl?`ceną z ${L.od_pl}`:"otwarciem"} — odczyt sytuacji, nie prognoza dodatkowego zysku</div>
     <div class="t" style="margin-top:6px">Dalszy ruch od teraz: <b class="w">brak potwierdzonej przewagi</b> — w górę ${r}% (baza, n=${L.n}). Test: 0/1287 reguł przeszło.</div></div>`;}
 function quantBlk(Q,st){ if(!Q||st==="done") return "";
   const q=Q.q_pts||{}, g=Q.range_pts||{}, sg=v=>(v>0?"+":"")+v;
@@ -353,16 +390,17 @@ function dayLive(L){ if(!L||L.p_state==null) return ""; const b=L.p_state>=.5;
   return `<div class="dk"><div class="t">Na żywo · NY 9–16 (stan dnia)</div><div class="k" style="color:${b?"var(--bull)":"var(--bear)"}">${b?"Byczy":"Niedźwiedzi"} ${Math.round(Math.max(L.p_state,1-L.p_state)*100)}%</div><div class="t">dalszy ruch: brak przewagi (baza ${Math.round(L.p_rest*100)}%)</div></div>`;}
 function gapBlk(G){ if(!G) return ""; const S=G.stats;
   const st=`historycznie: trafność ${Math.round(S.win*100)}%, +${S.avg_win}/−${S.avg_loss} pkt, oczekiwany wynik +${S.exp} pkt, n=${S.n} (t=${S.t}, nieistotne — tylko na papierze)`;
-  if(G.state==="pre") return `<div class="dk"><div class="t">Setup luka 9:00 ET [TEST]</div><div class="t">Teraz luka ${G.gap>0?"+":""}${G.gap} pkt do zamknięcia ${G.pc} (${G.ratio} ATR) — ${G.ok_now?"w zakresie setupu (0.15–0.40 ATR), decyzja o 15:00 PL":"poza zakresem setupu"}</div></div>`;
+  if(G.state==="pre") return `<div class="dk"><div class="t">Setup luka 9:00 ET [TEST]</div><div class="t">Teraz luka ${G.gap>0?"+":""}${G.gap} pkt do zamknięcia ${G.pc} (${G.ratio} ATR) — ${G.ok_now?"w zakresie setupu (0.15–0.40 ATR), decyzja o 9:00 NY":"poza zakresem setupu"}</div></div>`;
   if(G.state==="none") return `<div class="dk"><div class="t">Setup luka 9:00 ET [TEST]</div><div class="t">Brak setupu dziś (luka ${G.ratio} ATR, potrzeba 0.15–0.40)</div></div>`;
-  return `<div class="dk"><div class="t">Setup luka 9:00 ET [TEST] · ${G.state==="active"?"AKTYWNY do 16:00 PL":"zakończony"}</div>
+  return `<div class="dk"><div class="t">Setup luka 9:00 ET [TEST] · ${G.state==="active"?"AKTYWNY do 10:00 NY":"zakończony"}</div>
     <div class="k" style="color:${G.side==="long"?"var(--bull)":"var(--bear)"}">${G.side==="long"?"LONG":"SHORT"} ${G.entry}</div>
     <div class="t">cel ${G.target} · stop ${G.stop}${G.result?` · wynik: <b class="w">${esc(G.result)}</b>`:""}</div><div class="t">${st}</div></div>`;}
 // spójny scenariusz: kierunek biasu + które levele są realnie w zasięgu
 function scenario(s,status){
   if(s.bias==="neu") return "";
+  const zb=x=>x&&x.zebrany?null:x;
   const L=predList(s,status), bull=s.bias==="bull";
-  const up=L.find(x=>x.k==="brk_hi"), dn=L.find(x=>x.k==="brk_lo");
+  const up=zb(L.find(x=>x.k==="brk_hi")), dn=zb(L.find(x=>x.k==="brk_lo"));
   const tgt=bull?up:dn, opp=bull?dn:up;
   let t="";
   if(opp&&!opp.done&&opp.p>=0.6&&opp.strong) t+=` Najpierw możliwy ruch po płynność ${bull?"pod low":"nad high"} (${opp.txt.match(/\(([\d.]+)\)/)[1]}) — ${bull?"longi":"shorty"} raczej dopiero po jego zebraniu.`;
@@ -383,12 +421,27 @@ function human(s,status,D){
     (w.sc>0?pos:neg).push(PLAIN[w.g][w.sc>0?0:1]);
   }
   const p=Math.round(s.p_up*100), st=s.strength;
+  if(s.zamk) return "Dziś giełda w USA pracuje krócej i handel kończy się o 13:15 NY, przed startem tej sesji.";
+  if(status==="done"&&s.brak) return "Nie mam świec z tej sesji, więc nie wiem, jak się skończyła. W skuteczności liczę ją osobno jako „bez wyniku”.";
   if(status==="done"&&s.realized!=null){
     const ok=s.bias==="neu"?null:(s.bias==="bull")===(s.realized>0);
     return `Sesja zakończona ${s.realized>0?"wzrostem":"spadkiem"} <b>${s.realized>0?"+":""}${s.realized.toFixed(2)}%</b>`+(ok===null?" (bias był neutralny).":ok?" — bias się sprawdził.":" — tym razem bias się nie sprawdził.");
   }
+  const z=zywo(s);
+  if(z){
+    const L=s.live_bias, mm=(L.reason||"").match(/\(([^)]*)\)/);
+    let a=`Szansa, że sesja zamknie się ${z.up?"nad":"pod"} ${z.od?`ceną z ${esc(z.od)}`:"otwarciem"}: <b>${z.p}%</b>${mm?` (${esc(mm[1].replace("typ.","× typowego zasięgu").replace("pod open","cena pod otwarciem").replace("nad open","cena nad otwarciem"))})`:""}. To opis tego, co już się stało, a nie sygnał wejścia: dalszy ruch w tę samą stronę to nadal ok. 50 na 50. `;
+    if(niewaz(s)) return a+`Bias sprzed sesji (${rw(s)?"prawie 50/50":NAME[s.bias].toLowerCase()}, ${p}% na wzrost) <b>przestał być aktualny</b>. Szczegóły są w komentarzu niżej.`;
+    return a+`Przed sesją model dawał ${p}% szans na wzrost${rw(s)?", czyli prawie 50/50":""}.`;
+  }
   let t;
-  if(s.bias==="neu"){
+  if(rw(s)){
+    const w=s.p_up>=.5, za=w?pos:neg, pr=w?neg:pos;
+    t=`<b>Prawie 50/50</b>, ${lekko(s)}: model daje ${pw(s)}% szans na wzrost. Sam bias nie wskazuje tu strony. `;
+    if(za.length) t+=`Za ${w?"wzrostem":"spadkiem"}: ${joinPL(za.slice(0,2))}. `;
+    if(pr.length) t+=`Za ${w?"spadkiem":"wzrostem"}: ${joinPL(pr.slice(0,2))}. `;
+    if(wst(s)) t+="To bias wstępny, przeliczę go jeszcze do startu sesji. ";
+  } else if(s.bias==="neu"){
     const top=predList(s,status).filter(p=>p.strong).slice(0,2);
     t=`<b>Kierunek na remis</b> (${p}% na wzrost) — tu przewagę dają poziomy: `+
       (top.length?top.map(p=>`${p.txt.charAt(0).toLowerCase()+p.txt.slice(1)} (${Math.min(95,Math.round(p.conf*100))}%)`).join("; ")+".":"graj reakcje na levelach z tabeli poniżej.");
@@ -398,7 +451,8 @@ function human(s,status,D){
     t=`<b>${lead}</b> — model daje ${bull?p:100-p}% szans na ${bull?"wzrost":"spadek"}. `;
     if(za.length) t+=s.model?`Za tym przemawia: ${joinPL(za.slice(0,3))}. `:`Głównie dlatego, że ${joinPL(za.slice(0,3))}. `;
     if(przeciw.length) t+=`Przeciw: ${joinPL(przeciw.slice(0,2))}. `;
-    const L=(D.levels||[]).filter(l=>l.dist!=null&&(bull?l.dist<0:l.dist>0)).sort((a,b)=>Math.abs(a.dist)-Math.abs(b.dist))[0];
+    const L=(D.levels||[]).filter(l=>l.dist!=null&&!l.zebrany&&(bull?l.dist<0:l.dist>0)).sort((a,b)=>Math.abs(a.dist)-Math.abs(b.dist))[0];
+    if(["stare","brak"].includes((D.dane||{}).stan)) return t+"Pomysłu nie podaję, bo nie mam świec z ostatnich godzin.";
     t+=bull?`Pomysł: szukać longów od wsparć`:`Pomysł: szukać shortów od oporów`;
     t+=L?`; scenariusz psuje mocne wyjście ${bull?"pod":"nad"} ${esc(L.name)} (${L.price}).`:".";
     t+=scenario(s,status);
@@ -421,6 +475,6 @@ tick(); load();
 setInterval(tick,15000); setInterval(render,60000); setInterval(load,120000);
 
 </script>
-<script src="now.js"></script><script src="music.js?v=6"></script>
+<script src="now.js?v=2"></script><script src="music.js?v=6"></script>
 </body>
 </html>
