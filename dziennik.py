@@ -13,7 +13,7 @@ WERSJA = "a10-1"
 # baza = częstość wzrostu w tym oknie (NAS100), żeby stały dryf w górę nie udawał przewagi
 # p1 = baza + d; alfa 1,25% na trop (4 tropy razem 5%), moc 80%; max = koniec bez decyzji
 REGULY = {
- "swieca9A":  dict(gora=.549, d=.07, max=600, min=60, opis="świeca 9:00-10:00 klasy A -> 16:00, w stronę świecy"),
+ "swieca9A":  dict(gora=.549, d=.05, max=900, min=60, opis="świeca 9:00-10:00 klasy A -> 16:00, w stronę świecy"),
  "korpus9":   dict(gora=.549, d=.06, max=800, min=60, opis="korpus 9:00-10:00 >= 60. centyla z 60 dni -> 16:00"),
  "azja1h":    dict(gora=.540, d=.12, max=200, min=40, opis="Azja: ruch 18-19 >= 0,5 typowego zasięgu -> 24:00"),
  "poc":       dict(gora=.500, d=.08, max=450, min=60, opis="nietknięty POC z wczoraj przed lustrzaną linią, od 18:05 do 17:00"),

@@ -198,6 +198,18 @@ def tropy(y, now):
     return [w for d in pd.bdate_range(end=dz, periods=4) if not KAL.krotki(d.date()) and not KAL.zamkniete(d.date()) for w in DZ.dziennik(y, d)]
 
 
+def swieca(out, d, now):
+    """Mocna świeca 9:00–10:00 NY (klasa A). Kontrola 24.12.2026, lata bez wybierania (2005–15 i od 05.2025, n=945): 55% wobec 50%."""
+    w = next((x for x in out.get("tropy") or [] if x["id"] == "swieca9A" and x["dzien"] == out["date"]), None)
+    m = (pd.Timestamp(now).tz_convert(NY) - pd.Timestamp(out["date"]).tz_localize(NY)) / pd.Timedelta(minutes=1)
+    if w is None or DOD.fomc(out.get("events")) or not 600 <= m < 960:
+        return None
+    up = w["kierunek"] > 0
+    t = pd.Timestamp(w["zapis"]).tz_localize(NY)
+    return {"up": up, "cena": w["cena"], "t": t.tz_convert("UTC").isoformat(), "wazne_do": (t + pd.Timedelta(minutes=30)).tz_convert("UTC").isoformat(),
+            "p": 0.58 if up else 0.53, "baza": 0.55 if up else 0.45, "teraz": round(float(d["Close"].iloc[-1]) - w["cena"])}
+
+
 def zapisz_tropy(state, wpisy):
     """Raz zapisany wpis zostaje; dopisujemy tylko wynik."""
     S = state.setdefault("tropy", {})
@@ -225,5 +237,6 @@ def attach(out, data, now, poprzedni=None, arch=None):
             p["cel"] = None                      # bez świeżych świec nie ma celu ani szans
         out["plan"] = p
         out["tropy"] = tropy(y.sort_index(), now)
+        p["swieca"] = swieca(out, d, now)
     except Exception as ex:
         print(f"[warn] plan dnia: {ex!r}", file=sys.stderr)

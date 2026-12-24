@@ -44,7 +44,7 @@ addEventListener("hashchange",route);
 // plan dnia (D.plan z plan_dnia.py): co może paść najpierw i jak duży będzie ruch; nigdy kierunek
 function planBlock(R){
   if(!R||R.date!==D.date) return "";
-  const h='<div style="grid-column:1/-1"><div class="t">Plan dnia</div></div>', stop='<p class="t" style="grid-column:1/-1;margin:8px 0 0">To cele i wielkość ruchu, a nie kierunek dnia. Kierunku nie umiemy na razie potwierdzić.</p>';
+  const h='<div style="grid-column:1/-1"><div class="t">Plan dnia</div></div>', stop='<p class="t" style="grid-column:1/-1;margin:8px 0 0">To cele i wielkość ruchu, a nie kierunek dnia. Szansę na wzrost pokazuje bias.</p>';
   if(R.krotki) return h+'<p style="grid-column:1/-1">Dziś skrócona sesja w USA. Szanse sprawdziliśmy tylko na pełnych dniach, więc planu nie podaję.</p>';
   const C=R.cel, swiezy=C&&(Date.now()-Date.parse(R.asof))<25*60000;
   const rz=(a,b,p)=>`<div class="bx"><div class="r1"><span>${a}</span><span class="pc">${P(p)}</span></div><div class="bar"><span style="width:${P(p)}"></span></div>${b?`<div class="src">${b}</div>`:""}</div>`;
@@ -60,7 +60,11 @@ function planBlock(R){
       <div class="src">konsolidacja ${P(w.kons)} · duży ruch ${P(w.duzy)}${w.wczesny?" · wstępnie":""}${w.test?" · w testach":""}</div>${(w.powody||[]).map(x=>`<div class="src">${esc(x.txt[0].toUpperCase()+x.txt.slice(1))}: ${k?"konsolidacja":"duży ruch"} w ${P(x.p)} takich dni, zwykle ${P(x.baza)}</div>`).join("")}</div>`;}).join("");
   const W=S?`<div class="t" style="margin-top:10px">Jak duży będzie ruch</div>${S}<p class="t" style="margin-top:10px">Konsolidacja to mały zasięg: dolne 30% z 60 ostatnich takich sesji. Duży ruch to górne 30%.</p>`:"";
   const F=R.fomc?'<p style="grid-column:1/-1"><b style="color:var(--tx)">Dziś decyzja Fed.</b> W takie dni NY AM zwykle jest spokojne (26 z 37), a NY PM ma duży ruch (33 z 37).</p>':"";
-  return h+F+`<div>${L}</div><div>${W}</div>`+stop;
+  const z=R.swieca, g9=z&&pl(new Date(Date.parse(z.t)-36e5).toISOString()), g10=z&&pl(z.t), g16=z&&pl(new Date(Date.parse(z.t)+216e5).toISOString()), kr=z&&(z.up?"w górę":"w dół");
+  const Z=!z||Date.now()>Date.parse(z.t)+216e5?"":`<div style="grid-column:1/-1;margin-top:8px;padding:14px 16px;border-radius:14px;background:var(--card2)">`+(Date.now()<Date.parse(z.wazne_do)
+    ?`<b style="color:${z.up?"#4ade80":"#fb7185"}">Mocna świeca ${g9}–${g10} ${kr}</b><p style="margin:4px 0 0">W takie dni o ${g16} NQ było ${z.up?"wyżej":"niżej"} niż o ${g10} (${n0(z.cena)}) w ok. ${P(z.p)} przypadków, a zwykle w ${P(z.baza)}. To mała przewaga, nie sygnał wejścia.</p>`
+    :`<b style="color:var(--tx)">Świeca ${g9}–${g10} wskazała ${kr}</b><p style="margin:4px 0 0">Od tamtej chwili (${n0(z.cena)}) NQ jest ${Math.abs(z.teraz)} pkt ${z.teraz>=0?"wyżej":"niżej"}. Procent dotyczył tylko godziny ${g10}, więc go już nie podaję.</p>`)+"</div>";
+  return h+F+Z+`<div>${L}</div><div>${W}</div>`+stop;
 }
 // scenariusz (D.scen z scenario_live.py); wiek liczymy tutaj jeszcze raz, bo karta bywa otwarta długo
 function scenBlock(C){

@@ -1929,6 +1929,11 @@ def build_messages(out: dict, state: dict, now_utc: dt.datetime) -> list:
             dirtxt = {"bull": "byczo dla NQ 🟢", "bear": "niedźwiedzio dla NQ 🔴"}.get(e["dir"], "w linii z prognozą")
             msgs.append(f"📊 **{e['title']}**: {e['actual']} vs prognoza {e['forecast'] or '—'} → {dirtxt}")
             state.setdefault("post", {})[k] = 1
+    sw = (out.get("plan") or {}).get("swieca")
+    if sw and now_utc < dt.datetime.fromisoformat(sw["wazne_do"]) and not state.get("swieca", {}).get(d):
+        msgs.append(f"🕯️ **Mocna świeca 15:00–16:00 {'w górę' if sw['up'] else 'w dół'}** (cena {sw['cena']}). W takie dni o 22:00 NQ było {'wyżej' if sw['up'] else 'niżej'} w ok. "
+                    f"{round(sw['p'] * 100)} na 100 przypadków (zwykle {round(sw['baza'] * 100)}). To mała przewaga, nie sygnał wejścia.")
+        state.setdefault("swieca", {})[d] = 1
     for e in out.get("earnings", []):
         k = f"{e['sym']}|{e['t']}"
         if e.get("move") is not None and not state.get("earn", {}).get(k):
@@ -1938,7 +1943,7 @@ def build_messages(out: dict, state: dict, now_utc: dt.datetime) -> list:
                         + f" → wpływ na NQ ≈ {imp:+.2f}% {'🟢' if imp > 0 else '🔴'}")
             state.setdefault("earn", {})[k] = 1
     # sprzątanie starych wpisów
-    for part in ("bias", "pre", "post", "earn"):
+    for part in ("bias", "pre", "post", "earn", "swieca"):
         if part in state and len(state[part]) > 300:
             state[part] = dict(sorted(state[part].items())[-200:])
     return msgs
