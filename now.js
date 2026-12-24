@@ -31,7 +31,9 @@ tabs.innerHTML='<button role="tab" id="tB">Bias</button><button role="tab" id="t
 document.querySelector(".nav .logo").after(tabs);
 const nb=document.createElement("div");nb.className="c nb";nb.id="nowc";nb.setAttribute("aria-live","polite");$("ring").after(nb);
 const sb=document.createElement("div");sb.className="c nb";sb.id="scenc";sb.hidden=true;nb.after(sb);
-const rysScen=()=>{const h=scenBlock(D&&D.scen);sb.hidden=!h;sb.innerHTML=h;};
+const pc=document.createElement("div");pc.className="c nb";pc.id="planc";pc.hidden=true;$("ring").after(pc);
+const rysPlan=()=>{const h=planBlock(D&&D.plan);pc.hidden=!h;pc.innerHTML=h;};
+const rysScen=()=>{rysPlan();const h=scenBlock(D&&D.scen);sb.hidden=!h;sb.innerHTML=h;};
 const L=document.createElement("div");L.className="g";L.id="levg";
 L.innerHTML='<div class="c nb" id="nowl"></div><div class="c" id="lvch"></div><div class="c" id="lvbest"></div><div class="c" id="lvhow"></div><div class="c" id="lvst"></div>';
 g.after(L);
@@ -39,6 +41,27 @@ function view(v){document.body.dataset.view=v;$("tB").setAttribute("aria-selecte
 const route=()=>view(location.hash==="#levele"?"lev":"bias");
 $("tB").onclick=()=>{history.replaceState(null,"","#bias");route();};$("tL").onclick=()=>{history.replaceState(null,"","#levele");route();};
 addEventListener("hashchange",route);
+// plan dnia (D.plan z plan_dnia.py): co może paść najpierw i jak duży będzie ruch; nigdy kierunek
+function planBlock(R){
+  if(!R||R.date!==D.date) return "";
+  const h='<div style="grid-column:1/-1"><div class="t">Plan dnia</div></div>', stop='<p class="t" style="grid-column:1/-1;margin:8px 0 0">To cele i wielkość ruchu, a nie kierunek dnia. Kierunku nie umiemy na razie potwierdzić.</p>';
+  if(R.krotki) return h+'<p style="grid-column:1/-1">Dziś skrócona sesja w USA. Szanse sprawdziliśmy tylko na pełnych dniach, więc planu nie podaję.</p>';
+  const C=R.cel, swiezy=C&&(Date.now()-Date.parse(R.asof))<25*60000;
+  const rz=(a,b,p)=>`<div class="bx"><div class="r1"><span>${a}</span><span class="pc">${P(p)}</span></div><div class="bar"><span style="width:${P(p)}"></span></div>${b?`<div class="src">${b}</div>`:""}</div>`;
+  let L=`<div class="t" style="margin-top:10px">Co może paść pierwsze (do 23:00)</div>`;
+  if(swiezy){
+    const g=C.gora,d=C.dol,a=g.p>=d.p?g:d,z=Math.max(g.p,d.p),big=C.zaden>z?"Raczej żaden":Math.abs(g.p-d.p)<.1?"Nierozstrzygnięte":a.nazwa[0].toUpperCase()+a.nazwa.slice(1);
+    L+=`<h3>${esc(big)}</h3>`+rz(`<b class="pr1">${n0(g.lvl)}</b> ${esc(g.nazwa)}`,g.pkt?`${g.pkt} pkt nad ceną`:"przy cenie",g.p)+rz(`<b class="pr1">${n0(d.lvl)}</b> ${esc(d.nazwa)}`,d.pkt?`${d.pkt} pkt pod ceną`:"przy cenie",d.p)+rz("Żaden z nich","",C.zaden)+
+      `<p class="t" style="margin-top:10px">${a.pkt<25&&C.zaden<z?"Ten level leży tuż obok ceny, więc to mało mówi. ":""}Szansa wynika głównie z odległości: bliższy level zwykle pada pierwszy.${(C.zebrane||[]).length?` Dziś już zebrane: ${esc(C.zebrane.join(" i "))}.`:""}</p>`;
+    if(C.hod) L+=`<div class="t" style="margin-top:14px">Czy high i low dnia już są</div>${li([["High",C.hod],["Low",C.lod]].map(([n,x])=>`<li>${n} dnia ${n0(x.lvl)} z ${pl(x.t)}: <b style="color:var(--tx)">${P(x.p)}</b> szans, że już zostanie</li>`))}`;
+  } else L+=`<p style="margin-top:8px">${["stare","brak"].includes((D.dane||{}).stan)?"Czekam na świeże świece.":"Cel podaję od 00:00 do 19:00. Później dzień jest już w większości zrobiony."}</p>`;
+  const S=D.sessions.filter(s=>(R.ses||{})[s.id]&&stat(s)!=="done").map(s=>{const w=R.ses[s.id],k=w.kons>=w.duzy,c=w.txt==="bez wskazówki"?"":w.duzy>w.kons?"up":"uw";
+    return `<div class="bx"><div class="r1"><b style="color:var(--tx)">${esc(s.name)}</b><span class="sig" style="margin:0;${c==="up"?"color:#a5b4fc":""}">${esc(w.txt)}</span></div>
+      <div class="src">konsolidacja ${P(w.kons)} · duży ruch ${P(w.duzy)}${w.wczesny?" · wstępnie":""}${w.test?" · w testach":""}</div>${(w.powody||[]).map(x=>`<div class="src">${esc(x.txt[0].toUpperCase()+x.txt.slice(1))}: ${k?"konsolidacja":"duży ruch"} w ${P(x.p)} takich dni, zwykle ${P(x.baza)}</div>`).join("")}</div>`;}).join("");
+  const W=S?`<div class="t" style="margin-top:10px">Jak duży będzie ruch</div>${S}<p class="t" style="margin-top:10px">Konsolidacja to mały zasięg: dolne 30% z 60 ostatnich takich sesji. Duży ruch to górne 30%.</p>`:"";
+  const F=R.fomc?'<p style="grid-column:1/-1"><b style="color:var(--tx)">Dziś decyzja Fed.</b> W takie dni NY AM zwykle jest spokojne (26 z 37), a NY PM ma duży ruch (33 z 37).</p>':"";
+  return h+F+`<div>${L}</div><div>${W}</div>`+stop;
+}
 // scenariusz (D.scen z scenario_live.py); wiek liczymy tutaj jeszcze raz, bo karta bywa otwarta długo
 function scenBlock(C){
   if(!C||!C.pola) return "";

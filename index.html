@@ -171,6 +171,8 @@ function shortLead(s,st){
     const ok=s.bias==="neu"?null:(s.bias==="bull")===(s.realized>0);
     return `Wynik ${s.realized>0?"+":""}${s.realized.toFixed(2)}%${s.realized_pts!=null?` (${s.realized_pts>0?"+":""}${s.realized_pts} pkt)`:""}`+(ok===null?"":rw(s)?`. Bias był prawie 50/50 (${lekko(s)}).`:ok?" — zgodnie z biasem.":" — przeciw biasowi."); }
   if(["stare","brak"].includes((D.dane||{}).stan)) return "Szanse wrócą z nowymi świecami.";
+  const w=st==="next"&&D.plan&&D.plan.date===D.date&&(D.plan.ses||{})[s.id];
+  if(w&&w.txt!=="bez wskazówki") return `${w.txt[0].toUpperCase()+w.txt.slice(1)}: ${Math.round(Math.max(w.kons,w.duzy)*100)}% na ${w.duzy>w.kons?"duży ruch":"konsolidację"}.`;
   const t=predList(s,st).find(p=>p.strong);
   return t?`${t.txt.replace(/ — .*$/,"")} · ${Math.min(95,Math.round(t.conf*100))}%`:"Brak mocnej prognozy poziomu — graj reakcje na levelach.";
 }
@@ -363,11 +365,12 @@ function predList(s,status){
     const H=hh(it); out.push({k,side,p:it.p,conf:it.p>=.5?it.p:1-it.p,hist:H?H.hit:null,n:H?H.n:0,done:it.done,live:!!it.live,zebrany:it.zebrany,fomc:!!it.fomc,dist:it.dist,min_left:it.min_left,partial:!!it.partial,txt:lvlTxt(it,"",side)+(it.partial?" — poziom jeszcze się tworzy":"")});}
   if(P.gap){const g=P.gap,p=g.p; out.push({k:"gap",p,conf:p>=.5?p:1-p,hist:g.hist?g.hist.hit:null,n:g.hist?g.hist.n:0,done:g.done,dist:g.dist,
     txt:g.done?`Domknęła lukę do zamknięcia wczoraj (${g.lvl})`:`${p>=.5?"Domknie":"Nie domknie"} luki do zamknięcia wczoraj (${g.lvl})${g.pre?" — jeśli otwarcie będzie tu":""}`});}
-  if(P.vixr){const v=P.vixr,p=v.p; out.push({k:"vixr",p,conf:p>=.5?p:1-p,hist:v.hist?v.hist.hit:null,n:v.hist?v.hist.n:0,
+  const wiel=!!(D.plan&&D.plan.date===D.date&&(D.plan.ses||{})[s.id]);   // wielkość ruchu podaje „Plan dnia”, nie dublujemy
+  if(P.vixr&&!wiel){const v=P.vixr,p=v.p; out.push({k:"vixr",p,conf:p>=.5?p:1-p,hist:v.hist?v.hist.hit:null,n:v.hist?v.hist.n:0,
     txt:v.big?`Duży zasięg całego dnia NY (9–16) — VIX powyżej VIX3M (${v.ratio}), kontekst`:`Spokojny dzień NY (9–16) — VIX/VIX3M nisko (${v.ratio}), kontekst`});}
-  if(P.asiaq){const a=P.asiaq,p=a.p; out.push({k:"asiaq",p,conf:1-p,hist:a.hist?a.hist.hit:null,n:a.hist?a.hist.n:0,
+  if(P.asiaq&&!wiel){const a=P.asiaq,p=a.p; out.push({k:"asiaq",p,conf:1-p,hist:a.hist?a.hist.hit:null,n:a.hist?a.hist.n:0,
     txt:`Spokojny Londyn (wąska Azja ${a.asia_pts} pkt) — zasięg zwykle poniżej typowych ${a.typical} pkt`});}
-  if(P.exp){const p=P.exp.p, t=P.exp.typical, H=hh(P.exp); out.push({k:"exp",p,conf:p>=.5?p:1-p,hist:H?H.hit:null,n:H?H.n:0,txt:p>=.5?`Duży zasięg — więcej niż typowe ${t||""} pkt`:`Spokojna sesja — zasięg poniżej typowych ${t||""} pkt`});}
+  if(P.exp&&!wiel){const p=P.exp.p, t=P.exp.typical, H=hh(P.exp); out.push({k:"exp",p,conf:p>=.5?p:1-p,hist:H?H.hit:null,n:H?H.n:0,txt:p>=.5?`Duży zasięg — więcej niż typowe ${t||""} pkt`:`Spokojna sesja — zasięg poniżej typowych ${t||""} pkt`});}
   out.forEach(o=>o.strong=!o.done&&!o.partial&&!o.zebrany&&o.conf>=0.6&&o.hist!=null&&o.hist>=0.65&&o.n>=60);
   return out.sort((a,b)=>(b.done?3:b.strong?1+b.conf:b.conf)-(a.done?3:a.strong?1+a.conf:a.conf));
 }
@@ -475,6 +478,6 @@ tick(); load();
 setInterval(tick,15000); setInterval(render,60000); setInterval(load,120000);
 
 </script>
-<script src="now.js?v=2"></script><script src="music.js?v=6"></script>
+<script src="now.js?v=3"></script><script src="music.js?v=6"></script>
 </body>
 </html>

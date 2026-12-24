@@ -2011,14 +2011,27 @@ def main():
     archive_5m(data["nq5"])
     if KAL.stan_swiec(data["nq5"].index if not data["nq5"].empty else None, now)["stan"] in ("stare", "brak"):
         data["meta_nq"] = live_io.cena_meta(data["nq5"], now)
+    poprzednie = load(DATA_PATH)
+    raw5 = data["nq5"]
+    try:                                          # zmiana kontraktu w Yahoo (skok ok. 280 pkt w środku sesji) psuła zasięgi i levele
+        import plan_dnia
+        data["nq5"] = plan_dnia.roluj(raw5, data.get("ndxD"))
+    except Exception as e:
+        print(f"[warn] rolowanie: {e!r}", file=sys.stderr)
     out = build(data, now, history)
     if bt.get("samples"):
         out["backtest"] = {k: v for k, v in bt.items() if k != "samples"}
     try:
         import now_live
-        now_live.attach(out, data, now, load(DATA_PATH))
+        now_live.attach(out, data, now, poprzednie)
     except Exception as e:
         print(f"[warn] now_live: {e!r}", file=sys.stderr)
+    try:
+        import plan_dnia
+        plan_dnia.attach(out, {**data, "nq5": raw5}, now, poprzednie, ARCH_PATH)
+        plan_dnia.zapisz_tropy(state, out.pop("tropy", None))
+    except Exception as e:
+        print(f"[warn] plan dnia: {e!r}", file=sys.stderr)
     DOD.dopisz(state, out.pop("cien", None) or [])
     json.dump(out, open(DATA_PATH, "w"), ensure_ascii=False, indent=1, default=str)
     keys = sorted(history)[-600:]
