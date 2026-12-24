@@ -1,6 +1,8 @@
 // music.js — odtwarzacz w lewym dolnym rogu (YouTube). Piosenki: dopisz id filmów do SONGS.
 (function(){
-const SONGS=["BVp0-pdBy0A"], MIX="RDBVp0-pdBy0A", KEY="nq-music";
+const SONGS=["BVp0-pdBy0A"], KEY="nq-music";
+const T=new URLSearchParams(location.search).get("song");if(/^[\w-]{11}$/.test(T||""))SONGS[0]=T; // ?song=id do testów
+const MIX="RD"+SONGS[0];
 let S={vol:35,off:innerWidth<620};try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"));}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
 const css=document.createElement("style");css.textContent=`
@@ -23,21 +25,22 @@ box.innerHTML=`<div class="v"><div id="musv"></div></div><div class="i"><b>Pirat
 const pill=document.createElement("button");pill.id="musp";pill.setAttribute("aria-label","Włącz muzykę");pill.innerHTML=ic("M9 17.5a3 3 0 1 1-2-2.8V5l12-2v11.5a3 3 0 1 1-2-2.8V7.4L9 9z");
 document.body.append(box,pill);
 const q=s=>box.querySelector(s),vol=q("input");vol.value=S.vol;
-let P=null,rdy=false,n=0,mix=false,wait=false,want=false;
+let P=null,rdy=false,n=0,mix=false,wait=false,want=false,bad=false,skips=0;
 const show=()=>{box.hidden=S.off;pill.hidden=!S.off;};
 const info=t=>{q("small").textContent=t;};
 function play(){want=true;if(rdy){P.setVolume(S.vol);P.unMute();P.playVideo();}else make();}
 // przeglądarka blokuje dźwięk do pierwszego kliknięcia na stronie
-function arm(){if(wait)return;wait=true;info("Kliknij gdziekolwiek, żeby włączyć");const go=e=>{if(!e.isTrusted)return;["pointerup","keydown"].forEach(x=>removeEventListener(x,go,true));wait=false;if(!S.off&&!box.contains(e.target))play();};["pointerup","keydown"].forEach(x=>addEventListener(x,go,true));}
+function arm(){if(wait)return;wait=true;if(!bad)info("Kliknij gdziekolwiek, żeby włączyć");const go=e=>{if(!e.isTrusted)return;["pointerup","keydown"].forEach(x=>removeEventListener(x,go,true));wait=false;if(!S.off&&!box.contains(e.target))play();};["pointerup","keydown"].forEach(x=>addEventListener(x,go,true));}
 function make(){if(P||document.getElementById("ytapi"))return;const s=document.createElement("script");s.id="ytapi";s.src="https://www.youtube.com/iframe_api";s.onerror=()=>info("YouTube jest zablokowany");document.head.appendChild(s);}
 window.onYouTubeIframeAPIReady=function(){P=new YT.Player("musv",{width:200,height:200,videoId:SONGS[0],playerVars:{playsinline:1,controls:0,rel:0},events:{
   onReady(){rdy=true;P.setVolume(S.vol);if(want){P.playVideo();setTimeout(()=>{if(![1,3].includes(P.getPlayerState()))arm();},1500);}},
   onAutoplayBlocked:arm,
   onStateChange(e){const on=e.data===1;q(".pl").innerHTML=on||e.data===3?PAUSE:PLAY;q(".pl").setAttribute("aria-label",on?"Zatrzymaj":"Odtwórz");
-    if(on){const d=P.getVideoData()||{};if(d.title)q("b").textContent=d.title;info((d.author||"YouTube").replace(/ - Topic$/,""));}
+    if(on){bad=false;skips=0;const d=P.getVideoData()||{};if(d.title)q("b").textContent=d.title;info((d.author||"YouTube").replace(/ - Topic$/,""));}
     if(e.data===0&&!mix)next();},
-  onError(e){info(e.data===101||e.data===150||e.data===100?"Niedostępne w Twoim kraju":"YouTube nie może tego odtworzyć");}}});};
-function next(){if(!rdy)return play();want=true;if(mix)return P.nextVideo();if(n+1<SONGS.length)return P.loadVideoById(SONGS[++n]);mix=true;P.loadPlaylist({list:MIX,listType:"playlist",index:1});}
+  onError(e){bad=true;if(mix&&skips++<6)return setTimeout(()=>P.nextVideo(),700);info(e.data===101||e.data===150||e.data===100?"Niedostępne w Twoim kraju":"YouTube nie może tego odtworzyć");}}});};
+function next(){if(!rdy)return play();want=true;if(mix)return P.nextVideo();if(n+1<SONGS.length)return P.loadVideoById(SONGS[++n]);mix=true;info("Szukam następnej…");P.loadPlaylist({list:MIX,listType:"playlist",index:1});
+  setTimeout(()=>{if(mix&&(P.getPlaylist()||[]).length<2&&![1,2,3].includes(P.getPlayerState())){mix=false;bad=true;P.cueVideoById(SONGS[n]);info("Brak następnej piosenki");}},7000);}
 function prev(){if(!rdy)return;if(P.getCurrentTime()>4)return P.seekTo(0,true);if(mix&&P.getPlaylistIndex()>1)return P.previousVideo();mix=false;n=Math.max(0,n-1);P.loadVideoById(SONGS[n]);}
 q(".pl").onclick=()=>{if(rdy&&P.getPlayerState()===1){want=false;P.pauseVideo();}else play();};
 q(".nx").onclick=next;q(".pr").onclick=prev;
