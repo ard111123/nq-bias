@@ -1940,6 +1940,11 @@ def main():
     out = build(data, now, history)
     if bt.get("samples"):
         out["backtest"] = {k: v for k, v in bt.items() if k != "samples"}
+    try:
+        import now_live
+        now_live.attach(out, data, now, load(DATA_PATH))
+    except Exception as e:
+        print(f"[warn] now_live: {e!r}", file=sys.stderr)
     json.dump(out, open(DATA_PATH, "w"), ensure_ascii=False, indent=1, default=str)
     keys = sorted(history)[-600:]
     json.dump({k: history[k] for k in keys}, open(HIST_PATH, "w"), indent=1)
