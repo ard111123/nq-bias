@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-24T07:55:48.202712+00:00",
+ "generated_utc": "2026-12-24T08:51:01.517214+00:00",
  "date": "2026-12-24",
  "sessions": [
   {
@@ -48,8 +48,8 @@
    "range": {
     "typical": 311,
     "p75": 440,
-    "today": 239,
-    "scale": 0.77,
+    "today": 238,
+    "scale": 0.76,
     "so_far": 200
    },
    "why": [
@@ -109,7 +109,7 @@
     },
     {
      "sc": 0.06,
-     "txt": "VIX 15.7, contango (0.82)",
+     "txt": "VIX 15.6, contango (0.81)",
      "sub": "spokojny reżim zmienności — lekki dryf w górę typowy dla risk-on",
      "pin": false,
      "g": "vol",
@@ -134,10 +134,10 @@
    "name": "Londyn",
    "status": "live",
    "live_bias": {
-    "p_state": 0.5093,
+    "p_state": 0.5195,
     "p_rest": 0.5287,
     "n": 558,
-    "reason": "london 02:55: stan sesji byczy 51% (ruch +0.00 typ., pozycja 50% zakresu, pod open); dalszy ruch: brak przewagi, baza 53%"
+    "reason": "london 03:51: stan sesji byczy 52% (ruch +0.00 typ., pozycja 50% zakresu, pod open); dalszy ruch: brak przewagi, baza 53%"
    },
    "quant": {
     "sigma_pts": 88.4,
@@ -181,7 +181,7 @@
     "typical": 172,
     "p75": 241,
     "today": 132,
-    "scale": 0.77
+    "scale": 0.76
    },
    "why": [
     {
@@ -295,9 +295,9 @@
    },
    "pred": {
     "brk_hi": {
-     "p": 0.127,
+     "p": 0.042,
      "hist": {
-      "hit": 0.873,
+      "hit": 0.958,
       "n": 3395,
       "src": "quant"
      },
@@ -307,12 +307,12 @@
      "dist": 105,
      "p_open": 0.176,
      "live": true,
-     "min_left": 124
+     "min_left": 69
     },
     "brk_lo": {
-     "p": 0.194,
+     "p": 0.085,
      "hist": {
-      "hit": 0.806,
+      "hit": 0.915,
       "n": 3395,
       "src": "quant"
      },
@@ -322,7 +322,7 @@
      "dist": 94,
      "p_open": 0.447,
      "live": true,
-     "min_left": 124
+     "min_left": 69
     },
     "exp": {
      "p": 0.461,
@@ -366,8 +366,8 @@
    "range": {
     "typical": 427,
     "p75": 566,
-    "today": 328,
-    "scale": 0.77
+    "today": 327,
+    "scale": 0.76
    },
    "why": [
     {
@@ -533,8 +533,8 @@
    "range": {
     "typical": 217,
     "p75": 271,
-    "today": 167,
-    "scale": 0.77
+    "today": 166,
+    "scale": 0.76
    },
    "why": [
     {
@@ -712,7 +712,7 @@
   "NQ": 28152.0,
   "US10Y": 5.028,
   "US2Y": 4.82,
-  "VIX": 15.68,
+  "VIX": 15.6,
   "Stopa Fed (ZQ)": "4.36%",
   "ZN od wczoraj": "+0.00%",
   "DX od wczoraj": "-0.06%",
@@ -803,9 +803,9 @@
   },
   {
    "name": "Gamma flip",
-   "price": 27776.0,
+   "price": 27776.25,
    "kind": "gex",
-   "dist": -376.0,
+   "dist": -375.75,
    "side": "pod ceną",
    "with_bias": true
   },
@@ -1046,12 +1046,12 @@
    }
   },
   "rates_model": {
-   "b_zn": -1.704997402184855,
-   "b_dx": -0.6907008593305949,
-   "t_zn": -3.260114899427301,
-   "t_dx": -1.3431533980563293,
-   "r2": 0.08367483505254902,
-   "sd": 1.7435010906943074,
+   "b_zn": -1.7032218195011586,
+   "b_dx": -0.6901715017291016,
+   "t_zn": -3.2569777229323402,
+   "t_dx": -1.3412486902336178,
+   "r2": 0.08353074647997683,
+   "sd": 1.7435609332839581,
    "n": 120
   }
  },
