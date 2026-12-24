@@ -3,7 +3,7 @@
 const SONGS=["BVp0-pdBy0A"], KEY="nq-music";
 const T=new URLSearchParams(location.search).get("song");if(/^[\w-]{11}$/.test(T||""))SONGS[0]=T; // ?song=id do testów
 const MIX="RD"+SONGS[0];
-let S={vol:35,off:innerWidth<620};try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"));}catch(e){}
+let S={vol:35,off:false};try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"));}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
 const css=document.createElement("style");css.textContent=`
 #mus{position:fixed;left:16px;bottom:16px;z-index:50;display:flex;width:min(430px,calc(100vw - 32px));background:#14161a;border:1px solid #30343c;border-radius:14px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.55);font:14px/1.35 var(--sf)}
@@ -48,5 +48,5 @@ vol.oninput=()=>{S.vol=+vol.value;save();if(rdy){P.unMute();P.setVolume(S.vol);}
 q(".x").onclick=()=>{S.off=true;save();want=false;if(rdy)P.pauseVideo();show();};
 pill.onclick=()=>{S.off=false;save();show();play();};
 setInterval(()=>{if(rdy&&!S.off){const d=P.getDuration();if(d)q(".p i").style.width=100*P.getCurrentTime()/d+"%";}},500);
-show();if(!S.off)play();
+window.nqMusic=()=>{if(!S.off)play();};show();if(!document.documentElement.classList.contains("gate"))nqMusic();else if(!S.off)make(); // na ekranie logowania czeka na wejscie
 })();
