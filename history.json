@@ -41,7 +41,8 @@
    "breadth": -0.05,
    "sent": -0.068,
    "model": 0.2778
-  }
+  },
+  "realized": 0.364
  },
  "2026-12-24|asia": {
   "bias": "bull",
@@ -69,7 +70,8 @@
    "breadth": -0.05,
    "sent": 0.0133,
    "model": -0.0075
-  }
+  },
+  "brak": true
  },
  "2026-12-24|nyam": {
   "bias": "bull",
@@ -81,18 +83,6 @@
    "breadth": -0.05,
    "sent": 0.019,
    "model": 0.0719
-  }
- },
- "2026-12-24|nypm": {
-  "bias": "bull",
-  "p_up": 0.528,
-  "f": {
-   "markov": -0.1636,
-   "trend": 0.0808,
-   "dollar": 0.0329,
-   "breadth": -0.05,
-   "sent": 0.0152,
-   "model": 0.1104
   }
  }
 }
