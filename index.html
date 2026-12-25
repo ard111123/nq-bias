@@ -171,8 +171,10 @@ function shortLead(s,st){
     const ok=s.bias==="neu"?null:(s.bias==="bull")===(s.realized>0);
     return `Wynik ${s.realized>0?"+":""}${s.realized.toFixed(2)}%${s.realized_pts!=null?` (${s.realized_pts>0?"+":""}${s.realized_pts} pkt)`:""}`+(ok===null?"":rw(s)?`. Bias był prawie 50/50 (${lekko(s)}).`:ok?" — zgodnie z biasem.":" — przeciw biasowi."); }
   if(["stare","brak"].includes((D.dane||{}).stan)) return "Szanse wrócą z nowymi świecami.";
-  const w=st==="next"&&D.plan&&D.plan.date===D.date&&(D.plan.ses||{})[s.id];
-  if(w&&w.txt!=="bez wskazówki") return `${w.txt[0].toUpperCase()+w.txt.slice(1)}: ${Math.round(Math.max(w.kons,w.duzy)*100)}% na ${w.duzy>w.kons?"duży ruch":"konsolidację"}.`;
+  // szansa na konsolidację osobno dla sesji i zawsze kierunek z biasu; bez etykiety „konsolidacja”
+  const w=D.plan&&D.plan.date===D.date&&(D.plan.ses||{})[s.id], pc=x=>Math.round(x*100)+"%", gora=s.p_up>=.5;
+  if(w&&st==="next") return `Szansa na konsolidację: ${pc(w.kons)}${w.duzy>=.45?`, na duży ruch: ${pc(w.duzy)}`:""}. Kierunek: ${rw(s)?"lekko ":""}w ${gora?"górę":"dół"} (${pc(gora?s.p_up:1-s.p_up)}).`;
+  if(w&&st==="live") return `Szansa na konsolidację, liczona przed startem: ${pc(w.kons)}${w.duzy>=.45?`, na duży ruch: ${pc(w.duzy)}`:""}.`;
   const t=predList(s,st).find(p=>p.strong);
   return t?`${t.txt.replace(/ — .*$/,"")} · ${Math.min(95,Math.round(t.conf*100))}%`:"Brak mocnej prognozy poziomu — graj reakcje na levelach.";
 }
@@ -180,7 +182,9 @@ function shortLead(s,st){
 const hm=t=>t?fmt(Date.parse(t),TZ_PL):"";
 function banner(){
   let b=document.getElementById("dban"); const X=D.dane||{}, w=(Date.now()-Date.parse(D.generated_utc))/60000; let t="";
-  if(w>25) t=`Strona nie dostała nowego przeliczenia od ${hm(D.generated_utc)}. Wszystko poniżej jest z tamtej chwili.`;
+  const otw=Math.min(...(D.sessions||[]).map(s=>Date.parse(s.start)).filter(x=>x>Date.parse(D.generated_utc)));   // zamknięta giełda to nie awaria
+  if(w>25&&X.stan==="zamkniete"&&Date.now()<otw&&otw<Infinity) t=`Giełda jest zamknięta. Handel NQ wraca: ${new Date(otw).toLocaleString("pl-PL",{timeZone:TZ_PL,weekday:"long",hour:"2-digit",minute:"2-digit"})}.`;
+  else if(w>25) t=`Strona nie dostała nowego przeliczenia od ${hm(D.generated_utc)}. Wszystko poniżej jest z tamtej chwili.`;
   else if(X.stan==="stare"||X.stan==="brak") t=`Brak świec NQ${X.do?` od ${hm(X.do)}`:""} (przerwa po stronie Yahoo). `+(X.cena_zrodlo==="meta"?`Cena ${num(X.cena)} jest z ${hm(X.cena_t)}, reszta czeka na świece.`:`Ceny teraz nie znam, ostatnia to ${num(X.cena)}.`)+` Stanu sesji i szans nie pokazuję.`;
   else if(X.krotki&&X.stan!=="zamkniete") t="Dziś skrócona sesja w USA: handel kończy się o 13:15 NY, sesji NY PM nie ma.";
   if(!b){b=document.createElement("div");b.id="dban";b.setAttribute("role","status");b.style.cssText="margin:0 0 12px;padding:12px 16px;border-radius:14px;background:var(--neubg);color:#facc15;font-size:14.5px";const g=document.querySelector(".g");g.parentNode.insertBefore(b,g);}
@@ -478,6 +482,6 @@ tick(); load();
 setInterval(tick,15000); setInterval(render,60000); setInterval(load,120000);
 
 </script>
-<script src="now.js?v=6"></script><script src="levele.js?v=1"></script><script src="trades.js?v=1"></script><script src="music.js?v=6"></script>
+<script src="now.js?v=7"></script><script src="levele.js?v=1"></script><script src="trades.js?v=1"></script><script src="music.js?v=6"></script>
 </body>
 </html>

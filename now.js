@@ -27,7 +27,7 @@ document.querySelector(".nav .logo").after(tabs);
 const nb=document.createElement("div");nb.className="c nb";nb.id="nowc";nb.setAttribute("aria-live","polite");$("ring").after(nb);
 const sb=document.createElement("div");sb.className="c nb";sb.id="scenc";sb.hidden=true;nb.after(sb);
 const pc=document.createElement("div");pc.className="c nb";pc.id="planc";pc.hidden=true;$("ring").after(pc);
-const rysPlan=()=>{const h=planBlock(D&&D.plan);pc.hidden=!h;pc.innerHTML=h;};
+const rysPlan=()=>{const h=planBlock(D&&D.plan);const o=!!pc.querySelector("details[open]");pc.hidden=!h;pc.innerHTML=h;const x=pc.querySelector("details");if(x)x.open=o;};
 const rysScen=()=>{rysPlan();const h=scenBlock(D&&D.scen);sb.hidden=!h;sb.innerHTML=h;};
 function view(v){document.body.dataset.view=v;$("tB").setAttribute("aria-selected",v==="bias");$("tL").setAttribute("aria-selected",v==="lev");$("tT").setAttribute("aria-selected",v==="tr");dispatchEvent(new Event("widok"));}
 const route=()=>view(location.hash==="#levele"?"lev":location.hash==="#trade"?"tr":"bias");
@@ -47,10 +47,10 @@ function planBlock(R){
       `<p class="t" style="margin-top:10px">${a.pkt<25&&C.zaden<z?"Ten level leży tuż obok ceny, więc to mało mówi. ":""}Szansa wynika głównie z odległości: bliższy level zwykle pada pierwszy.${(C.zebrane||[]).length?` Dziś już zebrane: ${esc(C.zebrane.join(" i "))}.`:""}</p>`;
     if(C.hod) L+=`<div class="t" style="margin-top:14px">Czy high i low dnia już są</div>${li([["High",C.hod],["Low",C.lod]].map(([n,x])=>`<li>${n} dnia ${n0(x.lvl)} z ${pl(x.t)}: <b style="color:var(--tx)">${P(x.p)}</b> szans, że już zostanie</li>`))}`;
   } else L+=`<p style="margin-top:8px">${["stare","brak"].includes((D.dane||{}).stan)?"Czekam na świeże świece.":"Cel podaję od 00:00 do 19:00. Później dzień jest już w większości zrobiony."}</p>`;
-  const S=D.sessions.filter(s=>(R.ses||{})[s.id]&&stat(s)!=="done").map(s=>{const w=R.ses[s.id],k=w.kons>=w.duzy,c=w.txt==="bez wskazówki"?"":w.duzy>w.kons?"up":"uw";
-    return `<div class="bx"><div class="r1"><b style="color:var(--tx)">${esc(s.name)}</b><span class="sig" style="margin:0;${c==="up"?"color:#a5b4fc":""}">${esc(w.txt)}</span></div>
+  const S=D.sessions.filter(s=>(R.ses||{})[s.id]&&stat(s)!=="done").map(s=>{const w=R.ses[s.id],k=w.kons>=w.duzy;
+    return `<div class="bx"><b style="color:var(--tx)">${esc(s.name)}</b>
       <div class="src">konsolidacja ${P(w.kons)} · duży ruch ${P(w.duzy)}${w.wczesny?" · wstępnie":""}${w.test?" · w testach":""}</div>${(w.powody||[]).map(x=>`<div class="src">${esc(x.txt[0].toUpperCase()+x.txt.slice(1))}: ${k?"konsolidacja":"duży ruch"} w ${P(x.p)} takich dni, zwykle ${P(x.baza)}</div>`).join("")}</div>`;}).join("");
-  const W=S?`<div class="t" style="margin-top:10px">Jak duży będzie ruch</div>${S}<p class="t" style="margin-top:10px">Konsolidacja to mały zasięg: dolne 30% z 60 ostatnich takich sesji. Duży ruch to górne 30%.</p>`:"";
+  const W=S?`<details style="margin-top:10px"><summary>Skąd szanse na konsolidację</summary>${S}<p class="t" style="margin-top:10px">Konsolidacja to mały zasięg: dolne 30% z 60 ostatnich takich sesji. Duży ruch to górne 30%. Kierunek podaje bias sesji.</p></details>`:"";
   const F=R.fomc?'<p style="grid-column:1/-1"><b style="color:var(--tx)">Dziś decyzja Fed.</b> W takie dni NY AM zwykle jest spokojne (26 z 37), a NY PM ma duży ruch (33 z 37).</p>':"";
   const z=R.swieca, g9=z&&pl(new Date(Date.parse(z.t)-36e5).toISOString()), g10=z&&pl(z.t), g16=z&&pl(new Date(Date.parse(z.t)+216e5).toISOString()), kr=z&&(z.up?"w górę":"w dół");
   const Z=!z||Date.now()>Date.parse(z.t)+216e5?"":`<div style="grid-column:1/-1;margin-top:8px;padding:14px 16px;border-radius:14px;background:var(--card2)">`+(Date.now()<Date.parse(z.wazne_do)
