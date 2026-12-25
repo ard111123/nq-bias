@@ -1,0 +1,137 @@
+{
+ "2026-12-23|lon": {
+  "bias": "bull",
+  "p_up": 0.581,
+  "f": {
+   "markov": 0.2005,
+   "trend": 0.0505,
+   "rates": -0.0636,
+   "dollar": -0.0891,
+   "credit": 0.21,
+   "breadth": -0.05,
+   "sent": -0.0595,
+   "model": 0.3278
+  },
+  "realized": 0.452
+ },
+ "2026-12-23|nyam": {
+  "bias": "bull",
+  "p_up": 0.542,
+  "f": {
+   "markov": 0.1004,
+   "trend": 0.0505,
+   "dollar": -0.1491,
+   "oil": 0.1369,
+   "credit": 0.3,
+   "breadth": -0.05,
+   "sent": -0.085,
+   "model": 0.1699
+  },
+  "realized": 0.559
+ },
+ "2026-12-23|nypm": {
+  "bias": "bull",
+  "p_up": 0.569,
+  "f": {
+   "markov": -0.2176,
+   "trend": 0.0421,
+   "rates": 0.0724,
+   "dollar": -0.1078,
+   "oil": 0.1423,
+   "breadth": -0.05,
+   "sent": -0.068,
+   "model": 0.2778
+  },
+  "realized": 0.36
+ },
+ "2026-12-24|asia": {
+  "bias": "bull",
+  "p_up": 0.523,
+  "f": {
+   "markov": -0.3384,
+   "trend": 0.1243,
+   "rates": -0.0337,
+   "dollar": -0.0051,
+   "oil": 0.0937,
+   "breadth": -0.05,
+   "vol": 0.06,
+   "sent": -0.0425,
+   "model": 0.0901
+  },
+  "realized": -0.233
+ },
+ "2026-12-24|lon": {
+  "bias": "bear",
+  "p_up": 0.498,
+  "f": {
+   "markov": 0.1457,
+   "trend": 0.0969,
+   "dollar": 0.0288,
+   "breadth": -0.05,
+   "sent": 0.0133,
+   "model": -0.0075
+  },
+  "brak": true
+ },
+ "2026-12-24|nyam": {
+  "bias": "bull",
+  "p_up": 0.518,
+  "f": {
+   "markov": 0.042,
+   "trend": 0.0969,
+   "dollar": 0.0411,
+   "breadth": -0.05,
+   "sent": 0.019,
+   "model": 0.0719
+  },
+  "realized": 0.454
+ },
+ "2026-12-28|asia": {
+  "bias": "bull",
+  "p_up": 0.528,
+  "f": {
+   "trend": 0.1422,
+   "rates": 0.0693,
+   "dollar": 0.0849,
+   "credit": 0.0854,
+   "vol": 0.06,
+   "model": 0.1123
+  }
+ },
+ "2026-12-28|lon": {
+  "bias": "bull",
+  "p_up": 0.528,
+  "f": {
+   "markov": 0.2458,
+   "trend": 0.1138,
+   "rates": 0.097,
+   "dollar": 0.1189,
+   "credit": 0.1195,
+   "model": 0.1128
+  }
+ },
+ "2026-12-28|nyam": {
+  "bias": "bull",
+  "p_up": 0.508,
+  "f": {
+   "markov": -0.0437,
+   "trend": 0.1138,
+   "rates": 0.1386,
+   "dollar": 0.1698,
+   "credit": 0.1707,
+   "model": 0.0324
+  }
+ },
+ "2026-12-28|nypm": {
+  "bias": "bull",
+  "p_up": 0.548,
+  "f": {
+   "markov": -0.1929,
+   "trend": 0.0948,
+   "rates": 0.1109,
+   "dollar": 0.1359,
+   "credit": 0.1366,
+   "model": 0.193
+  }
+ }
+}
