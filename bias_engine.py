@@ -641,10 +641,14 @@ def cot_signal(cot, asof: dt.date | None = None):
     rows = [c for c in cot if asof is None or c["date"] and dt.date.fromisoformat(c["date"]) <= asof - dt.timedelta(days=3)]
     if len(rows) < 30:
         return None
-    lev = np.array([c["lev"] for c in rows[-156:]])
-    am = np.array([c["am"] for c in rows[-156:]])
+    # Od 16.12.2026 raport wychodzi dwa razy w tygodniu, więc 3 lata i 4 tygodnie liczymy po datach, nie po liczbie raportów.
+    dni = np.array([dt.date.fromisoformat(c["date"]).toordinal() for c in rows])
+    rows, dni = [c for c, x in zip(rows, dni) if x > dni[-1] - 156 * 7], dni[dni > dni[-1] - 156 * 7]
+    lev = np.array([c["lev"] for c in rows])
+    am = np.array([c["am"] for c in rows])
     zl = float((lev[-1] - lev.mean()) / (lev.std() or 1))
-    d4 = am[4:] - am[:-4]
+    wst = [int(np.argmin(np.abs(dni - (x - 28)))) for x in dni]
+    d4 = np.array([am[i] - am[j] for i, j in enumerate(wst) if abs(int(dni[i] - dni[j]) - 28) <= 6])
     zam = float(d4[-1] / (d4.std() or 1)) if len(d4) > 5 else 0.0
     sc = (-0.07 * (abs(zl) - 1.5) * (1 if zl > 0 else -1) if abs(zl) > 1.5 else 0.0) + clip(0.05 * zam, -0.1, 0.1)
     return {"date": rows[-1]["date"], "lev": round(float(lev[-1]), 2), "z_lev": round(zl, 2),

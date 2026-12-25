@@ -30,7 +30,7 @@ const css=`
 #lvli .lh{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between}
 .lvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;margin-top:12px}
 .lvi{display:flex;flex-direction:column;justify-content:flex-start;width:100%;text-align:left;border:1px solid transparent;background:var(--card2);color:var(--mut);border-radius:14px;padding:12px 14px;font:400 13px/1.45 var(--sf);cursor:pointer}
-.lvi[aria-pressed=true]{border-color:var(--tx)}.lvi.cel strong{color:#a5b4fc}
+.uw{color:#facc15}#lvuwg{margin:0 0 12px;font-weight:600;font-size:14px}.lvi[aria-pressed=true]{border-color:var(--tx)}.lvi.cel strong{color:#a5b4fc}
 .lvi .r{display:flex;justify-content:space-between;align-items:baseline;gap:10px;color:var(--tx)}.lvi .r span{font:500 16px var(--mf)}.lvi strong{font:600 20px var(--sf);letter-spacing:-.02em}.lvi em{display:block;font-style:normal;font-weight:600;color:var(--tx);margin-top:4px}.lvi em.ok{color:#4ade80}
 .lvjak{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 36px}.lvjak td:not(:first-child),.lvjak th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
 .sro{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -56,12 +56,12 @@ const zapisz=()=>{try{localStorage.setItem(KL,JSON.stringify(U));}catch(e){}};
 const G=document.createElement("div");G.className="g";G.id="levg";
 const seg=(k,t,a,s)=>`<fieldset class="lvf"><legend>${t}</legend><div class="lvs">${a.map(v=>`<button type="button" data-k="${k}" data-v="${v}">${v===0?"Wszystkie":v+s}</button>`).join("")}</div></fieldset>`;
 G.innerHTML=`<details class="c lvd" id="lvnow"><summary><b></b><span class="t"></span></summary><div class="nb"></div></details>
-<div class="c" id="lvw"><div class="lvtop">${seg("p","Szansa od",[0,70,80,90],"%")}${seg("n","Boxy z każdej strony",[1,2,3],"")}
+<div class="c" id="lvw"><p class="uw" id="lvuwg" role="status" hidden></p><div class="lvtop">${seg("p","Szansa od",[0,70,80,90],"%")}${seg("n","Boxy z każdej strony",[1,2,3],"")}
  <div class="lvts" role="group" aria-label="Co pokazać na wykresie">${[["b","Bąble"],["em","Expected move"],["g","Gamma"],["k","Bias"]].map(([k,t])=>`<button type="button" class="lvb" data-t="${k}">${t}</button>`).join("")}</div><div id="lvbias"></div></div>
  <div id="lvbox"><canvas id="lvcv" tabindex="0" role="img"></canvas><div id="lvleg"></div><div id="lvpan"></div></div>
  <div class="lvbar"><button type="button" class="lvb" id="lvzm" aria-label="Oddal wykres">−</button><button type="button" class="lvb" id="lvzp" aria-label="Przybliż wykres">+</button><button type="button" class="lvb" id="lvz0">Reset</button><button type="button" class="lvb" id="lvlive">Na żywo</button>
  <div id="lvrw"><button type="button" class="lvb" id="lvm5">−5 min</button><input type="range" id="lvrg" min="0" step="1" aria-label="Cofanie w czasie"><button type="button" class="lvb" id="lvp5">+5 min</button></div></div>
- <p class="lvn" id="lvuw"></p><div class="sro" aria-live="polite" id="lvsr"></div></div>
+ <p class="lvn" id="lvuw"></p><p class="lvn" id="lvpod"></p><div class="sro" aria-live="polite" id="lvsr"></div></div>
 <div class="c" id="lvli"></div>
 <details class="c lvd" id="lvhow"><summary><span>Jak to czytać i jak często cena się odbija</span></summary><div class="lvjak"></div></details>`;
 document.querySelector(".g").after(G);
@@ -100,13 +100,13 @@ const celuj=()=>{const k=kier();return U.k&&cutT==null&&k&&k.dir&&k.aktualny!==f
 function stojace(){
   if(!V||!C.length) return {b:[],ile:0,px:null};
   const i=cut(), px=cutT==null?lub(V.px,C[i].c):C[i].c, cel=celuj();
-  const a=cutT==null?(V.boxes||[]).filter(b=>b&&ok(b.mid)&&ok(b.p)).map(b=>({key:"z"+b.mid,up:b.side==="up",mid:b.mid,h:ok(b.hi-b.lo)?b.hi-b.lo:8,p:b.p,s:b["siła"],z:(b.zrodla||[]).join(", "),p1h:b.p1h}))
+  const a=cutT==null?(V.boxes||[]).filter(b=>b&&ok(b.mid)&&ok(b.p)).map(b=>({key:"z"+b.mid,up:b.side==="up",mid:b.mid,h:ok(b.hi-b.lo)?b.hi-b.lo:8,p:b.p,s:b["siła"],z:(b.zrodla||[]).join(", "),p1h:b.p1h,uw:b.uw}))
     :HI.map(h=>[h,h.a<=i&&i<=h.b&&Array.isArray(h.pp)?h.pp[i-h.a]:null]).filter(z=>ok(z[1])).map(([h,p])=>({key:h.a+"_"+h.mid,up:h.s>0,mid:h.mid,h:h.h,p:p/100,s:h.sila,z:h.z,H:h}));
   const w=[];for(const up of [true,false]) w.push(...a.filter(b=>b.up===up&&Math.round(b.p*100)>=U.p).sort((x,y)=>Math.abs(x.mid-px)-Math.abs(y.mid-px)).slice(0,U.n));
   w.forEach(b=>b.cel=cel!=null&&Math.abs(b.mid-cel)<.01);
   return {b:w,ile:a.length,px};
 }
-const dotkniete=()=>{const i=cut();return HI?HI.filter(h=>h.d!=null&&h.d<=i&&!(ok(h.p)&&Math.round(h.p*100)<U.p)):TO;};
+const dotkniete=()=>{const i=cut();return HI?HI.filter(h=>h.d!=null&&h.d<=i&&(!U.p||ok(h.p)&&Math.round(h.p*100)>=U.p)):TO;};
 
 // boxy, do których cena nie doszła do 16:00 NY: widać je dopiero, gdy wynik jest już znany
 const chybione=()=>{const i=cut();return HI?HI.filter(h=>h.koniec&&h.do16==null&&ok(h.p)&&ok(h.e)&&i>=h.e-1&&Math.round(h.p*100)>=U.p):[];};
@@ -132,9 +132,9 @@ function tekst(t,x,y,kol,f,al,tlo){
   cx.font=f;cx.textAlign=al||"left";if(tlo){const w=cx.measureText(t).width,x0=al==="right"?x-w:al==="center"?x-w/2:x;cx.fillStyle="rgba(15,16,19,.78)";cx.fillRect(x0-3,y-8,w+6,16);}
   cx.fillStyle=kol;cx.fillText(t,x,y+.5);
 }
-function pasek(b,x1,x2,y,min,kol){
+function pasek(b,x1,x2,y,min,kol,moc=1){
   const h=Math.max(min,y(b.mid-b.h/2)-y(b.mid+b.h/2)),t=y(b.mid)-h/2,s=h/11;cx.fillStyle=kol||"#fff";
-  FADE.forEach((a,i)=>{cx.globalAlpha=Math.min(1,a*(kol?1.6:1));cx.fillRect(x1,t+i*s,x2-x1,s);});cx.globalAlpha=1;return h;
+  FADE.forEach((a,i)=>{cx.globalAlpha=Math.min(1,a*moc*(kol?1.6:1));cx.fillRect(x1,t+i*s,x2-x1,s);});cx.globalAlpha=1;return h;
 }
 function linia(x1,x2,y,kol,d){cx.strokeStyle=kol;cx.lineWidth=1;cx.setLineDash(d||[]);cx.beginPath();cx.moveTo(x1,y);cx.lineTo(x2,y);cx.stroke();cx.setLineDash([]);}
 function pion(x,h,kol){cx.fillStyle=kol;cx.fillRect(Math.round(x),0,1,h);}
@@ -194,19 +194,22 @@ function rys(){
     for(let g=0;g<8;g++){const z=LB.find(z=>Math.abs(z[1]-yy)<15&&xx<z[0]+z[2]&&z[0]<xx+w);if(!z)break;xx=z[0]+z[2]+4;}
     if(xx+w>PW)continue;LB.push([xx,yy,w]);tekst(l.n,xx,yy,l.kol,FN(500,11),"left",true);}
   // stojące boxy przed ceną, od +2 do +10 świec
-  const tagi=[];
+  const tagi=[], zy=[];let gu=rez+12,gd=PH-10;
   if(widB){
     const xa=x(ci+2),xb=x(ci+10),po=[],poza=[];
     for(const b of B){const yy=y(b.mid);if(yy<4||yy>PH-4){poza.push(b);continue;}
-      const h=pasek(b,xa,xb,y,7,b.cel?"#818cf8":null);if(b.key===SEL){linia(0,PW,Math.round(yy)+.5,"rgba(255,255,255,.55)",[1,3]);cx.strokeStyle="#fff";cx.lineWidth=1.5;cx.strokeRect(xa-2,yy-h/2-2,xb-xa+4,h+4);}
+      const h=pasek(b,xa,xb,y,7,b.cel?"#818cf8":b.uw?"#eab308":null,ok(b.p)&&b.p<.4?.45:1);if(b.key===SEL){linia(0,PW,Math.round(yy)+.5,"rgba(255,255,255,.55)",[1,3]);cx.strokeStyle="#fff";cx.lineWidth=1.5;cx.strokeRect(xa-2,yy-h/2-2,xb-xa+4,h+4);}
       po.push({b,yy,ty:yy,w:b.cel?(mob?44:31):17});tagi.push({y:yy,t:n0(b.mid),kol:b.cel?"#c7d2fe":"#f3f4f6",tlo:b.cel?"#312e81":"#2a2e36",pr:b.cel?1:2});}
     po.sort((a,b)=>a.yy-b.yy);for(let i=1;i<po.length;i++)po[i].ty=Math.max(po[i].ty,po[i-1].ty+po[i-1].w);
     for(let i=po.length-1,g=PH-4;i>=0;i--){po[i].ty=Math.min(po[i].ty,g-po[i].w+8);g=po[i].ty-8;}
-    for(const {b,yy,ty} of po){const kol=b.cel?"#a5b4fc":"#f3f4f6",f=FN(600,mob?11.5:12.5),t=P(b.p)+(ok(b.s)?" · siła "+n1(b.s):"");cx.font=f;const tx=Math.min(xb+6,PW-cx.measureText(t).width-4);
+    for(const {b,yy,ty} of po){zy.push([ty-9,ty+(b.cel?(mob?36:23):9)]);const kol=b.cel?"#a5b4fc":b.uw?"#facc15":b.p<.4?"#8b919c":"#f3f4f6",f=FN(600,mob?11.5:12.5),t=P(b.p)+(ok(b.s)?" · siła "+n1(b.s):"")+(b.uw?" !":"");cx.font=f;const tx=Math.min(xb+6,PW-cx.measureText(t).width-4);
       if(Math.abs(ty-yy)>5){cx.strokeStyle="rgba(255,255,255,.3)";cx.lineWidth=1;cx.beginPath();cx.moveTo(xb,yy);cx.lineTo(xb+5,ty);cx.stroke();}
       tekst(t,tx,ty,kol,f,"left",true);if(b.cel)(mob?["najbliższy","w stronę biasu"]:["najbliższy w stronę biasu"]).forEach((s,i)=>{const fs=FN(500,mob?10.5:11.5);cx.font=fs;tekst(s,Math.min(tx,PW-cx.measureText(s).width-4),ty+15+i*13,kol,fs,"left",true);});}
-    let gu=rez+12,gd=PH-10;for(const b of poza.sort((a,c)=>Math.abs(a.mid-S.px)-Math.abs(c.mid-S.px))){const u=b.mid>S.px;tekst(`${u?"↑":"↓"} ${n0(b.mid)} · ${P(b.p)}`,PW-6,u?gu:gd,b.cel?"#a5b4fc":"#c9cdd4",FN(500,11),"right",true);if(u)gu+=17;else gd-=17;}
+    for(const b of poza.sort((a,c)=>Math.abs(a.mid-S.px)-Math.abs(c.mid-S.px))){const u=b.mid>S.px;tekst(`${u?"↑":"↓"} ${n0(b.mid)} · ${P(b.p)}`,PW-6,u?gu:gd,b.cel?"#a5b4fc":"#c9cdd4",FN(500,11),"right",true);if(u)gu+=17;else gd-=17;}
   }
+  // linie poza widokiem: strzałka z ceną przy krawędzi, żeby przełącznik zawsze coś pokazywał
+  for(const l of LN.filter(l=>{const yy=y(l.v);return yy<=3||yy>=PH-3;}).sort((a,b)=>Math.abs(a.v-S.px)-Math.abs(b.v-S.px))){
+    const u=l.v>S.px;for(let g=0,z;g<9&&(z=zy.find(z=>(u?gu:gd)+8>z[0]&&(u?gu:gd)-8<z[1]));g++)if(u)gu=z[1]+9;else gd=z[0]-9;if((u?gu:gd)>PH*.42&&u||!u&&gd<PH*.58)continue;tekst(`${u?"↑":"↓"} ${l.n} ${n0(l.v)}`,PW-6,u?gu:gd,l.kol,FN(500,11),"right",true);if(u)gu+=17;else gd-=17;}
   cx.restore();
   // skala ceny
   cx.fillStyle="#24272e";cx.fillRect(PW,0,1,H);cx.fillRect(0,PH,W,1);
@@ -260,9 +263,9 @@ function lista(){
   const el=$("lvli"), c=cutT!=null; if(!V){el.innerHTML='<div class="t">Boxy przed ceną</div><div class="empty">Brak danych</div>';return;}
   const B=[...S.b].sort((a,b)=>b.p-a.p), ukr=S.ile-B.length, fo=document.activeElement, fk=fo&&el.contains(fo)?fo.dataset.key:null;
   const poz=b=>{const w=c?wynik(b.H):null;return `<button type="button" class="lvi${b.cel?" cel":""}" data-key="${esc(b.key)}" aria-pressed="${b.key===SEL}"><div class="r"><span>${n0(b.mid)}</span><strong>${P(b.p)}</strong></div>
-    <div>${b.up?"nad ceną":"pod ceną"}, ${Math.round(Math.abs(b.mid-S.px))} pkt${ok(b.p1h)?` · w godzinę ${P(b.p1h)}`:""}</div>${b.cel?'<div style="color:#a5b4fc">Najbliższy w stronę biasu</div>':""}<div>${esc(b.z||"")}</div>${w?`<em class="${w[0]}">${esc(w[1])}</em>`:""}</button>`;};
+    <div>${b.up?"nad ceną":"pod ceną"}, ${Math.round(Math.abs(b.mid-S.px))} pkt${ok(b.p1h)?` · w godzinę ${P(b.p1h)}`:""}</div>${b.cel?'<div style="color:#a5b4fc">Najbliższy w stronę biasu</div>':""}<div>${esc(b.z||"")}</div>${b.uw?`<div class="uw">Przy ${esc(b.uw)}: tu cena ${b.uw.startsWith("wczoraj")?"":"trochę "}częściej przebija bez reakcji</div>`:""}${w?`<em class="${w[0]}">${esc(w[1])}</em>`:""}</button>`;};
   el.innerHTML=`<div class="lh"><span class="t">${c?`Boxy z chwili ${godz(cutT+M5)} i co było potem. Szansa jest z tamtej chwili.`:`Szansa, że cena tam dojdzie do ${esc(V.do||"22:00")}`}</span>${ukr>0&&B.length?`<span class="t">Filtry ukrywają: ${ukr}</span>`:""}</div>`
-    +(B.length?`<div class="lvg">${B.map(poz).join("")}</div>`:`<div class="empty">${S.ile?`Filtry ukrywają wszystkie boxy (${S.ile}). Zmień szansę nad wykresem.`:c?"W tej chwili żaden box nie stał przed ceną.":esc(!C.length?"Brak świec NQ.":V.pusto||"Teraz żaden level nie ma co najmniej 60% szans.")}</div>`)
+    +(B.length?`<div class="lvg">${B.map(poz).join("")}</div>`:`<div class="empty">${S.ile?`Filtry ukrywają wszystkie boxy (${S.ile}). Zmień szansę nad wykresem.`:c?"W tej chwili żaden box nie stał przed ceną.":esc(!C.length?"Brak świec NQ.":V.pusto||"Teraz żaden level nie ma wystarczającej szansy.")}</div>`)
     +(!c&&C.length&&V.pierwszy?`<p class="lvn">${esc(V.pierwszy)}</p>`:"");
   if(fk){const n=[...el.querySelectorAll(".lvi")].find(x=>x.dataset.key===fk);if(n)n.focus({preventScroll:true});}
 }
@@ -279,6 +282,15 @@ function jak(){
 function kontrolki(){
   G.querySelectorAll("[data-k]").forEach(b=>b.setAttribute("aria-pressed",U[b.dataset.k]===+b.dataset.v)); G.querySelectorAll("[data-t]").forEach(b=>b.setAttribute("aria-pressed",U[b.dataset.t]));
   const r=$("lvrg"), i=cut(); $("lvrw").hidden=$("lvlive").hidden=!jest; if(jest){r.max=last();r.value=i;r.setAttribute("aria-valuetext",cutT==null?"Na żywo":`${dzien(cutT+M5)}, ${godz(cutT+M5)}`);}
+  // czemu przełącznik może teraz nic nie zmieniać
+  const br=[], tu=cutT==null||dzis(), k=kier(), g=V&&V.gamma||{};
+  if(!S.ile) br.push(cutT==null?"Teraz nie ma boxów przed ceną, więc ich liczba zadziała po otwarciu rynku. Szansa działa na boxy z historii.":"W tej chwili nie było boxów przed ceną.");
+  if(!tu) br.push("Expected move, gamma i bias dotyczą dzisiaj, więc przy tym dniu ich nie rysuję.");
+  else if(!k) br.push("Bias wróci na wykres razem z rynkiem.");
+  $("lvpod").textContent=C.length?br.join(" "):"";$("lvuwg").textContent=cutT==null&&V&&V.uwaga||"";$("lvuwg").hidden=!$("lvuwg").textContent;
+  const wyl=(t,x)=>{const b=G.querySelector(`[data-t="${t}"]`);b.disabled=x;};
+  wyl("em",!tu||!ok(V&&V.em));wyl("g",!tu||![g.call,g.put,g.flip].some(ok));wyl("k",!tu||!k);
+  G.querySelectorAll('[data-k="n"]').forEach(b=>b.disabled=!S.ile);
   $("lvm5").disabled=i<=0;$("lvp5").disabled=$("lvlive").disabled=cutT==null; box.classList.toggle("cof",cutT!=null);
 }
 function wszystko(){

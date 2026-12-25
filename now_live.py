@@ -198,6 +198,11 @@ def dziennik(prev, date, asof, W, e, M, H):
     return log[-40:]
 
 
+def godz20(now):
+    """14:00 w Nowym Jorku po polsku."""
+    return pd.Timestamp(now).tz_convert("America/New_York").normalize().replace(hour=14).tz_convert("Europe/Warsaw").strftime("%H:%M")
+
+
 def lv2(V, nq5, tab, now, stare, info=""):
     iso = lambda t: t.strftime("%Y-%m-%dT%H:%M:%SZ")
     kr = krotka(now)
@@ -229,19 +234,20 @@ def lv2(V, nq5, tab, now, stare, info=""):
         out["pusto"] = (f"{info} Levele i szanse wrócą z nowymi świecami." if stare else
                         "Dziś skrócona sesja w USA. Szanse są sprawdzone tylko dla pełnych dni, więc ich nie pokazuję." if kr else
                         "Brak danych VIX, a bez nich nie da się policzyć szans." if V["em"] is None else
-                        "Po 15:45 NY indykator nie rysuje nowych leveli. Wrócą po otwarciu o 18:00 NY." if 945 <= mi < 1080 else
-                        "Teraz żaden level nie ma co najmniej 60% szans.")
+                        f"Po {godz20(now)} nie pokazuję nowych leveli, bo zostaje za mało czasu do końca dnia. Wrócą po otwarciu o północy." if 840 <= mi < 1080 else
+                        f"Teraz żaden level nie ma wystarczającej szansy. Próg to {'70' if 570 <= mi < 960 else '90'}%.")
     out["jak"] = [f"Procent mówi, czy cena dojdzie do levela do {kon} (16:00 NY). Nie mówi, czy się od niego odbije.",
-                  "Sprawdzone na 50 dniach prawdziwego NQ: przy prognozie średnio 81% cena doszła w 80% przypadków.",
+                  "Nowy box pojawia się, gdy ma co najmniej 90% szans (w sesji NY 70%) i nie stoi tuż przy cenie. Zostaje do dotknięcia albo do końca dnia, więc jego szansa może potem spaść. Znika wcześniej tylko wtedy, gdy spadnie poniżej 10%.",
+                  "Ostrzeżenie „częściej przebija” pojawia się przy high i low wczoraj, Azji i Londynu oraz przez godzinę po CPI, NFP, PCE i FOMC. Przy dokładnym wczorajszym high lub low cena zareagowała w ok. 49% przypadków, a na losowej linii w ok. 60%.",
                   "O szansie decydują odległość, pora dnia i zmienność. Rodzaj levela i jego siła nic do niej nie dodają.",
-                  "To te same boxy co w NQ Predict, ale liczone z danych Yahoo (opóźnienie ok. 10 min), więc mogą różnić się o kilka punktów od Twojego wykresu."]
+                  "Silnik to NQ Predict z ostrzejszym wyborem, więc boxów jest mniej niż w TradingView. Dane są z Yahoo i mają ok. 10 min opóźnienia."]
     if tab:
         out["tab"] = {"tytul": "Co robi cena po dotknięciu levela", "kol": ["Rodzaj", "Odbicie", "Losowa linia", "Ile razy"], "w": tab,
                       "opis": "Odbicie = 40 pkt ruchu, zanim cena przejdzie 10 pkt dalej. Lata 2025–2026, indeks NAS100. Levele odbijają tak samo często jak losowe linie, więc samo dotknięcie to za mało na wejście."}
     return out
 
 
-def wykres(out):
+def wykres(out, now):
     """Dodatki do wykresu leveli: gamma, put/call i bias trwającej albo najbliższej sesji. Nie zmienia boxów ani szans."""
     X, G = out["lv2"], out.get("gamma")
     if G:
@@ -250,6 +256,12 @@ def wykres(out):
     pc = (out.get("sentiment") or {}).get("pc")
     if isinstance(pc, (int, float)):
         X["pcr"] = round(float(pc), 2)
+    for e in out.get("events") or []:                     # godzina po ważnych danych: levele częściej pękają
+        k = DOD.typ(e.get("title"))
+        if k and e.get("t") and X.get("boxes"):
+            t = pd.Timestamp(e["t"])
+            if t <= pd.Timestamp(now) < t + pd.Timedelta(minutes=60):
+                X["uwaga"] = f"Do {(t + pd.Timedelta(minutes=60)).tz_convert('Europe/Warsaw').strftime('%H:%M')} levele częściej pękają bez reakcji, bo wyszły dane: {k}."
     S = out.get("scen") or {}
     s = next((s for s in out.get("sessions", []) if s["id"] == (S.get("sesja") or {}).get("id")), None)
     if not s or s.get("p_up") is None or s.get("zamk"):
@@ -297,7 +309,7 @@ def attach(out, data, now, prev=None, inne=None):
         print(f"[warn] scenariusz: {ex!r}", file=sys.stderr)
     try:
         if out.get("lv2"):
-            wykres(out)
+            wykres(out, now)
     except Exception as ex:
         print(f"[warn] wykres leveli: {ex!r}", file=sys.stderr)
     try:                                               # cichy test nowych szans: tylko zapis

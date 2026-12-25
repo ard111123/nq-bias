@@ -165,8 +165,12 @@ class Engine:
         for k in (0, 1):
             q, k0 = (1, 0) if k == 0 else (-1, 3)
             for a in range(k0, k0 + 3):
-                if s.zM[a] == s.zM[a] and (n5 - s.zI[a] > 48 or abs(s.zM[a] - c) > 1.5 * dMax):
+                if not P_.get("regula") and s.zM[a] == s.zM[a] and (n5 - s.zI[a] > 48 or abs(s.zM[a] - c) > 1.5 * dMax):
                     s.zM[a] = nan
+            if (P_.get("regula") or {}).get("zdejm"):          # box bez realnych szans nie blokuje miejsca
+                for a in range(k0, k0 + 3):
+                    if s.zM[a] == s.zM[a] and chances(P_["cal"], q * (s.zM[a] - c) - s.zH[a] / 2, None, em, m, atr)[0] < P_["regula"]["zdejm"]:
+                        s.zM[a] = nan
             if se != 2 or m < 945:
                 s._place(k, q, k0, c, m, hgt, atr, em, pdc, rem, dMin, dMax, n5, t)
             for a in range(k0, k0 + 3):
@@ -175,6 +179,9 @@ class Engine:
 
     def _place(s, k, q, k0, c, m, hgt, atr, em, pdc, rem, dMin, dMax, n5, t):
         P_, K, lim = s.prm, int(s.prm["K"]), dMax + hgt
+        R = P_.get("regula")                      # mniej boxów: opis w wiedza.md (25.12.2026)
+        if R and m >= R["koniec"] and m < 960:
+            return
         P = []   # (cena po przesunięciu, waga, rodzina, nazwa, cena źródła)
 
         def add(src, shift, w, f, names):
@@ -206,7 +213,12 @@ class Engine:
                     if abs(y[0] - x) <= hgt:
                         fam[y[2]] = max(fam.get(y[2], 0.0), y[1])
                 S = sum(fam.values())
-                if S >= (1.0 if d <= P_["nearD"] else P_["minS"]) and reach(d - hgt / 2, em, rem) >= P_["minP"]:
+                if R:
+                    kr = d - hgt / 2
+                    dobry = kr >= R["min_atr"] * atr and chances(P_["cal"], kr, None, em, m, atr)[0] >= (R["p_ny"] if 570 <= m < 960 else R["p"])
+                else:
+                    dobry = reach(d - hgt / 2, em, rem) >= P_["minP"]
+                if S >= (1.0 if d <= P_["nearD"] else P_["minS"]) and dobry:
                     cand.append((x, S))
         if not cand:
             return
@@ -217,10 +229,12 @@ class Engine:
                     free = a                      # jak w Pine: zostaje ostatni wolny slot
                 elif abs(s.zM[a] - c) > farD:
                     farD, farI = abs(s.zM[a] - c), a
+            if R and free < 0:
+                break
             bd, b = (1e6 if free >= 0 else farD - 0.001), -1
             for i, (x, S) in enumerate(cand):
                 d = q * (x - c)
-                if d < bd and not any(abs(s.zM[a] - x) < max(2 * hgt, atr) for a in range(k0, k0 + K)):
+                if d < bd and not any(abs(s.zM[a] - x) < max(2 * hgt, (R["odstep_atr"] if R else 1) * atr) for a in range(k0, k0 + K)):
                     bd, b = d, i
             if b < 0:
                 break
@@ -402,6 +416,33 @@ class Historia:
         return kh, out, hit
 
 
+def skraje(d):
+    """High i low wczoraj (giełda i cała doba), Azji i Londynu: [(strona, cena, opis)]. Tylko nieprzebite albo przebite najwyżej 30 min temu."""
+    m = np.asarray(d.index.hour * 60 + d.index.minute)
+    td = np.asarray((d.index.tz_localize(None) + pd.Timedelta(hours=6)).normalize())
+    H, L_, dni = d["High"].values, d["Low"].values, np.unique(td)
+    dz, noc, n = dni[-1], (m >= 1080) | (m < 120), len(d)
+    okna = []
+    for w in dni[-2:-7:-1]:                               # ostatni pełny dzień
+        x = td == w
+        if x.sum() > 200:
+            okna = [(x & (m >= 570) & (m < 960), "wczoraj", None), (x & ((m >= 1080) | (m < 1020)), "wczoraj", None)]
+            break
+    okna += [((td == dz) & noc, "Azji", 120), ((td == dz) & (m >= 120) & (m < 570), "Londynu", 570)]
+    out, teraz = [], int(m[-1])
+    for x, nazwa, kon in okna:
+        ix = np.flatnonzero(x)
+        if len(ix) < 6 or (kon is not None and (teraz >= 1080 or teraz < kon)):
+            continue
+        od = int(np.flatnonzero(td == dz)[0]) if kon is None else int(ix[-1]) + 1
+        for q in (1, -1):
+            lv = float(H[ix].max() if q > 0 else L_[ix].min())
+            f = np.flatnonzero(H[od:] >= lv if q > 0 else L_[od:] <= lv)
+            if not len(f) or n - 1 - (od + int(f[0])) <= 6:
+                out.append((q, lv, ("wczorajszym " if nazwa == "wczoraj" else "") + ("high" if q > 0 else "low") + ("" if nazwa == "wczoraj" else " " + nazwa)))
+    return out
+
+
 def predict_levels(nq5, vixD, gamma=None, now=None, params=None):
     prm = dict(DEF); prm.update(params if params is not None else load_params())
     out = {"asof": None, "px": None, "em": None, "vix": None, "pdc": None, "em_hi": None, "em_lo": None,
@@ -427,6 +468,10 @@ def predict_levels(nq5, vixD, gamma=None, now=None, params=None):
         out["blad_hist"] = repr(ex)[:200]
     dist = [((1 if a < 3 else -1) * (e.zM[a] - e.lastC) - e.zH[a] / 2) if e.zP[a] == e.zP[a] else None for a in range(6)]
     near = [min((x for x in dist[i:i + 3] if x is not None), default=None) for i in (0, 3)]
+    try:
+        sk = skraje(d) if prm.get("regula") else []
+    except Exception as ex:
+        sk = []; out["blad_skraje"] = repr(ex)[:200]
     for a in range(6):
         if dist[a] is None:
             continue
@@ -435,6 +480,10 @@ def predict_levels(nq5, vixD, gamma=None, now=None, params=None):
         out["boxes"].append({"side": "up" if a < 3 else "dn", "mid": _r(x), "lo": _r(x - g / 2), "hi": _r(x + g / 2),
                              "siła": e.zS[a], "zrodla": ["%s %.2f" % (n, y) for n, y, _ in e.zZ[a]],
                              "p_pine": _r(e.zP[a], 3), "p": _r(p, 3), "p1h": _r(p1, 3), "p_first": _r(pf, 3)})
+        q = 1 if a < 3 else -1                            # box przy nietkniętym high/low: cena częściej przechodzi bez reakcji
+        bl = [(abs(x - lv), t) for s_, lv, t in sk if s_ == q and -0.35 <= (q * (x - lv) - g / 2) / e.atr <= 1.0]
+        if bl:
+            out["boxes"][-1]["uw"] = min(bl)[1]
     out["boxes"].sort(key=lambda b: -b["mid"])
     out["touched"] = [{"czas": t.isoformat(), "mid": _r(x), "side": sd, "vol_x": _r(v, 1), "delta": _r(dl), "siła": S,
                        "zrodla": ["%s %.2f" % (n, y) for n, y, _ in Z]} for t, x, sd, v, dl, _, S, Z in e.o[-12:]]
