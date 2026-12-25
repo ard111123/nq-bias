@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-24T23:15:27.866384+00:00",
+ "generated_utc": "2026-12-25T00:59:11.029486+00:00",
  "date": "2026-12-28",
  "dane": {
   "stan": "zamkniete",
@@ -739,9 +739,9 @@
   "live_bias": null,
   "gap_test": null,
   "gex": {
-   "gex": 6.28,
-   "pct": 0.67,
-   "asof": "2026-12-23"
+   "gex": 5.06,
+   "pct": 0.46,
+   "asof": "2026-12-24"
   }
  },
  "market": {
@@ -757,6 +757,14 @@
   "Fear&Greed": "54"
  },
  "levels": [
+  {
+   "name": "Call wall (gamma)",
+   "price": 28473.75,
+   "kind": "gex",
+   "dist": 206.5,
+   "side": "nad ceną",
+   "with_bias": true
+  },
   {
    "name": "High wczoraj (RTH)",
    "price": 28389.5,
@@ -775,28 +783,12 @@
    "with_bias": true
   },
   {
-   "name": "Call wall (gamma)",
-   "price": 28308.5,
-   "kind": "gex",
-   "dist": 41.25,
-   "side": "nad ceną",
-   "with_bias": true
-  },
-  {
    "name": "Zamknięcie wczoraj 13:00",
    "price": 28277.0,
    "kind": "ref",
    "dist": 9.75,
    "side": "nad ceną",
    "with_bias": true
-  },
-  {
-   "name": "Put wall (gamma)",
-   "price": 28266.75,
-   "kind": "gex",
-   "dist": -0.5,
-   "side": "pod ceną",
-   "with_bias": false
   },
   {
    "name": "Open tygodnia",
@@ -817,9 +809,17 @@
   },
   {
    "name": "Gamma flip",
-   "price": 27933.75,
+   "price": 27672.5,
    "kind": "gex",
-   "dist": -333.5,
+   "dist": -594.75,
+   "side": "pod ceną",
+   "with_bias": false
+  },
+  {
+   "name": "Put wall (gamma)",
+   "price": 27434.75,
+   "kind": "gex",
+   "dist": -832.5,
    "side": "pod ceną",
    "with_bias": false
   }
@@ -827,10 +827,10 @@
  "gamma": {
   "positive": true,
   "qqq": {
-   "spot": 680.01,
-   "call_wall": 681.0,
-   "put_wall": 680.0,
-   "flip": 671.98
+   "spot": 680.03,
+   "call_wall": 685.0,
+   "put_wall": 660.0,
+   "flip": 665.72
   }
  },
  "events": [],
@@ -991,7 +991,7 @@
    "z_am": 0.38,
    "sc": 0.019
   },
-  "pc": 1.36
+  "pc": 1.32
  },
  "earnings": [],
  "validation": {
@@ -2225,7 +2225,7 @@
   "wazne_do": null,
   "wiek": {
    "stan": "historyczne",
-   "min": 310,
+   "min": 414,
    "txt": "Rynek jest zamknięty. Ostatnia świeca: 19:05."
   },
   "sesja": null,
@@ -2262,7 +2262,7 @@
  },
  "plan": {
   "date": "2026-12-28",
-  "asof": "2026-12-24T23:15:27.866384+00:00",
+  "asof": "2026-12-25T00:59:11.029486+00:00",
   "krotki": false,
   "cel": null,
   "ses": {
