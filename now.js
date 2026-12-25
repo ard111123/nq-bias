@@ -27,7 +27,7 @@ const st=document.createElement("style");st.textContent=css;document.head.append
 const $=i=>document.getElementById(i), wrap=document.querySelector(".wrap"), g=document.querySelector(".g");
 const pl=t=>{const d=Date.parse(t);return isNaN(d)?"":fmt(d,TZ_PL);}, P=x=>Math.round(x*100)+"%", n0=x=>num(x,2);
 const tabs=document.createElement("div");tabs.className="tabs";tabs.setAttribute("role","tablist");
-tabs.innerHTML='<button role="tab" id="tB">Bias</button><button role="tab" id="tL">Levele</button>';
+tabs.innerHTML='<button role="tab" id="tB">Bias</button><button role="tab" id="tL">Levele</button><button role="tab" id="tT">Trade’y</button>';
 document.querySelector(".nav .logo").after(tabs);
 const nb=document.createElement("div");nb.className="c nb";nb.id="nowc";nb.setAttribute("aria-live","polite");$("ring").after(nb);
 const sb=document.createElement("div");sb.className="c nb";sb.id="scenc";sb.hidden=true;nb.after(sb);
@@ -37,9 +37,9 @@ const rysScen=()=>{rysPlan();const h=scenBlock(D&&D.scen);sb.hidden=!h;sb.innerH
 const L=document.createElement("div");L.className="g";L.id="levg";
 L.innerHTML='<div class="c nb" id="nowl"></div><div class="c" id="lvch"></div><div class="c" id="lvbest"></div><div class="c" id="lvhow"></div><div class="c" id="lvst"></div>';
 g.after(L);
-function view(v){document.body.dataset.view=v;$("tB").setAttribute("aria-selected",v==="bias");$("tL").setAttribute("aria-selected",v==="lev");if(v==="lev")draw();}
-const route=()=>view(location.hash==="#levele"?"lev":"bias");
-$("tB").onclick=()=>{history.replaceState(null,"","#bias");route();};$("tL").onclick=()=>{history.replaceState(null,"","#levele");route();};
+function view(v){document.body.dataset.view=v;$("tB").setAttribute("aria-selected",v==="bias");$("tL").setAttribute("aria-selected",v==="lev");$("tT").setAttribute("aria-selected",v==="tr");if(v==="lev")draw();dispatchEvent(new Event("widok"));}
+const route=()=>view(location.hash==="#levele"?"lev":location.hash==="#trade"?"tr":"bias");
+$("tB").onclick=()=>{history.replaceState(null,"","#bias");route();};$("tL").onclick=()=>{history.replaceState(null,"","#levele");route();};$("tT").onclick=()=>{history.replaceState(null,"","#trade");route();};
 addEventListener("hashchange",route);
 // plan dnia (D.plan z plan_dnia.py): co może paść najpierw i jak duży będzie ruch; nigdy kierunek
 function planBlock(R){
