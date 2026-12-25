@@ -334,6 +334,74 @@ def _r(x, n=2):
     return None if isna(x) else round(float(x), n)
 
 
+class Historia:
+    """Cykl życia boxów do cofania w czasie. Tylko podgląda silnik, niczego w nim nie zmienia."""
+
+    def __init__(s, cal, krotki=None):
+        s.krotki = krotki
+        s.cal, s.akt, s.w, s.ost, s.emT = cal, [None] * 6, [], None, None
+
+    def __call__(s, i, e):
+        nowe = []
+        for x in reversed(e.o):                       # boxy, w które weszła ta świeca
+            if x is s.ost:
+                break
+            nowe.append(x)
+        if e.o:
+            s.ost = e.o[-1]
+        dist = [((1 if a < 3 else -1) * (e.zM[a] - e.lastC) - e.zH[a] / 2) if e.zP[a] == e.zP[a] else None for a in range(6)]
+        for a in range(6):
+            z, jest = s.akt[a], e.zM[a] == e.zM[a]
+            if z and not (jest and z["mid"] == e.zM[a] and z["n"] == e.zI[a]):
+                for x in nowe:
+                    if x[1] == z["mid"] and (x[2] == "up") == (z["s"] > 0):
+                        z.update(d=i, v=round(float(x[3]), 1), x=round(float(x[4]), 2))
+                s.w.append(z); s.akt[a] = z = None
+            k = a < 3
+            nb = min((q for q in dist[3 if k else 0:6 if k else 3] if q is not None), default=None)
+            p = chances(s.cal, dist[a], nb, e.em, e.m, e.atr)[0] if jest and dist[a] is not None else None
+            if jest and not z:
+                s.akt[a] = dict(a=i, b=i, s=1 if k else -1, mid=e.zM[a], n=e.zI[a], h=e.zH[a], p=p, sila=e.zS[a],
+                                z=", ".join(y[0] for y in (e.zZ[a] or [])[:3]), d=None, v=None, x=None, pp=[p])
+            elif z:
+                z["b"] = i; z["pp"].append(p)
+
+    def wynik(s, d, dni=3):
+        """(świece zapisane przyrostami w ćwierćpunktach, boxy z indeksami tych świec)"""
+        H, L_ = d["High"].values, d["Low"].values
+        td = (d.index.tz_localize(None) + pd.Timedelta(hours=6)).normalize()
+        st = int(np.searchsorted(td.values, np.sort(td.unique())[-dni:][0]))
+        q = np.rint(d[["Open", "High", "Low", "Close"]].values[st:] * 4).astype(int)
+        t = d.index[st:].tz_convert("UTC")
+        r, pc, pt = [], int(q[0][0]), t[0]
+        for (o, h, l, c), x in zip(q.tolist(), t):
+            r.append([int((x - pt).total_seconds() // 300), o - pc, c - o, h - max(o, c), min(o, c) - l]); pc, pt = c, x
+        kh = {"t0": t[0].strftime("%Y-%m-%dT%H:%M:%SZ"), "c0": int(q[0][0]), "r": r}
+        doba = (d.index.hour * 60 + d.index.minute).values
+        out, gotowe = [], []
+        for z in s.w + [z for z in s.akt if z]:
+            j = z["a"] + 1
+            kr, do = z["mid"] - z["s"] * z["h"] / 2, None
+            while j < len(d) and td[j] == td[z["a"]] and (doba[j] >= 1080 or doba[j] < 960):
+                if (H[j] >= kr) if z["s"] > 0 else (L_[j] <= kr):
+                    do = j; break
+                j += 1
+            kon = do is not None or d.index[-1] + pd.Timedelta(minutes=5) >= (td[z["a"]] + pd.Timedelta(hours=16)).tz_localize(NY)
+            if s.krotki and s.krotki(td[z["a"]].date()):     # szanse sprawdzone tylko dla pełnych dni
+                z["p"], z["pp"] = None, []
+            if z["p"] is not None and d.index[-1] + pd.Timedelta(minutes=5) >= (td[z["a"]] + pd.Timedelta(hours=16)).tz_localize(NY):
+                gotowe.append((z["p"], do is not None))
+            if z["b"] < st and (z["d"] is None or z["d"] < st):
+                continue
+            pp = z["pp"][max(0, st - 1 - z["a"]):]
+            out.append({"pp": [None if p is None else int(100 * p + 0.5) for p in pp], "e": j - st, "a": max(-1, z["a"] - st), "b": z["b"] - st, "s": z["s"], "mid": round(z["mid"] * 4) / 4, "h": round(z["h"], 1),
+                        "p": _r(z["p"], 2), "sila": z["sila"], "z": z["z"], "d": None if z["d"] is None else z["d"] - st,
+                        "do16": None if do is None else do - st, "v": z["v"], "x": z["x"], "koniec": bool(kon)})
+        out.sort(key=lambda z: (z["a"], z["b"]))
+        hit = {"n": len(gotowe), "doszla": sum(x for _, x in gotowe), "prog": round(sum(p for p, _ in gotowe) / len(gotowe), 3)} if gotowe else None
+        return kh, out, hit
+
+
 def predict_levels(nq5, vixD, gamma=None, now=None, params=None):
     prm = dict(DEF); prm.update(params if params is not None else load_params())
     out = {"asof": None, "px": None, "em": None, "vix": None, "pdc": None, "em_hi": None, "em_lo": None,
@@ -342,13 +410,21 @@ def predict_levels(nq5, vixD, gamma=None, now=None, params=None):
         d, now = clean_bars(nq5, now, prm["bars"])
         if d is None or len(d) == 0:
             return out
-        e = run(d, vixD, prm, gamma)
+        his = Historia(prm.get("cal"), prm.get("krotki"))
+        e = run(d, vixD, prm, gamma, each=his)
     except Exception as ex:
         out["error"] = repr(ex)[:200]
         return out
     out.update(asof=(d.index[-1] + pd.Timedelta(minutes=5)).isoformat(), px=_r(e.lastC), em=_r(e.em, 1), vix=_r(e.vix),
                pdc=_r(e.pdc), em_hi=_r(e.pdc + e.em), em_lo=_r(e.pdc - e.em), o18=_r(e.o18), o0=_r(e.o0), atr=_r(e.atr))
     out["hit"] = {"doszla": e.nHit, "wszystkie": e.nAll}
+    try:
+        out["kh"], out["hist"], out["traf"] = his.wynik(d)
+        noc = d.index[(d.index.hour == 18) & (d.index.minute < 30)]
+        noc = noc[noc.normalize() == noc[-1].normalize()][:1] if len(noc) else noc
+        out["emT"] = noc[-1].tz_convert("UTC").strftime("%Y-%m-%dT%H:%M:%SZ") if len(noc) else None
+    except Exception as ex:
+        out["blad_hist"] = repr(ex)[:200]
     dist = [((1 if a < 3 else -1) * (e.zM[a] - e.lastC) - e.zH[a] / 2) if e.zP[a] == e.zP[a] else None for a in range(6)]
     near = [min((x for x in dist[i:i + 3] if x is not None), default=None) for i in (0, 3)]
     for a in range(6):

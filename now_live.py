@@ -199,15 +199,17 @@ def dziennik(prev, date, asof, W, e, M, H):
 
 
 def lv2(V, nq5, tab, now, stare, info=""):
-    d, _ = pl.clean_bars(nq5, now, 100)
-    d.index = d.index.tz_convert("UTC")
     iso = lambda t: t.strftime("%Y-%m-%dT%H:%M:%SZ")
-    k = [[float(r.Open), float(r.High), float(r.Low), float(r.Close), iso(t)] for t, r in d.iterrows()]
     kr = krotka(now)
     B = [] if stare or kr else V["boxes"]
     g = 2 * abs(B[0]["mid"] - B[0]["lo"]) if B else 8.0
-    out = {x: V[x] for x in ("asof", "px", "em", "vix", "em_hi", "em_lo", "o18", "o0")}
-    out["k"] = k
+    out = {x: V[x] for x in ("asof", "px", "em", "vix", "em_hi", "em_lo", "o18", "o0", "pdc", "emT")}
+    if V.get("kh"):
+        out["kh"], out["hist"], out["traf"] = V["kh"], V["hist"], V["traf"]
+    else:                                              # awaryjnie: same świece, bez cofania w czasie
+        print(f"[warn] historia boxów: {V.get('blad_hist')}", file=sys.stderr)
+        d, _ = pl.clean_bars(nq5, now, 100)
+        out["k"] = [[float(r.Open), float(r.High), float(r.Low), float(r.Close), iso(t)] for t, r in d.tz_convert("UTC").iterrows()]
     out["boxes"] = [dict(b, mid=q4(b["mid"]), lo=q4(b["lo"]), hi=q4(b["hi"]), zrodla=[s.replace(".", ",") for s in b["zrodla"]]) for b in B if b["p"] is not None]
     out["touched"] = [{"t": iso(pd.Timestamp(x["czas"]).tz_convert("UTC")), "mid": x["mid"], "h": g} for x in V["touched"]]
     up = min((b for b in B if b["side"] == "up"), key=lambda b: b["mid"], default=None)
@@ -239,6 +241,27 @@ def lv2(V, nq5, tab, now, stare, info=""):
     return out
 
 
+def wykres(out):
+    """Dodatki do wykresu leveli: gamma, put/call i bias trwającej albo najbliższej sesji. Nie zmienia boxów ani szans."""
+    X, G = out["lv2"], out.get("gamma")
+    if G:
+        cena = {l["name"]: l["price"] for l in out.get("levels", []) if l.get("kind") == "gex"}
+        X["gamma"] = {"call": cena.get("Call wall (gamma)"), "put": cena.get("Put wall (gamma)"), "flip": cena.get("Gamma flip"), "dodatnia": bool(G["positive"])}
+    pc = (out.get("sentiment") or {}).get("pc")
+    if isinstance(pc, (int, float)):
+        X["pcr"] = round(float(pc), 2)
+    S = out.get("scen") or {}
+    s = next((s for s in out.get("sessions", []) if s["id"] == (S.get("sesja") or {}).get("id")), None)
+    if not s or s.get("p_up") is None or s.get("zamk"):
+        return
+    q = 0 if abs(s["p_up"] - .5) <= .0201 else 1 if s["p_up"] > .5 else -1
+    ok = S.get("aktualny")
+    B = [b for b in X.get("boxes", []) if b["side"] == ("up" if q > 0 else "dn")] if q and ok is not False and S["sesja"].get("trwa") else []
+    cel = min(B, key=lambda b: abs(b["mid"] - X["px"]))["mid"] if B else None
+    X["kier"] = {"dir": q, "nazwa": s["name"], "p": round(s["p_up"] if q >= 0 else 1 - s["p_up"], 3), "trwa": bool(S["sesja"].get("trwa")),
+                 "aktualny": ok, "inv": (S.get("liczby") or {}).get("inv") if q else None, "cel": cel}
+
+
 def attach(out, data, now, prev=None, inne=None):
     P = json.load(open(PATH, encoding="utf-8"))
     nq = data["nq5"]
@@ -259,7 +282,7 @@ def attach(out, data, now, prev=None, inne=None):
     else:
         info, tyt = "Rynek jest zamknięty.", "Rynek zamknięty"
     try:
-        V = pl.predict_levels(nq, data.get("vixD"), None, now, P["levele"])
+        V = pl.predict_levels(nq, data.get("vixD"), None, now, {**P["levele"], "krotki": KAL.krotki})
         if V.get("asof"):
             out["lv2"] = lv2(V, nq, P.get("tab"), now, stare, info)
     except Exception as ex:
@@ -272,6 +295,11 @@ def attach(out, data, now, prev=None, inne=None):
         out["scen"] = scenario_live.scenario(out, nq, now, V, sw.sweep_state(nq, now, P["sweep"]), P)
     except Exception as ex:
         print(f"[warn] scenariusz: {ex!r}", file=sys.stderr)
+    try:
+        if out.get("lv2"):
+            wykres(out)
+    except Exception as ex:
+        print(f"[warn] wykres leveli: {ex!r}", file=sys.stderr)
     try:                                               # cichy test nowych szans: tylko zapis
         import scenario_live as sl
         d_, _ = pl.clean_bars(nq, now, 400)

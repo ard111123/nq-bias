@@ -1,28 +1,23 @@
-// now.js — zakładka „Levele” (NQ Predict) i komentarz na żywo „Co się teraz dzieje”.
-// Dane: D.teraz (komentarz) i D.lv2 (boxy) z now_live.py. Podpina się pod render() z index.html.
+// now.js: zakładki, komentarz na żywo „Co się teraz dzieje”, plan dnia i scenariusze. Zakładkę „Levele” rysuje levele.js.
+// Dane: D.teraz, D.plan, D.scen. Podpina się pod render() z index.html.
 (function(){
 const css=`
 .tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px}
 .tabs button{border:0;background:transparent;color:var(--mut);font:600 13.5px var(--sf);padding:0 18px;min-height:36px;border-radius:999px;cursor:pointer}
 .tabs button[aria-selected=true]{background:var(--tx);color:var(--bg)}
 .tabs button:focus-visible,.nb a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-[data-view=lev] .g:not(#levg),[data-view=lev] .mkt{display:none}[data-view=bias] #levg{display:none}
-#levg{align-items:stretch}
 .nb{grid-column:span 12;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px 36px}
-.nb h3{font:600 27px/1.15 var(--sf);letter-spacing:-.025em;margin:10px 0 8px;text-wrap:balance}
+.nb[hidden]{display:none}.nb h3{font:600 27px/1.15 var(--sf);letter-spacing:-.025em;margin:10px 0 8px;text-wrap:balance}
 .nb p{margin:0 0 8px;color:#c9cdd4;max-width:68ch}.nb .t b{color:var(--tx);font-weight:600}
 .nl{list-style:none;margin:6px 0 0;padding:0}.nl li{padding:8px 0;border-top:1px solid var(--line);color:#c9cdd4;font-size:14.5px}.nl li:first-child{border-top:0}
 .nl time{font:500 12.5px var(--mf);color:var(--mut);margin-right:10px}
 .sig{display:inline-block;font:600 13px var(--sf);padding:5px 12px;border-radius:999px;background:var(--card2);color:var(--mut);margin:2px 0 8px}
 .sig.uw{background:var(--neubg);color:#facc15}.sig.up{background:var(--bullbg);color:#4ade80}.sig.dn{background:var(--bearbg);color:#fb7185}
-#lvch{grid-column:span 8;padding:18px 18px 12px}#lvch svg{display:block;width:100%;height:440px;margin-top:8px}
-#lvbest{grid-column:span 4;display:flex;flex-direction:column}
 .t+.bx{margin-top:12px}.bx{padding:12px 0;border-top:1px solid var(--line)}.bx .r1{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
 .bx .pr1{font:600 17px var(--mf)}.bx .pc{font:600 21px var(--sf);letter-spacing:-.02em}.bx .src{font-size:13px;color:var(--mut);margin-top:2px}
-.bx .bar{margin-top:7px;height:6px}.bx.top .pc{color:var(--acc)}.bx.top .bar span{background:var(--acc)}
-#lvhow{grid-column:span 6;align-self:start}#lvst{grid-column:span 6}#lvst table{margin-top:4px}#lvst td:not(:first-child),#lvst th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
-@media(max-width:1100px){.nb{grid-template-columns:minmax(0,1fr)}#lvch,#lvbest,#lvhow,#lvst{grid-column:span 12}}
-@media(max-width:620px){#lvch svg{height:340px}.nb h3{font-size:23px}#lvst th,#lvst td{padding:8px 5px;font-size:12.5px}}`;
+.bx .bar{margin-top:7px;height:6px}
+@media(max-width:1100px){.nb{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.nb h3{font-size:23px}}`;
 const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
 const $=i=>document.getElementById(i), wrap=document.querySelector(".wrap"), g=document.querySelector(".g");
 const pl=t=>{const d=Date.parse(t);return isNaN(d)?"":fmt(d,TZ_PL);}, P=x=>Math.round(x*100)+"%", n0=x=>num(x,2);
@@ -34,10 +29,7 @@ const sb=document.createElement("div");sb.className="c nb";sb.id="scenc";sb.hidd
 const pc=document.createElement("div");pc.className="c nb";pc.id="planc";pc.hidden=true;$("ring").after(pc);
 const rysPlan=()=>{const h=planBlock(D&&D.plan);pc.hidden=!h;pc.innerHTML=h;};
 const rysScen=()=>{rysPlan();const h=scenBlock(D&&D.scen);sb.hidden=!h;sb.innerHTML=h;};
-const L=document.createElement("div");L.className="g";L.id="levg";
-L.innerHTML='<div class="c nb" id="nowl"></div><div class="c" id="lvch"></div><div class="c" id="lvbest"></div><div class="c" id="lvhow"></div><div class="c" id="lvst"></div>';
-g.after(L);
-function view(v){document.body.dataset.view=v;$("tB").setAttribute("aria-selected",v==="bias");$("tL").setAttribute("aria-selected",v==="lev");$("tT").setAttribute("aria-selected",v==="tr");if(v==="lev")draw();dispatchEvent(new Event("widok"));}
+function view(v){document.body.dataset.view=v;$("tB").setAttribute("aria-selected",v==="bias");$("tL").setAttribute("aria-selected",v==="lev");$("tT").setAttribute("aria-selected",v==="tr");dispatchEvent(new Event("widok"));}
 const route=()=>view(location.hash==="#levele"?"lev":location.hash==="#trade"?"tr":"bias");
 $("tB").onclick=()=>{history.replaceState(null,"","#bias");route();};$("tL").onclick=()=>{history.replaceState(null,"","#levele");route();};$("tT").onclick=()=>{history.replaceState(null,"","#trade");route();};
 addEventListener("hashchange",route);
@@ -91,35 +83,9 @@ function nowBlock(T,short){
   const log=!short&&(T.log||[]).length?`<div style="grid-column:1/-1"><div class="t">Przebieg dnia</div>${li(T.log.slice(-6).reverse().map(e=>`<li><time>${pl(e.t)}</time>${esc(e.txt)}</li>`))}${T.log.length>6?`<details><summary>Wcześniej (${T.log.length-6})</summary>${li(T.log.slice(0,-6).reverse().map(e=>`<li><time>${pl(e.t)}</time>${esc(e.txt)}</li>`))}</details>`:""}</div>`:"";
   return left+log;
 }
-function draw(){
-  const V=D&&D.lv2, el=$("lvch"); if(!V||!V.k||!V.k.length){el.innerHTML='<div class="t">Levele przed ceną</div><div class="empty">Levele pojawią się po najbliższym przeliczeniu.</div>';return;}
-  el.innerHTML=`<div class="row sp"><span class="t">NQ 5m · boxy przed ceną</span><span class="t">${V.em?`expected move ±${Math.round(V.em)} pkt`:""}</span></div><svg role="img" aria-label="Wykres NQ z levelami"></svg>`;
-  const sv=el.querySelector("svg"),W=sv.clientWidth||700,H=sv.clientHeight||440,R=W<520?124:150,k=V.k.slice(W<520?-48:-90),bx=V.boxes||[];
-  const all=[...k.flatMap(b=>[b[1],b[2]]),...bx.flatMap(b=>[b.lo,b.hi])];let lo=Math.min(...all),hi=Math.max(...all);const pad=(hi-lo)*.05+3;lo-=pad;hi+=pad;
-  const y=v=>(hi-v)/(hi-lo)*(H-22)+4,s=(W-R)/k.length,x=i=>(i+.5)*s,best=[...bx].sort((a,b)=>b.p-a.p)[0];let o="";
-  for(const [v,n] of [[V.em_hi,"+EM"],[V.em_lo,"−EM"],[V.o0,"open 0:00 NY"],[V.o18,"open 18:00 NY"]]) if(v>lo&&v<hi) o+=`<line x1="0" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#3a3f49" stroke-dasharray="4 5"/><text x="4" y="${y(v)-4}" fill="#8b919c" font-size="11">${n}</text>`;
-  for(const t of V.touched||[]){const i=k.findIndex(b=>b[4]===t.t);if(i>=0)o+=`<rect x="${x(i)-4*s}" y="${y(t.mid+t.h/2)}" width="${8*s}" height="${Math.max(3,y(t.mid-t.h/2)-y(t.mid+t.h/2))}" fill="#fff" opacity=".16" rx="2"/>`;}
-  k.forEach((b,i)=>{const u=b[3]>=b[0],c=u?"#22c55e":"#f43f5e",a=y(Math.max(b[0],b[3]));o+=`<line x1="${x(i)}" x2="${x(i)}" y1="${y(b[1])}" y2="${y(b[2])}" stroke="${c}"/><rect x="${x(i)-s*.34}" y="${a}" width="${Math.max(1,s*.68)}" height="${Math.max(1,Math.abs(y(b[0])-y(b[3])))}" fill="${c}"/>`;});
-  o+='<defs><linearGradient id="bg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".08"/><stop offset=".5" stop-color="#fff" stop-opacity=".62"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></linearGradient></defs>';
-  const pos=bx.map(b=>({b,ty:y(b.mid)})).sort((a,b)=>a.ty-b.ty);for(let i=1;i<pos.length;i++)if(pos[i].ty-pos[i-1].ty<17)pos[i].ty=pos[i-1].ty+17;
-  for(const {b,ty} of pos){const h=Math.max(8,y(b.lo)-y(b.hi));o+=`<rect x="${W-R+6}" y="${y(b.mid)-h/2}" width="${W<520?24:38}" height="${h}" fill="url(#bg1)"/><text x="${W-R+(W<520?36:50)}" y="${ty+4}" fill="${b===best?"#a5b4fc":"#f3f4f6"}" font-size="12.5" font-weight="${b===best?600:500}">${W<520?Math.round(b.mid):n0(b.mid)} · ${P(b.p)}</text>`;}
-  const c=V.px;o+=`<line x1="0" x2="${W-R}" y1="${y(c)}" y2="${y(c)}" stroke="#f3f4f6" stroke-dasharray="2 3" opacity=".7"/>`;
-  const step=Math.ceil(k.length/(W<520?4:7));k.forEach((b,i)=>{if(i%step===0)o+=`<text x="${x(i)}" y="${H-4}" fill="#5f6570" font-size="11">${pl(b[4])}</text>`;});
-  sv.setAttribute("viewBox",`0 0 ${W} ${H}`);sv.innerHTML=o;
-}
-function lev(){
-  const V=D.lv2;$("nowl").innerHTML=nowBlock(D.teraz,1);
-  if(!V){$("lvbest").innerHTML='<div class="t">Największa szansa</div><div class="empty">Brak danych</div>';$("lvhow").hidden=$("lvst").hidden=true;return;}
-  const B=[...(V.boxes||[])].sort((a,b)=>b.p-a.p);
-  $("lvbest").innerHTML=`<div class="t">Największa szansa, że cena tam dojdzie do ${esc(V.do||"22:00")}</div>`+(B.length?B.map((b,i)=>`<div class="bx ${i?"":"top"}"><div class="r1"><span class="pr1">${n0(b.mid)}</span><span class="pc">${P(b.p)}</span></div><div class="bar"><span style="width:${P(b.p)}"></span></div>
-    <div class="src">${b.side==="up"?"nad ceną":"pod ceną"}, ${Math.round(Math.abs(b.mid-V.px))} pkt${b.p1h!=null?` · w godzinę ${P(b.p1h)}`:""}<br>${esc((b.zrodla||[]).join(", "))}</div></div>`).join(""):`<div class="empty">${esc(V.pusto||"Teraz żaden level nie ma co najmniej 60% szans.")}</div>`)+(V.pierwszy?`<p class="t" style="margin:auto 0 0;padding-top:14px;border-top:1px solid var(--line)">${esc(V.pierwszy)}</p>`:"");
-  $("lvhow").innerHTML=`<div class="t">Jak to czytać</div>${li((V.jak||[]).map(x=>`<li>${esc(x)}</li>`))}`;
-  const T=V.tab&&V.tab.kol&&V.tab.w?V.tab:null;$("lvst").innerHTML=T?`<div class="t">${esc(T.tytul)}</div><table><thead><tr>${T.kol.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${T.w.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table><p class="t" style="margin:10px 0 0">${esc(T.opis||"")}</p>`:"";
-  $("lvst").hidden=!T;draw();
-}
 const base=window.render;
-window.render=function(){base();if(!D)return;$("nowc").innerHTML=nowBlock(D.teraz);rysScen();lev();};
-let w0=0;new ResizeObserver(()=>{const w=wrap.clientWidth;if(w!==w0){w0=w;if(D&&document.body.dataset.view==="lev")draw();}}).observe(wrap);
-setInterval(()=>{if(D){$("nowc").innerHTML=nowBlock(D.teraz);rysScen();$("nowl").innerHTML=nowBlock(D.teraz,1);}},60000);
+window.render=function(){base();if(!D)return;$("nowc").innerHTML=nowBlock(D.teraz);rysScen();};
+window.nqNow=nowBlock;   // ten sam komentarz pokazuje levele.js
+setInterval(()=>{if(D){$("nowc").innerHTML=nowBlock(D.teraz);rysScen();}},60000);
 route();if(D)window.render();
 })();

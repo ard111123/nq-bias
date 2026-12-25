@@ -670,6 +670,23 @@ def _bs_gamma(S, K, T, iv):
     return math.exp(-0.5 * d1 * d1) / (math.sqrt(2 * math.pi) * S * iv * math.sqrt(T))
 
 
+def nq_dla_opcji(nq5, nq_last, now):
+    """Cena NQ z tej samej chwili co kursy opcji: w godzinach giełdy bieżąca, poza nimi z ostatniego zamknięcia."""
+    if nq5 is None or nq5.empty or not nq_last:
+        return nq_last
+    ny = pd.Timestamp(now).tz_convert(NY)
+    m = lambda t: t.hour * 60 + t.minute
+    zam = lambda t: 780 if KAL.krotki(t.date()) else 960
+    wolne = lambda t: t.dayofweek >= 5 or KAL.swieto_usa(t.date()) or KAL.zamkniete(t.date())   # giełda akcji nie działa
+    ix = pd.DatetimeIndex(nq5.index).tz_convert(NY)
+    if not wolne(ny) and 585 <= m(ny) < zam(ny) and ix[-1].date() == ny.date() and m(ix[-1]) >= 570:
+        return nq_last
+    for i in range(len(ix) - 1, -1, -1):
+        if not wolne(ix[i]) and 570 <= m(ix[i]) < zam(ix[i]):
+            return float(nq5["Close"].iloc[i])
+    return nq_last
+
+
 def gamma_levels(chain, nq_last):
     """Call wall, put wall, gamma flip i znak gammy dealerów; przeliczone z QQQ na NQ."""
     if not chain or not nq_last:
@@ -1313,7 +1330,7 @@ def build(data: dict, now_utc: dt.datetime, history: dict) -> dict:
     EV = events_for(data.get("events"), d)
     LW = learn_weights(history, data.get("bt"))
     nq_last = float(META["px"]) if META else float(nq5["Close"].iloc[-1]) if not nq5.empty else None
-    GX = gamma_levels(data.get("chain"), nq_last)
+    GX = gamma_levels(data.get("chain"), nq_dla_opcji(nq5, nq_last, now))
     XR = expected_ranges(RG, data["vixD"])
     P2 = r2_params(data.get("r2"))
     P3 = r3_params(data.get("r3"))
@@ -2038,7 +2055,7 @@ def main():
     except Exception as e:
         print(f"[warn] plan dnia: {e!r}", file=sys.stderr)
     DOD.dopisz(state, out.pop("cien", None) or [])
-    json.dump(out, open(DATA_PATH, "w"), ensure_ascii=False, indent=1, default=str)
+    json.dump(out, open(DATA_PATH, "w"), ensure_ascii=False, separators=(",", ":"), default=str)
     keys = sorted(history)[-600:]
     json.dump({k: history[k] for k in keys}, open(HIST_PATH, "w"), indent=1)
     msgs = build_messages(out, state, now) if os.environ.get("DISCORD_WEBHOOK", "").strip() else []
