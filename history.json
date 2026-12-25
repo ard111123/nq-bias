@@ -58,7 +58,7 @@
    "sent": -0.0425,
    "model": 0.0901
   },
-  "realized": -0.234
+  "realized": -0.233
  },
  "2026-12-24|lon": {
   "bias": "bear",
@@ -84,7 +84,7 @@
    "sent": 0.019,
    "model": 0.0719
   },
-  "realized": 0.45
+  "realized": 0.454
  },
  "2026-12-28|asia": {
   "bias": "bull",
@@ -94,7 +94,7 @@
    "rates": 0.0693,
    "dollar": 0.0851,
    "fed": -0.2,
-   "breadth": -0.05,
+   "credit": 0.0854,
    "vol": 0.06,
    "sent": 0.0095,
    "model": 0.1123
@@ -104,12 +104,12 @@
   "bias": "bull",
   "p_up": 0.528,
   "f": {
-   "markov": 0.2929,
+   "markov": 0.2458,
    "trend": 0.1138,
    "rates": 0.097,
    "dollar": 0.1191,
    "fed": -0.28,
-   "breadth": -0.05,
+   "credit": 0.1195,
    "sent": 0.0133,
    "model": 0.1128
   }
@@ -118,12 +118,12 @@
   "bias": "bull",
   "p_up": 0.508,
   "f": {
-   "markov": -0.0452,
+   "markov": -0.0437,
    "trend": 0.1138,
    "rates": 0.1386,
    "dollar": 0.1701,
    "fed": -0.4,
-   "breadth": -0.05,
+   "credit": 0.1707,
    "sent": 0.019,
    "model": 0.0324
   }
@@ -137,7 +137,7 @@
    "rates": 0.1109,
    "dollar": 0.1361,
    "fed": -0.32,
-   "breadth": -0.05,
+   "credit": 0.1366,
    "sent": 0.0152,
    "model": 0.193
   }
