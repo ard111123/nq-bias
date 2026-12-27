@@ -90,10 +90,9 @@
   "bias": "bull",
   "p_up": 0.532,
   "f": {
-   "trend": 0.1406,
+   "trend": 0.1422,
    "rates": 0.0693,
-   "dollar": 0.0847,
-   "fed": -0.2,
+   "dollar": 0.0849,
    "credit": 0.0854,
    "vol": 0.06,
    "model": 0.1271
@@ -103,11 +102,10 @@
   "bias": "bull",
   "p_up": 0.529,
   "f": {
-   "markov": 0.2933,
-   "trend": 0.1125,
+   "markov": 0.2465,
+   "trend": 0.1138,
    "rates": 0.097,
-   "dollar": 0.1186,
-   "fed": -0.28,
+   "dollar": 0.1189,
    "credit": 0.1195,
    "model": 0.1174
   }
@@ -116,11 +114,10 @@
   "bias": "bull",
   "p_up": 0.51,
   "f": {
-   "markov": -0.0164,
-   "trend": 0.1125,
+   "markov": -0.0174,
+   "trend": 0.1138,
    "rates": 0.1386,
-   "dollar": 0.1695,
-   "fed": -0.4,
+   "dollar": 0.1698,
    "credit": 0.1707,
    "model": 0.0385
   }
@@ -130,10 +127,9 @@
   "p_up": 0.554,
   "f": {
    "markov": -0.1681,
-   "trend": 0.0937,
-   "rates": 0.1108,
-   "dollar": 0.1356,
-   "fed": -0.32,
+   "trend": 0.0948,
+   "rates": 0.1109,
+   "dollar": 0.1359,
    "credit": 0.1366,
    "model": 0.2154
   }
