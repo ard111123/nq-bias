@@ -103,7 +103,7 @@
   "bias": "bull",
   "p_up": 0.529,
   "f": {
-   "markov": 0.2465,
+   "markov": 0.2933,
    "trend": 0.1125,
    "rates": 0.097,
    "dollar": 0.1186,
@@ -116,7 +116,7 @@
   "bias": "bull",
   "p_up": 0.51,
   "f": {
-   "markov": -0.0174,
+   "markov": -0.0164,
    "trend": 0.1125,
    "rates": 0.1386,
    "dollar": 0.1695,
