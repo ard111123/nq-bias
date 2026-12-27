@@ -88,50 +88,50 @@
  },
  "2026-12-28|asia": {
   "bias": "bull",
-  "p_up": 0.528,
+  "p_up": 0.532,
   "f": {
    "trend": 0.1422,
    "rates": 0.0693,
    "dollar": 0.0849,
    "credit": 0.0854,
    "vol": 0.06,
-   "model": 0.1123
+   "model": 0.1271
   }
  },
  "2026-12-28|lon": {
   "bias": "bull",
-  "p_up": 0.528,
+  "p_up": 0.529,
   "f": {
-   "markov": 0.2458,
+   "markov": 0.2933,
    "trend": 0.1138,
    "rates": 0.097,
    "dollar": 0.1189,
    "credit": 0.1195,
-   "model": 0.1128
+   "model": 0.1174
   }
  },
  "2026-12-28|nyam": {
   "bias": "bull",
-  "p_up": 0.508,
+  "p_up": 0.51,
   "f": {
-   "markov": -0.0437,
+   "markov": -0.0448,
    "trend": 0.1138,
    "rates": 0.1386,
    "dollar": 0.1698,
    "credit": 0.1707,
-   "model": 0.0324
+   "model": 0.0385
   }
  },
  "2026-12-28|nypm": {
   "bias": "bull",
-  "p_up": 0.548,
+  "p_up": 0.554,
   "f": {
-   "markov": -0.1929,
+   "markov": -0.1928,
    "trend": 0.0948,
    "rates": 0.1109,
    "dollar": 0.1359,
    "credit": 0.1366,
-   "model": 0.193
+   "model": 0.2154
   }
  }
 }
