@@ -106,6 +106,18 @@
    "ruch": null,
    "poziom": 27765.0,
    "lustro": 28035.0
+  },
+  "2026-12-28|kontrola": {
+   "id": "kontrola",
+   "wersja": "a10-1",
+   "dzien": "2026-12-28",
+   "zapis": "2026-12-28 12:00:00",
+   "kierunek": 1,
+   "cena": 28077.0,
+   "sila": 0.624,
+   "koniec": "2026-12-28 16:00:00",
+   "wynik": null,
+   "ruch": null
   }
  }
 }
