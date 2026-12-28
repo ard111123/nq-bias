@@ -10,7 +10,11 @@
   "2026-12-28|asia": "bull",
   "2026-12-28|lon": "bull",
   "2026-12-28|nyam": "bull",
-  "2026-12-28|nypm": "bull"
+  "2026-12-28|nypm": "bull",
+  "2026-12-29|asia": "bull",
+  "2026-12-29|lon": "rowno",
+  "2026-12-29|nyam": "rowno",
+  "2026-12-29|nypm": "bull"
  },
  "pend": {},
  "pre": {
@@ -177,8 +181,8 @@
    "cena": 28077.0,
    "sila": 0.624,
    "koniec": "2026-12-28 16:00:00",
-   "wynik": null,
-   "ruch": null
+   "wynik": 1,
+   "ruch": 88.75
   }
  }
 }
