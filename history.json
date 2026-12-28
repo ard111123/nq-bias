@@ -98,7 +98,7 @@
    "vol": 0.06,
    "model": 0.1271
   },
-  "realized": -0.543
+  "realized": -0.505
  },
  "2026-12-28|lon": {
   "bias": "bull",
@@ -111,7 +111,7 @@
    "credit": 0.1195,
    "model": 0.2594
   },
-  "realized": -0.264
+  "realized": -0.265
  },
  "2026-12-28|nyam": {
   "bias": "bull",
