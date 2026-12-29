@@ -172,26 +172,26 @@
  },
  "2026-12-29|nyam": {
   "bias": "bull",
-  "p_up": 0.555,
+  "p_up": 0.549,
   "f": {
    "markov": -0.2005,
    "trend": 0.0761,
-   "rates": 0.5441,
-   "dollar": -0.0054,
+   "rates": 0.2864,
+   "dollar": -0.0295,
    "breadth": 0.05,
-   "model": 0.2217
+   "model": 0.1955
   }
  },
  "2026-12-29|nypm": {
   "bias": "bull",
-  "p_up": 0.526,
+  "p_up": 0.514,
   "f": {
-   "markov": -0.1056,
+   "markov": -0.1063,
    "trend": 0.0634,
-   "rates": 0.4352,
-   "dollar": -0.0043,
+   "rates": 0.2291,
+   "dollar": -0.0236,
    "breadth": 0.05,
-   "model": 0.1047
+   "model": 0.0574
   }
  }
 }
