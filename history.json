@@ -184,15 +184,14 @@
  },
  "2026-12-29|nypm": {
   "bias": "bull",
-  "p_up": 0.532,
+  "p_up": 0.544,
   "f": {
-   "markov": -0.1077,
+   "markov": -0.0972,
    "trend": 0.0634,
-   "rates": 0.3049,
-   "dollar": 0.0335,
-   "credit": 0.1188,
-   "breadth": 0.05,
-   "model": 0.1281
+   "rates": 0.2481,
+   "dollar": 0.0067,
+   "credit": 0.086,
+   "model": 0.1752
   }
  }
 }
