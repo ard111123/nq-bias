@@ -211,7 +211,7 @@
    "cena": 28018.5,
    "sila": 0.184,
    "koniec": "2026-12-30 17:00:00",
-   "wynik": null,
+   "wynik": 1,
    "ruch": null,
    "poziom": 28145.0,
    "lustro": 27892.0
