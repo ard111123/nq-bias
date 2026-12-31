@@ -225,7 +225,7 @@
    "breadth": 0.05,
    "model": 0.1451
   },
-  "realized": -0.044
+  "realized": -0.041
  },
  "2026-12-30|nyam": {
   "bias": "bear",
@@ -298,15 +298,15 @@
  },
  "2026-12-31|nypm": {
   "bias": "bull",
-  "p_up": 0.528,
+  "p_up": 0.549,
   "f": {
-   "markov": -0.0491,
+   "markov": -0.0692,
    "trend": 0.0115,
-   "dollar": -0.0438,
+   "dollar": -0.0832,
    "oil": -0.2,
-   "credit": -0.0994,
+   "credit": 0.24,
    "sent": 0.0176,
-   "model": 0.1129
+   "model": 0.1984
   }
  }
 }
