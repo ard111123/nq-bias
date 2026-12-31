@@ -254,7 +254,7 @@
    "credit": -0.0792,
    "model": 0.2731
   },
-  "realized": 0.062
+  "realized": 0.059
  },
  "2026-12-31|asia": {
   "bias": "bull",
@@ -295,7 +295,7 @@
    "sent": 0.022,
    "model": 0.1692
   },
-  "realized": -1.286
+  "realized": -1.289
  },
  "2026-12-31|nypm": {
   "bias": "bull",
@@ -309,6 +309,59 @@
    "breadth": 0.05,
    "sent": 0.0176,
    "model": 0.0739
+  }
+ },
+ "2027-01-04|asia": {
+  "bias": "bull",
+  "p_up": 0.533,
+  "f": {
+   "markov": -0.5723,
+   "trend": 0.0025,
+   "dollar": -0.1574,
+   "oil": -0.125,
+   "credit": 0.15,
+   "vol": 0.06,
+   "sent": 0.011,
+   "model": 0.1328
+  }
+ },
+ "2027-01-04|lon": {
+  "bias": "bull",
+  "p_up": 0.531,
+  "f": {
+   "markov": 0.2008,
+   "trend": 0.002,
+   "dollar": -0.2203,
+   "oil": -0.175,
+   "credit": 0.21,
+   "sent": 0.0154,
+   "model": 0.1246
+  }
+ },
+ "2027-01-04|nyam": {
+  "bias": "bull",
+  "p_up": 0.533,
+  "f": {
+   "markov": -0.0899,
+   "trend": 0.002,
+   "dollar": -0.3147,
+   "oil": -0.25,
+   "credit": 0.3,
+   "sent": 0.022,
+   "model": 0.134
+  }
+ },
+ "2027-01-04|nypm": {
+  "bias": "bull",
+  "p_up": 0.541,
+  "f": {
+   "markov": -0.0242,
+   "trend": 0.0017,
+   "dollar": -0.2518,
+   "oil": -0.2,
+   "credit": 0.24,
+   "sent": 0.0176,
+   "model": 0.1634
   }
  }
 }
