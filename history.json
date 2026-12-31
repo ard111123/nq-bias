@@ -211,7 +211,7 @@
    "vol": 0.06,
    "model": 0.1503
   },
-  "realized": 0.204
+  "realized": 0.207
  },
  "2026-12-30|lon": {
   "bias": "bull",
@@ -225,7 +225,7 @@
    "breadth": 0.05,
    "model": 0.1451
   },
-  "realized": -0.044
+  "realized": -0.041
  },
  "2026-12-30|nyam": {
   "bias": "bear",
@@ -254,7 +254,7 @@
    "credit": -0.0792,
    "model": 0.2731
   },
-  "realized": 0.059
+  "realized": 0.062
  },
  "2026-12-31|asia": {
   "bias": "bull",
@@ -268,7 +268,7 @@
    "vol": 0.06,
    "model": 0.1352
   },
-  "brak": true
+  "realized": -0.009
  },
  "2026-12-31|lon": {
   "bias": "bull",
@@ -284,26 +284,28 @@
  },
  "2026-12-31|nyam": {
   "bias": "bull",
-  "p_up": 0.525,
+  "p_up": 0.528,
   "f": {
-   "markov": -0.0334,
-   "trend": 0.0129,
-   "dollar": 0.0197,
-   "oil": 0.095,
+   "markov": -0.0768,
+   "trend": 0.0139,
+   "dollar": -0.0454,
+   "oil": -0.1984,
    "credit": -0.1243,
-   "model": 0.1014
+   "sent": 0.022,
+   "model": 0.1102
   }
  },
  "2026-12-31|nypm": {
   "bias": "bull",
-  "p_up": 0.525,
+  "p_up": 0.515,
   "f": {
-   "markov": -0.0808,
-   "trend": 0.0107,
-   "dollar": 0.0157,
-   "oil": 0.076,
+   "markov": -0.0507,
+   "trend": 0.0115,
+   "dollar": -0.0363,
+   "oil": -0.1587,
    "credit": -0.0994,
-   "model": 0.0985
+   "sent": 0.0176,
+   "model": 0.058
   }
  }
 }
