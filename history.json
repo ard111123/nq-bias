@@ -195,7 +195,7 @@
    "breadth": 0.05,
    "model": 0.1431
   },
-  "realized": -0.064
+  "realized": -0.067
  },
  "2026-12-30|asia": {
   "bias": "bull",
@@ -211,7 +211,7 @@
    "vol": 0.06,
    "model": 0.1503
   },
-  "realized": 0.207
+  "realized": 0.204
  },
  "2026-12-30|lon": {
   "bias": "bull",
@@ -225,7 +225,7 @@
    "breadth": 0.05,
    "model": 0.1451
   },
-  "realized": -0.041
+  "realized": -0.044
  },
  "2026-12-30|nyam": {
   "bias": "bear",
@@ -254,7 +254,7 @@
    "credit": -0.0792,
    "model": 0.2731
   },
-  "realized": 0.062
+  "realized": 0.059
  },
  "2026-12-31|asia": {
   "bias": "bull",
