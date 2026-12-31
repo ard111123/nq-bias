@@ -254,7 +254,7 @@
    "credit": -0.0792,
    "model": 0.2731
   },
-  "realized": 0.059
+  "realized": 0.062
  },
  "2026-12-31|asia": {
   "bias": "bull",
@@ -295,7 +295,7 @@
    "sent": 0.022,
    "model": 0.1692
   },
-  "realized": -1.289
+  "realized": -1.286
  },
  "2026-12-31|nypm": {
   "bias": "bull",
