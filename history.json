@@ -295,7 +295,7 @@
    "sent": 0.022,
    "model": 0.1692
   },
-  "realized": -1.289
+  "realized": -1.286
  },
  "2026-12-31|nypm": {
   "bias": "bull",
@@ -310,7 +310,7 @@
    "sent": 0.0176,
    "model": 0.0739
   },
-  "realized": 0.576
+  "realized": 0.573
  },
  "2027-01-04|asia": {
   "bias": "bull",
@@ -330,7 +330,7 @@
   "bias": "bull",
   "p_up": 0.544,
   "f": {
-   "markov": 0.2002,
+   "markov": 0.2464,
    "trend": 0.0042,
    "dollar": 0.0109,
    "oil": -0.175,
@@ -343,7 +343,7 @@
   "bias": "bull",
   "p_up": 0.549,
   "f": {
-   "markov": -0.0845,
+   "markov": -0.09,
    "trend": 0.0042,
    "dollar": 0.0155,
    "oil": -0.25,
